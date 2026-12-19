@@ -749,6 +749,9 @@ def _decode_topk_call(dsa_ops):
         softmax_scale=1.0,
         batch_invariant=False,
         q_len_per_req=8,
+        # As the generator's case: dsa_plan's plan and per-row lengths.
+        seq_lens_2d=torch.full((2, 8), 4096, dtype=torch.int32),
+        plan=object(),
         index_k_cache=plane,
         q_scales=q_scales,
         slot_order="selection",
@@ -915,6 +918,9 @@ def _fp8_scaled_decode_topk_call(dsa_ops):
         softmax_scale=1.0,
         batch_invariant=False,
         q_len_per_req=4,
+        # As the generator's case: dsa_plan's plan and per-row lengths.
+        seq_lens_2d=torch.full((2, 4), 4096, dtype=torch.int32),
+        plan=object(),
         index_k_cache=torch.zeros((64 * 4, 132), dtype=torch.uint8),
         q_scales=None,
         slot_order="selection",

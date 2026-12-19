@@ -556,7 +556,8 @@ def test_cute_dsl_and_triton_return_token_major_outputs(batch: int) -> None:
     from both the CuTe DSL and the Triton core, empty input included."""
     torch.manual_seed(611)
     device = "cuda"
-    page_size, num_pages, topk, q_len, num_heads = 64, 8, 64, 3, 8
+    # topk is one the CuTe DSL registration serves.
+    page_size, num_pages, topk, q_len, num_heads = 64, 8, 512, 3, 8
     total_slots = page_size * num_pages
     tokens = batch * q_len
     kv_cache = torch.randn(

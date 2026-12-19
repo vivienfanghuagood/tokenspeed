@@ -1798,7 +1798,17 @@ def prepare_dsa_decode_topk(
         platform,
         "dsa_decode_topk",
         signature,
-        {**traits, "q_len": q_len_per_req, "topk": config.topk_tokens},
+        {
+            **traits,
+            "q_len": q_len_per_req,
+            "topk": config.topk_tokens,
+            # The case passes dsa_plan's plan and seq_lens_2d, over the
+            # scheduler table below.
+            "has_decode_plan": True,
+            "table_covers_topk": config.table_columns * config.kv_page_size
+            >= config.topk_tokens,
+            "slot_order": _SLOT_ORDER,
+        },
     )
 
     from tokenspeed_kernel.ops.attention import dsa as dsa_ops
