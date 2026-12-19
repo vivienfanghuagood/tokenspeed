@@ -70,6 +70,7 @@ from tokenspeed.runtime.layers.attention.kv_cache.recipes.spec import (  # noqa:
 from tokenspeed.runtime.layers.attention.sparse_mqa import (  # noqa: E402
     Mistral5SparseMQAAttention,
 )
+from tokenspeed.runtime.layers.layernorm import LayerNorm  # noqa: E402
 from tokenspeed.runtime.layers.paged_attention import bind_cache_groups  # noqa: E402
 from tokenspeed.runtime.utils.env import global_server_args_dict  # noqa: E402
 
@@ -618,6 +619,11 @@ def _build_gpu_harness(
         prefix="layers.1.self_attn",
         params_dtype=torch.bfloat16,
     ).to(device=device, dtype=torch.bfloat16)
+    # The indexer's LayerNorms keep FP32 weights, as the model holds them;
+    # the non-NVIDIA layer_norm path requires that.
+    for module in mixer.modules():
+        if isinstance(module, LayerNorm):
+            module.float()
     with torch.no_grad():
         for p in mixer.parameters():
             if p.ndim >= 2:
