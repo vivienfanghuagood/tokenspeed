@@ -140,7 +140,6 @@ def test_block_verify_attention_matches_causal_reference(width, solution, dtype)
             q_len_per_req=group_width,
             solution=solution,
             slot_order="selection",
-            sparse_mqa=False,
         )
 
     actual = run(width)

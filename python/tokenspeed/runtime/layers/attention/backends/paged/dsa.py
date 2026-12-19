@@ -43,6 +43,8 @@ from tokenspeed_kernel.ops.attention.dsa import (
     dsa_prefill_dcp_records,
     dsa_prefill_dcp_records_supported,
     dsa_select_owned_candidates_supported,
+    dsa_sparse_mqa_decode,
+    dsa_sparse_mqa_prefill,
     select_dsa_prefill_topk_for_rows,
 )
 from tokenspeed_kernel.ops.attention.dsa.flashinfer import (
@@ -924,6 +926,10 @@ class DSABackend(PagedAttentionBackend):
             "sparse_mqa": self.sparse_mqa,
         }
         probes = []
+        # A KVP core attends the group's gathered heads.
+        decode_heads = self.num_local_heads * len(self.kvp_group)
+        # Sparse MQA prefill cores bound their head count, as decode cores do.
+        prefill_heads = {"num_heads": decode_heads} if self.sparse_mqa else {}
         prefill_lse = {use_dcp} | (
             {False} if len(self.qcp_group) > 1 or self._history_prefill else set()
         )
@@ -933,13 +939,11 @@ class DSABackend(PagedAttentionBackend):
                     f"dsa_prefill(q_len=1, return_lse={return_lse})",
                     "dsa_prefill",
                     signature,
-                    {**traits, "q_len": 1, "return_lse": return_lse},
+                    {**traits, **prefill_heads, "q_len": 1, "return_lse": return_lse},
                     self.kernel_solution,
                     self.prefill_kernel_plan,
                 )
             )
-        # A KVP decode's core attends the group's gathered heads.
-        decode_heads = self.num_local_heads * len(self.kvp_group)
         for q_len in sorted({1, self.spec_num_tokens}):
             probes.append(
                 (
@@ -2520,7 +2524,7 @@ class DSABackend(PagedAttentionBackend):
             elif not keep_all_heads:
                 q_view = gather_query_heads(q_view, self.kvp_group)
         dense_kv, packed_kv = self._split_kv_cache_args(kv_cache)
-        out = dsa_prefill(
+        out = (dsa_sparse_mqa_prefill if self.sparse_mqa else dsa_prefill)(
             q=q_view,
             kv_cache=dense_kv,
             sparse_kv_cache=packed_kv,
@@ -2543,7 +2547,6 @@ class DSABackend(PagedAttentionBackend):
             solution=self.kernel_solution,
             kernel_plan=self.prefill_kernel_plan,
             slot_order=self.slot_order,
-            sparse_mqa=self.sparse_mqa,
         )
         if use_dcp:
             local_output, local_lse = out
@@ -2725,7 +2728,7 @@ class DSABackend(PagedAttentionBackend):
         # the unsharded call passes (the slot-order selection included) must
         # be passed here too.
         dense_kv, packed_kv = self._split_kv_cache_args(kv)
-        return dsa_prefill(
+        return (dsa_sparse_mqa_prefill if self.sparse_mqa else dsa_prefill)(
             q=q,
             kv_cache=dense_kv,
             sparse_kv_cache=packed_kv,
@@ -2744,7 +2747,6 @@ class DSABackend(PagedAttentionBackend):
             solution=self.kernel_solution,
             kernel_plan=self.prefill_kernel_plan,
             slot_order=self.slot_order,
-            sparse_mqa=self.sparse_mqa,
         )
 
     def _forward_row_shard_sparse_prefill(
@@ -2813,7 +2815,6 @@ class DSABackend(PagedAttentionBackend):
             solution=self.kernel_solution,
             kernel_plan=self.prefill_kernel_plan,
             slot_order=self.slot_order,
-            sparse_mqa=False,
         )
         return return_head_rows(
             out.view(-1, core_heads, self.kv_lora_rank),
@@ -3156,7 +3157,7 @@ class DSABackend(PagedAttentionBackend):
             elif not keep_all_heads:
                 q_view = gather_query_heads(q_view, self.kvp_group)
         dense_kv, packed_kv = self._split_kv_cache_args(kv_cache)
-        out = dsa_decode(
+        out = (dsa_sparse_mqa_decode if self.sparse_mqa else dsa_decode)(
             q=q_view,
             kv_cache=dense_kv,
             sparse_kv_cache=packed_kv,
@@ -3176,7 +3177,6 @@ class DSABackend(PagedAttentionBackend):
             solution=self.kernel_solution,
             kernel_plan=self.decode_kernel_plan,
             slot_order=self.slot_order,
-            sparse_mqa=self.sparse_mqa,
         )
         if use_dcp:
             local_output, local_lse = out

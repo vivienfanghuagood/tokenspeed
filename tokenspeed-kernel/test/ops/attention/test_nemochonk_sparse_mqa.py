@@ -28,12 +28,12 @@ import pytest
 import torch
 import torch.nn.functional as F
 from tokenspeed_kernel.ops.attention.dsa import (
-    dsa_decode,
     dsa_decode_topk,
     dsa_index_candidates,
     dsa_plan,
-    dsa_prefill,
     dsa_prefill_topk,
+    dsa_sparse_mqa_decode,
+    dsa_sparse_mqa_prefill,
 )
 from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
     _quantize_index_query_weights_pow2_kernel,
@@ -680,6 +680,19 @@ def test_packed_kv_layout_reads_pages_of_rank_3_and_4_views(
     assert layout == expected
 
 
+def test_packed_kv_layout_copies_rows_its_dtype_views_cannot_read() -> None:
+    """656-byte rows sliced from a 657-byte row stride cannot be viewed as
+    FP32 in place, so the layout reads a contiguous copy."""
+    from tokenspeed_kernel.ops.attention.dsa.triton import _packed_kv_layout
+
+    backing = torch.arange(10 * 657, dtype=torch.int64).to(torch.uint8).view(10, 657)
+    cache = backing[:, :656]
+    view, layout = _packed_kv_layout(cache)
+    assert layout == (656, 656, 1)
+    assert view.is_contiguous() and torch.equal(view, cache)
+    view.view(torch.float32)
+
+
 @pytest.mark.parametrize("num_heads", [8, 16, 32])
 @pytest.mark.parametrize("is_fp8", [True, False])
 @pytest.mark.parametrize("return_lse", [False, True])
@@ -746,7 +759,7 @@ def test_sparse_mqa_attention_vs_reference(
     # A rank-3 view drops the head dim: [pages, page_size, row].
     if cache_rank == 3:
         kv_cache = kv_cache.squeeze(2)
-    fn = dsa_decode if mode == "decode" else dsa_prefill
+    fn = dsa_sparse_mqa_decode if mode == "decode" else dsa_sparse_mqa_prefill
     got = fn(
         q=q,
         kv_cache=None if is_fp8 else kv_cache,
@@ -761,7 +774,6 @@ def test_sparse_mqa_attention_vs_reference(
         page_size=page_size,
         return_lse=return_lse,
         slot_order="selection",
-        sparse_mqa=True,
     )
     if return_lse:
         got_out, got_lse = got

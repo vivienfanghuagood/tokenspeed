@@ -606,7 +606,6 @@ def dsa_decode(
     kv_seq_lens: torch.Tensor | None = None,
     *,
     slot_order: str,
-    sparse_mqa: bool,
     kernel_plan: KernelPlan | None = None,
 ) -> AttentionResult:
     """Sparse DSA decode over selected global KV slots.
@@ -651,6 +650,114 @@ def dsa_decode(
         Partials come back in the query dtype (each context shard is rounded
         before aggregation); only the LSE stays FP32 for the cross-shard merge.
     """
+    return _dsa_decode(
+        q,
+        kv_cache,
+        sparse_kv_cache,
+        topk_slots,
+        topk_lens,
+        max_seqlen_k,
+        qk_nope_head_dim,
+        kv_lora_rank,
+        qk_rope_head_dim,
+        softmax_scale,
+        page_size,
+        q_len_per_req,
+        logit_cap,
+        k_scale,
+        return_lse,
+        out,
+        override,
+        solution,
+        kv_seq_lens,
+        slot_order=slot_order,
+        sparse_mqa=False,
+        kernel_plan=kernel_plan,
+    )
+
+
+def dsa_sparse_mqa_decode(
+    q: torch.Tensor,
+    kv_cache: torch.Tensor | None,
+    sparse_kv_cache: torch.Tensor | None,
+    topk_slots: torch.Tensor,
+    topk_lens: torch.Tensor | None,
+    max_seqlen_k: int,
+    qk_nope_head_dim: int,
+    kv_lora_rank: int,
+    qk_rope_head_dim: int,
+    softmax_scale: float,
+    page_size: int,
+    q_len_per_req: int = 1,
+    logit_cap: float = 0.0,
+    k_scale: float = 1.0,
+    return_lse: bool = False,
+    out: torch.Tensor | None = None,
+    override: str | None = None,
+    solution: str | None = None,
+    kv_seq_lens: torch.Tensor | None = None,
+    *,
+    slot_order: str,
+    kernel_plan: KernelPlan | None = None,
+) -> AttentionResult:
+    """Sparse-MQA decode over selected global KV slots: the arguments of
+    :func:`dsa_decode`, for a ``[K | V]`` latent cache with
+    ``kv_lora_rank = 2 * head_dim`` and ``qk_rope_head_dim = 0``. Only cores
+    declaring the ``sparse_mqa`` feature serve it; the output is
+    ``[tokens, heads, head_dim]``."""
+    return _dsa_decode(
+        q,
+        kv_cache,
+        sparse_kv_cache,
+        topk_slots,
+        topk_lens,
+        max_seqlen_k,
+        qk_nope_head_dim,
+        kv_lora_rank,
+        qk_rope_head_dim,
+        softmax_scale,
+        page_size,
+        q_len_per_req,
+        logit_cap,
+        k_scale,
+        return_lse,
+        out,
+        override,
+        solution,
+        kv_seq_lens,
+        slot_order=slot_order,
+        sparse_mqa=True,
+        kernel_plan=kernel_plan,
+    )
+
+
+def _dsa_decode(
+    q: torch.Tensor,
+    kv_cache: torch.Tensor | None,
+    sparse_kv_cache: torch.Tensor | None,
+    topk_slots: torch.Tensor,
+    topk_lens: torch.Tensor | None,
+    max_seqlen_k: int,
+    qk_nope_head_dim: int,
+    kv_lora_rank: int,
+    qk_rope_head_dim: int,
+    softmax_scale: float,
+    page_size: int,
+    q_len_per_req: int = 1,
+    logit_cap: float = 0.0,
+    k_scale: float = 1.0,
+    return_lse: bool = False,
+    out: torch.Tensor | None = None,
+    override: str | None = None,
+    solution: str | None = None,
+    kv_seq_lens: torch.Tensor | None = None,
+    *,
+    slot_order: str,
+    sparse_mqa: bool,
+    kernel_plan: KernelPlan | None = None,
+) -> AttentionResult:
+    """:func:`dsa_decode` and :func:`dsa_sparse_mqa_decode`, which select
+    ordinary DSA or sparse MQA cores with ``sparse_mqa``."""
     if q.dim() == 4:
         batch_size, q_len, num_heads, head_dim = q.shape
         tokens = batch_size * q_len
@@ -681,6 +788,7 @@ def dsa_decode(
         kernel_plan.validate(
             "attention",
             "dsa_decode",
+            "dsa_sparse_mqa_decode",
             signature,
             traits=traits,
             features=required_features,
@@ -965,7 +1073,6 @@ def dsa_prefill(
     kv_seq_lens: torch.Tensor | None = None,
     *,
     slot_order: str,
-    sparse_mqa: bool,
     kernel_plan: KernelPlan | None = None,
 ) -> AttentionResult:
     """Sparse DSA prefill over selected global KV slots.
@@ -1001,6 +1108,110 @@ def dsa_prefill(
     Returns:
         Latent DSA attention output, or ``(out, lse)`` when ``return_lse=True``.
     """
+    return _dsa_prefill(
+        q,
+        kv_cache,
+        sparse_kv_cache,
+        topk_slots,
+        topk_lens,
+        max_seqlen_k,
+        qk_nope_head_dim,
+        kv_lora_rank,
+        qk_rope_head_dim,
+        softmax_scale,
+        page_size,
+        logit_cap,
+        k_scale,
+        return_lse,
+        out,
+        override,
+        solution,
+        kv_seq_lens,
+        slot_order=slot_order,
+        sparse_mqa=False,
+        kernel_plan=kernel_plan,
+    )
+
+
+def dsa_sparse_mqa_prefill(
+    q: torch.Tensor,
+    kv_cache: torch.Tensor | None,
+    sparse_kv_cache: torch.Tensor | None,
+    topk_slots: torch.Tensor,
+    topk_lens: torch.Tensor,
+    max_seqlen_k: int,
+    qk_nope_head_dim: int,
+    kv_lora_rank: int,
+    qk_rope_head_dim: int,
+    softmax_scale: float,
+    page_size: int,
+    logit_cap: float = 0.0,
+    k_scale: float = 1.0,
+    return_lse: bool = False,
+    out: torch.Tensor | None = None,
+    override: str | None = None,
+    solution: str | None = None,
+    kv_seq_lens: torch.Tensor | None = None,
+    *,
+    slot_order: str,
+    kernel_plan: KernelPlan | None = None,
+) -> AttentionResult:
+    """Sparse-MQA prefill over selected global KV slots: the arguments of
+    :func:`dsa_prefill`, for a ``[K | V]`` latent cache with
+    ``kv_lora_rank = 2 * head_dim`` and ``qk_rope_head_dim = 0``. Only cores
+    declaring the ``sparse_mqa`` feature serve it; the output is
+    ``[tokens, heads, head_dim]``."""
+    return _dsa_prefill(
+        q,
+        kv_cache,
+        sparse_kv_cache,
+        topk_slots,
+        topk_lens,
+        max_seqlen_k,
+        qk_nope_head_dim,
+        kv_lora_rank,
+        qk_rope_head_dim,
+        softmax_scale,
+        page_size,
+        logit_cap,
+        k_scale,
+        return_lse,
+        out,
+        override,
+        solution,
+        kv_seq_lens,
+        slot_order=slot_order,
+        sparse_mqa=True,
+        kernel_plan=kernel_plan,
+    )
+
+
+def _dsa_prefill(
+    q: torch.Tensor,
+    kv_cache: torch.Tensor | None,
+    sparse_kv_cache: torch.Tensor | None,
+    topk_slots: torch.Tensor,
+    topk_lens: torch.Tensor,
+    max_seqlen_k: int,
+    qk_nope_head_dim: int,
+    kv_lora_rank: int,
+    qk_rope_head_dim: int,
+    softmax_scale: float,
+    page_size: int,
+    logit_cap: float = 0.0,
+    k_scale: float = 1.0,
+    return_lse: bool = False,
+    out: torch.Tensor | None = None,
+    override: str | None = None,
+    solution: str | None = None,
+    kv_seq_lens: torch.Tensor | None = None,
+    *,
+    slot_order: str,
+    sparse_mqa: bool,
+    kernel_plan: KernelPlan | None = None,
+) -> AttentionResult:
+    """:func:`dsa_prefill` and :func:`dsa_sparse_mqa_prefill`, which select
+    ordinary DSA or sparse MQA cores with ``sparse_mqa``."""
     if q.dim() == 4:
         batch_size, q_len, num_heads, head_dim = q.shape
         tokens = batch_size * q_len
@@ -1024,12 +1235,16 @@ def dsa_prefill(
         "slot_order": slot_order,
         "sparse_mqa": bool(sparse_mqa),
     }
+    if sparse_mqa:
+        # Sparse MQA cores bound their head count (the CuTe DSL core to 32).
+        traits["num_heads"] = int(num_heads)
     required_features = frozenset({SPARSE_MQA_FEATURE}) if sparse_mqa else None
     signature = attention_format_signature(q=q)
     if kernel_plan is not None:
         kernel_plan.validate(
             "attention",
             "dsa_prefill",
+            "dsa_sparse_mqa_prefill",
             signature,
             traits=traits,
             features=required_features,

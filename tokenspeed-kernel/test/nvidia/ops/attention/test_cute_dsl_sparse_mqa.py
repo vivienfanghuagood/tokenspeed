@@ -24,7 +24,10 @@ from __future__ import annotations
 
 import pytest
 import torch
-from tokenspeed_kernel.ops.attention.dsa import dsa_decode, dsa_prefill
+from tokenspeed_kernel.ops.attention.dsa import (
+    dsa_sparse_mqa_decode,
+    dsa_sparse_mqa_prefill,
+)
 from tokenspeed_kernel.ops.attention.prologue import (
     LatentKVCache,
     PackedFP8Rows,
@@ -190,7 +193,7 @@ def test_cute_dsl_sparse_mqa_split_and_unsplit_vs_reference(
     # A rank-3 view drops the head dim: [pages, page_size, row].
     if cache_rank == 3:
         kv_cache = kv_cache.squeeze(2)
-    fn = dsa_decode if tokens < 64 else dsa_prefill
+    fn = dsa_sparse_mqa_decode if tokens < 64 else dsa_sparse_mqa_prefill
     got = fn(
         q=q,
         kv_cache=None if is_fp8 else kv_cache,
@@ -205,7 +208,6 @@ def test_cute_dsl_sparse_mqa_split_and_unsplit_vs_reference(
         page_size=page_size,
         return_lse=return_lse,
         slot_order="selection",
-        sparse_mqa=True,
         solution="cute_dsl",
     )
     if return_lse:
@@ -228,7 +230,6 @@ def test_cute_dsl_sparse_mqa_split_and_unsplit_vs_reference(
         page_size=page_size,
         return_lse=return_lse,
         slot_order="selection",
-        sparse_mqa=True,
         solution="triton",
     )
     trit_out, trit_lse = trit if return_lse else (trit, None)
@@ -285,7 +286,7 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
             0, 32 * 64, (tokens, topk), dtype=torch.int32, device=device
         )
         lens = torch.full((tokens,), topk, dtype=torch.int32, device=device)
-        fn = dsa_decode if tokens < 160 else dsa_prefill
+        fn = dsa_sparse_mqa_decode if tokens < 160 else dsa_sparse_mqa_prefill
         return fn(
             q=q,
             kv_cache=None,
@@ -299,7 +300,6 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
             softmax_scale=scale,
             page_size=64,
             slot_order="selection",
-            sparse_mqa=True,
             solution="cute_dsl",
         )
 
@@ -327,7 +327,7 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
     stream.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(stream):
         for _ in range(2):
-            dsa_decode(
+            dsa_sparse_mqa_decode(
                 q=q_g,
                 kv_cache=None,
                 sparse_kv_cache=kv_fp8,
@@ -341,13 +341,12 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
                 page_size=64,
                 out=out_g,
                 slot_order="selection",
-                sparse_mqa=True,
                 solution="cute_dsl",
             )
     torch.cuda.current_stream().wait_stream(stream)
     graph = torch.cuda.CUDAGraph()
     with torch.cuda.graph(graph, stream=stream):
-        dsa_decode(
+        dsa_sparse_mqa_decode(
             q=q_g,
             kv_cache=None,
             sparse_kv_cache=kv_fp8,
@@ -361,11 +360,10 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
             page_size=64,
             out=out_g,
             slot_order="selection",
-            sparse_mqa=True,
             solution="cute_dsl",
         )
     q_g.normal_()
-    expected = dsa_decode(
+    expected = dsa_sparse_mqa_decode(
         q=q_g,
         kv_cache=None,
         sparse_kv_cache=kv_fp8,
@@ -378,7 +376,6 @@ def test_cute_dsl_sparse_mqa_no_recompile_and_cuda_graph() -> None:
         softmax_scale=256**-0.5,
         page_size=64,
         slot_order="selection",
-        sparse_mqa=True,
         solution="triton",
     )
     graph.replay()
@@ -425,7 +422,7 @@ def test_cute_dsl_sparse_mqa_past_int32_byte_offsets(is_fp8: bool) -> None:
     topk_lens = torch.full((2,), num_live, dtype=torch.int32, device=device)
     scale = _HEAD_DIM**-0.5
 
-    got = dsa_decode(
+    got = dsa_sparse_mqa_decode(
         q=q,
         kv_cache=None if is_fp8 else kv_cache,
         sparse_kv_cache=kv_cache if is_fp8 else None,
@@ -438,7 +435,6 @@ def test_cute_dsl_sparse_mqa_past_int32_byte_offsets(is_fp8: bool) -> None:
         softmax_scale=scale,
         page_size=64,
         slot_order="selection",
-        sparse_mqa=True,
         solution="cute_dsl",
     )
     local_slots = (
@@ -570,7 +566,7 @@ def test_cute_dsl_and_triton_return_token_major_outputs(batch: int) -> None:
     topk_lens = torch.full((tokens,), topk, dtype=torch.int32, device=device)
 
     def run(solution):
-        return dsa_decode(
+        return dsa_sparse_mqa_decode(
             q=q,
             kv_cache=kv_cache,
             sparse_kv_cache=None,
@@ -584,7 +580,6 @@ def test_cute_dsl_and_triton_return_token_major_outputs(batch: int) -> None:
             page_size=page_size,
             return_lse=False,
             slot_order="selection",
-            sparse_mqa=True,
             solution=solution,
         )
 

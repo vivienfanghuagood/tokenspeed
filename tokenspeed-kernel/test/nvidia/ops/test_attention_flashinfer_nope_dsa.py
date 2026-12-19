@@ -117,7 +117,6 @@ def _run(
         out=out,
         solution="flashinfer_trtllm",
         slot_order="selection",
-        sparse_mqa=False,
     )
 
 

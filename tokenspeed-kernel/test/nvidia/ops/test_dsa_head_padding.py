@@ -79,7 +79,6 @@ def test_sparse_attention_heads_match_independent_head_groups(
             out=output,
             solution="flashinfer_trtllm",
             slot_order="selection",
-            sparse_mqa=False,
             **kwargs,
         )
 
@@ -153,5 +152,4 @@ def test_sparse_attention_rejects_incompatible_output(out_dtype, out_device):
             out=output,
             solution="flashinfer_trtllm",
             slot_order="selection",
-            sparse_mqa=False,
         )

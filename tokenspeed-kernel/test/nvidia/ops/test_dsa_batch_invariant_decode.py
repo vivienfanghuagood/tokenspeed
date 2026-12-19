@@ -104,7 +104,6 @@ def _decode(solution, inputs: _Inputs, *, width, return_lse, out=None):
         out=out,
         solution=solution,
         slot_order="selection",
-        sparse_mqa=False,
     )
 
 

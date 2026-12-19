@@ -67,6 +67,8 @@ from tokenspeed_kernel.thirdparty.cute_dsl._qsa_tma_gather.handles import (
 from tokenspeed_kernel.thirdparty.cute_dsl._qsa_tma_gather.mma import mma_ss
 
 _HEAD_DIM = 256
+# Packed FP8 row: 512 E4M3 codes and four FP32 group scales.
+_PACKED_ROW_BYTES = 528
 _TILE_M = 128
 _SW128_BOX_ELEMS = 64  # 64 BF16 = 128 bytes per SW128 row
 _SW128_BOX_BYTES = _TILE_M * 128  # 16 KiB per (128 tokens x 64 BF16) box
@@ -987,6 +989,18 @@ def launch_cute_dsl_sparse_mqa(
     kv = sparse_kv_cache if is_packed_fp8 else kv_cache
     if kv is None:
         raise ValueError("sparse MQA requires either sparse_kv_cache or kv_cache")
+    # The loaders read 528-byte packed FP8 rows or 512-channel BF16 [K | V] rows.
+    if (
+        (kv.dtype, kv.shape[-1]) != (torch.uint8, _PACKED_ROW_BYTES)
+        if is_packed_fp8
+        else (kv.dtype, kv.shape[-1]) != (torch.bfloat16, 2 * _HEAD_DIM)
+    ):
+        raise ValueError(
+            "CuTe DSL sparse MQA requires uint8 rows of "
+            f"{_PACKED_ROW_BYTES} bytes in sparse_kv_cache or bfloat16 rows of "
+            f"{2 * _HEAD_DIM} channels in kv_cache, got {kv.dtype} rows of "
+            f"{kv.shape[-1]}"
+        )
 
     if q.ndim == 4:
         q_3d = q.reshape(-1, q.shape[2], q.shape[3])

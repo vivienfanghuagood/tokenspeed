@@ -642,6 +642,12 @@ def _packed_kv_layout(
         )
     elif packed_kv.dim() == 3 and packed_kv.shape[1] == 1:
         packed_kv = packed_kv.squeeze(1)
+    # The kernel views the rows as FP8, FP32 and BF16 in place, which needs unit
+    # inner stride and 4-byte aligned offsets; copy any other layout.
+    if packed_kv.stride(-1) != 1 or any(
+        offset % 4 for offset in (packed_kv.storage_offset(), *packed_kv.stride()[:-1])
+    ):
+        packed_kv = packed_kv.contiguous()
     if packed_kv.dim() == 3:
         # [pages, page_size, row_bytes]
         return packed_kv, (

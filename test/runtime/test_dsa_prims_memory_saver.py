@@ -88,7 +88,6 @@ def _check_prims_plan_release() -> None:
             out=output[:rows],
             solution="flashinfer_prims",
             slot_order="selection",
-            sparse_mqa=False,
             **kwargs,
         )
 
