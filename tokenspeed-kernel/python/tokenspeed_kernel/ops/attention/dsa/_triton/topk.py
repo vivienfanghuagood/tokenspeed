@@ -407,8 +407,8 @@ register_triton_warmup(
 def prefill_topk_to_global_slots(
     *,
     positions: torch.Tensor,
-    kv_workspace_slots: torch.Tensor,
-    row_starts: torch.Tensor,
+    kv_workspace_slots: torch.Tensor | None,
+    row_starts: torch.Tensor | None,
     out: torch.Tensor | None = None,
     page_table: torch.Tensor | None = None,
     page_size: int = 0,
@@ -419,6 +419,8 @@ def prefill_topk_to_global_slots(
     The page table maps positions directly. With no table or a narrow tile,
     use ``kv_workspace_slots[row_starts[i] + p]`` for position p in query row i.
     An int16 position is unsigned with 0xFFFF reserved for invalid entries.
+    A caller with a page table may pass no workspace (``kv_workspace_slots``
+    and ``row_starts`` None) when its top-k width admits the paged path.
     """
     if positions.dtype not in (torch.int32, torch.int16):
         raise TypeError(f"positions must be int32 or int16, got {positions.dtype}")
@@ -426,7 +428,7 @@ def prefill_topk_to_global_slots(
         raise ValueError(
             f"positions must be [tokens, topk], got {tuple(positions.shape)}"
         )
-    if kv_workspace_slots.dim() != 1:
+    if kv_workspace_slots is not None and kv_workspace_slots.dim() != 1:
         raise ValueError(
             f"kv_workspace_slots must be 1-D, got {tuple(kv_workspace_slots.shape)}"
         )
@@ -476,6 +478,11 @@ def prefill_topk_to_global_slots(
             **({"launch_pdl": True} if enable_pdl else {}),
         )
     else:
+        if kv_workspace_slots is None or row_starts is None:
+            raise ValueError(
+                "positions need kv_workspace_slots and row_starts unless a page "
+                f"table maps them (top-k {topk} needs a paged block of 64)"
+            )
         kv_workspace_slots = kv_workspace_slots.to(
             device=positions.device,
             dtype=torch.int64,

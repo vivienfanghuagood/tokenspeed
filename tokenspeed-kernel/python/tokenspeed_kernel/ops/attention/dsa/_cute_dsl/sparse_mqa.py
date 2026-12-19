@@ -988,7 +988,6 @@ def launch_cute_dsl_sparse_mqa(
     if kv is None:
         raise ValueError("sparse MQA requires either sparse_kv_cache or kv_cache")
 
-    orig_q_shape = q.shape
     if q.ndim == 4:
         q_3d = q.reshape(-1, q.shape[2], q.shape[3])
     elif q.ndim == 3:
@@ -1046,21 +1045,25 @@ def launch_cute_dsl_sparse_mqa(
         else None
     )
     if tokens == 0:
-        final = result.reshape(orig_q_shape) if out is None else out
+        # Token-major [tokens, heads, 256], as the Triton cores return.
+        final = result if out is None else out
         return (final, lse_out) if return_lse else final
 
     kv_view, page_size, page_stride_bytes, row_stride_bytes = _kv_byte_layout(
         kv, is_packed_fp8=is_packed_fp8
     )
-    # _load_kv_stage reads 16-byte vectors from every row of every page.
+    # _load_kv_stage reads 16-byte vectors of consecutive channels from every
+    # row of every page.
     if (
-        kv_view.data_ptr() % 16 != 0
+        kv_view.stride(-1) != 1
+        or kv_view.data_ptr() % 16 != 0
         or page_stride_bytes % 16 != 0
         or row_stride_bytes % 16 != 0
     ):
         raise ValueError(
-            "CuTe DSL sparse MQA requires a 16-byte aligned KV cache base and "
-            f"page and row strides, got base offset {kv_view.data_ptr() % 16}, "
+            "CuTe DSL sparse MQA requires a KV cache with unit channel stride and "
+            "a 16-byte aligned base and page and row strides, got channel stride "
+            f"{kv_view.stride(-1)}, base offset {kv_view.data_ptr() % 16}, "
             f"page stride {page_stride_bytes} B and row stride {row_stride_bytes} B"
         )
     tile_n = 16 if num_heads <= 16 else 32
@@ -1148,5 +1151,5 @@ def launch_cute_dsl_sparse_mqa(
             **({"launch_pdl": True} if enable_pdl else {}),
         )
 
-    final = result.reshape(orig_q_shape) if out is None else out
+    final = result if out is None else out
     return (final, lse_out) if return_lse else final

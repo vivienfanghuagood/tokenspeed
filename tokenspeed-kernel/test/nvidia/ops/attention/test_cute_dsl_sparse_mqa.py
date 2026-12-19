@@ -517,7 +517,24 @@ def test_cute_dsl_sparse_mqa_misaligned_q_strides_and_strided_out() -> None:
     packed = torch.zeros(
         total_slots * _ROW_BYTES + 4, dtype=torch.uint8, device=device
     )[4:].view(total_slots, 1, _ROW_BYTES)
-    with pytest.raises(ValueError, match="16-byte aligned KV cache"):
+    # BF16 rows whose 512 channels sit every other element of 1024.
+    strided_bf16 = torch.zeros(
+        total_slots, 1, 1024, dtype=torch.bfloat16, device=device
+    )[..., ::2]
+    with pytest.raises(ValueError, match="unit channel stride"):
+        launch_cute_dsl_sparse_mqa(
+            q,
+            strided_bf16,
+            None,
+            topk_slots,
+            topk_lens,
+            softmax_scale=_HEAD_DIM**-0.5,
+            k_scale=1.0,
+            return_lse=False,
+            out=None,
+            enable_pdl=False,
+        )
+    with pytest.raises(ValueError, match="16-byte aligned base"):
         launch_cute_dsl_sparse_mqa(
             q,
             None,
@@ -530,3 +547,47 @@ def test_cute_dsl_sparse_mqa_misaligned_q_strides_and_strided_out() -> None:
             out=None,
             enable_pdl=False,
         )
+
+
+@pytest.mark.parametrize("batch", [2, 0])
+def test_cute_dsl_and_triton_return_token_major_outputs(batch: int) -> None:
+    """A [batch, q_len, heads, 256] query returns [batch * q_len, heads, 256]
+    from both the CuTe DSL and the Triton core, empty input included."""
+    torch.manual_seed(611)
+    device = "cuda"
+    page_size, num_pages, topk, q_len, num_heads = 64, 8, 64, 3, 8
+    total_slots = page_size * num_pages
+    tokens = batch * q_len
+    kv_cache = torch.randn(
+        (num_pages, page_size, 1, 512), dtype=torch.bfloat16, device=device
+    )
+    q = torch.randn(
+        batch, q_len, num_heads, _HEAD_DIM, dtype=torch.bfloat16, device=device
+    )
+    topk_slots = torch.randint(
+        0, total_slots, (tokens, topk), dtype=torch.int32, device=device
+    )
+    topk_lens = torch.full((tokens,), topk, dtype=torch.int32, device=device)
+
+    def run(solution):
+        return dsa_decode(
+            q=q,
+            kv_cache=kv_cache,
+            sparse_kv_cache=None,
+            topk_slots=topk_slots,
+            topk_lens=topk_lens,
+            max_seqlen_k=total_slots,
+            qk_nope_head_dim=_HEAD_DIM,
+            kv_lora_rank=512,
+            qk_rope_head_dim=0,
+            softmax_scale=_HEAD_DIM**-0.5,
+            page_size=page_size,
+            return_lse=False,
+            slot_order="selection",
+            sparse_mqa=True,
+            solution=solution,
+        )
+
+    cute, triton_out = run("cute_dsl"), run("triton")
+    assert cute.shape == triton_out.shape == (tokens, num_heads, _HEAD_DIM)
+    torch.testing.assert_close(cute, triton_out, rtol=1e-2, atol=1e-2)

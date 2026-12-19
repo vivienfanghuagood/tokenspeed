@@ -37,6 +37,7 @@ from tokenspeed_kernel.ops.attention.dsa import (
 )
 from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
     _quantize_index_query_weights_pow2_kernel,
+    prefill_topk_to_global_slots,
     quantize_index_query_weights_pow2,
 )
 from tokenspeed_kernel.ops.attention.prologue import (
@@ -459,10 +460,23 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
         page_size=page_size,
         group_size=128,
         write_mask=None,
+        scale_pow2=True,
     )
-    assert index_k_scale_ue8m0()
+    # NemoChonk's keys use ceil power-of-two scales in every scale-word encoding:
+    # each page holds page_size * 128 code bytes, then one scale word per row.
+    scale_words = (
+        index_k_cache.view(-1, page_size * 132)[:, page_size * 128 :]
+        .contiguous()
+        .view(torch.int32)
+        .reshape(-1)
+    )
+    scales = decode_index_k_scale(scale_words[workspace_slots])
+    assert torch.all((scales.view(torch.int32) & 0x7FFFFF) == 0)
+    # DeepGEMM's 4/8-head scorer reads Blackwell's UE8M0 words; elsewhere the
+    # registry picks the portable scorer.
+    solution = "deep_gemm" if index_k_scale_ue8m0() else None
 
-    # Decode top-k test (with DeepGEMM solution verified!).
+    # Decode top-k test.
     num_tokens = num_reqs * q_len_per_req
     q_bf16 = torch.randn(
         num_tokens, index_heads, 128, dtype=torch.bfloat16, device=device
@@ -497,7 +511,7 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
         seq_lens_2d=seq_lens_2d,
         plan=plan,
         slot_order="selection",
-        solution="deep_gemm",
+        solution=solution,
     )
 
     for r, sl in enumerate(seq_lens_list):
@@ -551,7 +565,7 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
             index_k_cache=index_k_cache,
             page_size=page_size,
             slot_order="selection",
-            solution="deep_gemm",
+            solution=solution,
         )
         # dsa_prefill_topk returns request-relative positions.
         for r, sl in enumerate(seq_lens_list):
@@ -593,7 +607,7 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
             softmax_scale=1.0,
             initial_tokens=0,
             local_tokens=0,
-            solution="deep_gemm",
+            solution=solution,
         )
         for r, sl in enumerate(seq_lens_list):
             valid = pos_out[r][pos_out[r] >= 0]
@@ -603,6 +617,44 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
 # ---------------------------------------------------------------------------
 # 3. Sparse MQA attention (packed FP8 target + BF16 MTP) vs plain PyTorch
 # ---------------------------------------------------------------------------
+
+
+def test_prefill_positions_map_through_the_page_table_without_a_workspace() -> None:
+    """KVP prefill maps each row's request-relative positions through its
+    request's page-table row, with no workspace and no per-token table copy."""
+    device = "cuda"
+    page_size, topk = 64, 2048
+    page_table = torch.tensor(
+        [[7, 3, 9, 0], [2, 8, 5, 6]], dtype=torch.int32, device=device
+    )
+    row_requests = torch.tensor([1, 0, 1], dtype=torch.int32, device=device)
+    positions = torch.full((3, topk), -1, dtype=torch.int32, device=device)
+    positions[0, :3] = torch.tensor([0, 65, 200], dtype=torch.int32)
+    positions[1, :2] = torch.tensor([130, 1], dtype=torch.int32)
+    positions[2, :1] = torch.tensor([255], dtype=torch.int32)
+    slots = prefill_topk_to_global_slots(
+        positions=positions,
+        kv_workspace_slots=None,
+        row_starts=None,
+        page_table=page_table,
+        page_size=page_size,
+        row_requests=row_requests,
+    )
+    expected = torch.full_like(positions, -1)
+    expected[0, :3] = torch.tensor([2 * 64, 8 * 64 + 1, 6 * 64 + 8], dtype=torch.int32)
+    expected[1, :2] = torch.tensor([9 * 64 + 2, 7 * 64 + 1], dtype=torch.int32)
+    expected[2, :1] = torch.tensor([6 * 64 + 63], dtype=torch.int32)
+    assert torch.equal(slots, expected)
+    # A top-k too narrow for the paged path still needs the workspace.
+    with pytest.raises(ValueError, match="kv_workspace_slots and row_starts"):
+        prefill_topk_to_global_slots(
+            positions=positions[:, :48].contiguous(),
+            kv_workspace_slots=None,
+            row_starts=None,
+            page_table=page_table,
+            page_size=page_size,
+            row_requests=row_requests,
+        )
 
 
 @pytest.mark.parametrize(
