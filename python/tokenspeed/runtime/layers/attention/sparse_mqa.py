@@ -87,6 +87,7 @@ from tokenspeed.runtime.layers.linear import (
 from tokenspeed.runtime.layers.paged_attention import PagedAttention
 from tokenspeed.runtime.layers.quantization.base_config import QuantizationConfig
 from tokenspeed.runtime.utils import add_prefix
+from tokenspeed.runtime.utils.env import global_server_args_dict
 
 
 def _int32_to_device(
@@ -595,6 +596,11 @@ class Mistral5SparseMQAAttention(nn.Module):
         dsa_backend: DSABackend,
     ) -> torch.Tensor:
         num_tokens = q.shape[0]
+        if dsa_backend.history_prefill_plan() is not None:
+            # dsa_kvp_history_prefill keeps sparse MQA on the sharded arm.
+            raise NotImplementedError(
+                "sparse MQA has no KVP prefill over gathered histories"
+            )
         chunk_meta = dsa_backend.chunked_prefill_metadata
         if chunk_meta is None or chunk_meta.page_table is None:
             raise RuntimeError(
@@ -652,13 +658,16 @@ class Mistral5SparseMQAAttention(nn.Module):
         page_table = chunk_meta.page_table[:, :max_pages].to(
             device=device, dtype=torch.int32
         )
-        kv_workspace_slots = build_prefill_kv_workspace_slots(
-            page_table=page_table,
-            seq_lens=seq_lens,
-            max_seq_len=max_seq_len,
-            page_size=page_size,
-            device=device,
-            num_tokens=int(seq_lens_cpu.sum().item()),
+        # The indexer tiles its query rows so their FP32 logits fit this budget.
+        max_logits_bytes = (
+            max(
+                1,
+                int(
+                    global_server_args_dict["deepseek_v4_indexer_prefill_max_logits_mb"]
+                ),
+            )
+            * 1024
+            * 1024
         )
 
         index_k_cache = ctx.token_to_kv_pool.get_index_k_buffer(self.attn.layer_id)
@@ -677,7 +686,7 @@ class Mistral5SparseMQAAttention(nn.Module):
                 softmax_scale=idx_scale,
                 initial_tokens=0,
                 local_tokens=0,
-                max_logits_bytes=None,
+                max_logits_bytes=max_logits_bytes,
                 q_scales=None,
                 query_group_size=1,
                 index_k_format=ctx.token_to_kv_pool.index_k_format,
@@ -691,6 +700,14 @@ class Mistral5SparseMQAAttention(nn.Module):
                 q_len_per_req=1,
             )
         else:
+            kv_workspace_slots = build_prefill_kv_workspace_slots(
+                page_table=page_table,
+                seq_lens=seq_lens,
+                max_seq_len=max_seq_len,
+                page_size=page_size,
+                device=device,
+                num_tokens=int(seq_lens_cpu.sum().item()),
+            )
             if int(candidate_lens_cpu.max().item()) <= self.index_topk:
                 positions, topk_lens = _select_every_candidate(
                     row_starts, row_ends, self.index_topk
@@ -709,6 +726,7 @@ class Mistral5SparseMQAAttention(nn.Module):
                     index_k_cache=index_k_cache,
                     page_size=page_size,
                     candidate_lens_cpu=candidate_lens_cpu,
+                    max_logits_bytes=max_logits_bytes,
                     slot_order=dsa_backend.slot_order,
                     index_k_format=ctx.token_to_kv_pool.index_k_format,
                 )

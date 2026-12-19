@@ -203,7 +203,12 @@ def dsa_kvp_history_prefill(config: AttnConfig) -> bool:
     per-owner partials, so it rounds differently."""
     if config.qcp_size > 1 or config.kvp_size == 1:
         return False
-    if config.component(DSAConfig) is None or config.is_draft:
+    spec = config.component(DSAConfig)
+    if spec is None or config.is_draft:
+        return False
+    if spec.sparse_mqa:
+        # Sparse MQA's indexer selects over the sharded arm's placement only
+        # (Mistral5SparseMQAAttention), not over gathered history pages.
         return False
     if global_server_args_dict["numerics"] in BITWISE_ENVELOPES:
         return False

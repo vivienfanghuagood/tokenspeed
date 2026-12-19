@@ -456,6 +456,7 @@ def _build_gpu_harness(
     fp8_kv_cache: bool,
     spec_tokens: int = 4,
     enable_memory_saver: bool = False,
+    max_bs: int = 4,
 ):
     device = "cuda"
     global_server_args_dict["chunked_prefill_size"] = 8192
@@ -476,7 +477,7 @@ def _build_gpu_harness(
         decay_lower_bound=None,
         device=device,
         draft_layers=1,
-        max_bs=4,
+        max_bs=max_bs,
         context_len=4096,
         spec_tokens=spec_tokens,
     )
@@ -675,10 +676,26 @@ def test_sparse_mqa_mixer_prefill_decode_and_verify_vs_reference(
         (130, 70),  # every row within topk: all candidates by position
     ],
 )
-def test_sparse_mqa_batched_prefill_vs_reference(lens: tuple[int, int]) -> None:
+def test_sparse_mqa_batched_prefill_vs_reference(
+    monkeypatch, lens: tuple[int, int]
+) -> None:
     """Two requests in one prefill, the second on reversed, non-contiguous pages,
     so request-relative top-k positions must map through each request's own
-    page-table row."""
+    page-table row. The scored top-k tiles its rows under the prefill logits
+    budget (1 MiB here, against about 20 MiB for the whole batch)."""
+    import tokenspeed.runtime.layers.attention.sparse_mqa as sparse_mqa_module
+
+    monkeypatch.setitem(
+        global_server_args_dict, "deepseek_v4_indexer_prefill_max_logits_mb", 1
+    )
+    budgets = []
+    scored_topk = sparse_mqa_module.dsa_prefill_topk
+
+    def recording_topk(*args, **kwargs):
+        budgets.append(kwargs.get("max_logits_bytes"))
+        return scored_topk(*args, **kwargs)
+
+    monkeypatch.setattr(sparse_mqa_module, "dsa_prefill_topk", recording_topk)
     torch.manual_seed(211 + lens[0])
     device = "cuda"
     _, pool, router, mixer = _build_gpu_harness(
@@ -734,6 +751,26 @@ def test_sparse_mqa_batched_prefill_vs_reference(lens: tuple[int, int]) -> None:
     out = mixer(torch.cat(xs), positions, ctx)
     torch.testing.assert_close(out[: lens[0]], refs[0], rtol=2e-2, atol=2e-2)
     torch.testing.assert_close(out[lens[0] :], refs[1], rtol=2e-2, atol=2e-2)
+    scored = max(lens) > mixer.index_topk
+    assert budgets == ([1024 * 1024] if scored else [])
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA GPU")
+def test_initialized_sparse_mqa_dsa_backend_has_no_undeclared_slot_state() -> None:
+    """The DSA leaf as its constructor and graph-state init build it (with the
+    NemoChonk recipe's real slot count) keeps no per-request tensor outside
+    the cache blocks."""
+    from test.runtime.test_slot_state import _assert_slot_state_complete
+
+    # Nine resident requests: no head count or head dim of the harness is 9 or 10.
+    _, _, router, _ = _build_gpu_harness(
+        num_heads=16, index_n_heads=4, fp8_kv_cache=True, max_bs=9
+    )
+    leaves = [leaf for leaf in router.leaves.values() if isinstance(leaf, DSABackend)]
+    assert leaves and all(leaf.sparse_mqa for leaf in leaves)
+    for leaf in leaves:
+        assert leaf.slot_state_bytes() == 0
+        _assert_slot_state_complete(leaf, exporter=leaf, slot_domains={9, 10})
 
 
 # ---------------------------------------------------------------------------
