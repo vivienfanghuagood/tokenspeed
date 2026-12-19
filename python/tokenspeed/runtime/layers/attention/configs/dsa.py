@@ -402,6 +402,13 @@ class DSAConfig(MLAConfig):
                     "sparse MQA supports --kv-cache-dtype auto, bfloat16, fp8 or "
                     f"fp8_e4m3 (packed FP8 rows), got {requested}"
                 )
+            if config.kv_cache_quant_method != "none":
+                # Packed rows carry their own scales; never swap a requested
+                # scale layout for them.
+                raise ValueError(
+                    "sparse MQA supports --kv-cache-quant-method none only, got "
+                    f"{config.kv_cache_quant_method}"
+                )
             if hf_text.dsa_fp8_kv_cache and requested != "bfloat16":
                 config = replace(
                     config,

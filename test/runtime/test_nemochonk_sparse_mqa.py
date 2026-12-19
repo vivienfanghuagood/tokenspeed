@@ -59,7 +59,6 @@ from tokenspeed.runtime.layers.attention.kv_cache.hybrid_nemochonk import (  # n
 )
 from tokenspeed.runtime.layers.attention.kv_cache.recipes.nemochonk import (  # noqa: E402
     NEMOCHONK_PREFIX_GRANULARITY,
-    NemoChonkRecipe,
 )
 from tokenspeed.runtime.layers.attention.kv_cache.recipes.setup import (  # noqa: E402
     prepare_cache_setup,
@@ -234,12 +233,14 @@ def _nemochonk_configs(
         (False, "nvfp4", ValueError),
     ],
 )
+@pytest.mark.parametrize("quant_method", ["none", "per_token_head"])
 def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
-    monkeypatch, fp8_checkpoint, requested, expected
+    monkeypatch, fp8_checkpoint, requested, expected, quant_method
 ) -> None:
     """Sparse MQA stores FP8 KV only as packed rows: auto and explicit FP8 E4M3
     requests on a checkpoint declaring FP8 KV get them, a BF16 checkpoint
-    (the MTP draft) keeps BF16 rows, and other cache formats are refused."""
+    (the MTP draft) keeps BF16 rows, and other cache formats and scale
+    layouts are refused."""
     from dataclasses import dataclass, replace
 
     from tokenspeed.runtime.layers.attention.configs.mla import MLAConfig
@@ -257,7 +258,7 @@ def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
         kv_cache_dtype=(
             torch.float8_e4m3fn if requested in ("fp8", "fp8_e4m3") else torch.bfloat16
         ),
-        kv_cache_quant_method="none",
+        kv_cache_quant_method=quant_method,
     )
     monkeypatch.setattr(
         MLAConfig, "generate", classmethod(lambda cls, *args, **kwargs: replace(base))
@@ -266,7 +267,7 @@ def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
         hf_text_config=SimpleNamespace(dsa_fp8_kv_cache=fp8_checkpoint)
     )
     server_args = SimpleNamespace(kv_cache_dtype=requested)
-    if expected is ValueError:
+    if expected is ValueError or quant_method != "none":
         with pytest.raises(ValueError, match="sparse MQA supports"):
             DSAConfig.generate(server_args, model_config)
         return
