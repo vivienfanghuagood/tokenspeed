@@ -58,7 +58,8 @@ def _mark_forced_initial_local_logits_kernel(
 ):
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
-    row = tl.program_id(0)
+    # int64: row * logits_row_stride can pass 2**31 for wide logits.
+    row = tl.program_id(0).to(tl.int64)
     block = tl.program_id(1)
     cols = block * BLOCK + tl.arange(0, BLOCK)
     causal_len = tl.load(causal_lens_ptr + row).to(tl.int32)

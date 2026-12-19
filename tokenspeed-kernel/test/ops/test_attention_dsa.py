@@ -1944,3 +1944,15 @@ def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
     selected = _topk_with_padding(logits, topk, seq_lens=None, enable_pdl=False)
     expected = logits.topk(topk, dim=1).indices.int()
     assert torch.equal(selected.sort(dim=1).values, expected.sort(dim=1).values)
+    # Forcing the first and last candidates marks row 512 where it is too.
+    from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
+        mark_forced_initial_local_logits,
+    )
+
+    mark_forced_initial_local_logits(
+        logits,
+        torch.full((rows,), cols, dtype=torch.int32, device="cuda"),
+        initial_tokens=1,
+        local_tokens=1,
+    )
+    assert torch.isinf(logits[:, [0, -1]]).all()
