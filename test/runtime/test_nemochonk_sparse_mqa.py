@@ -736,7 +736,8 @@ def test_sparse_mqa_batched_prefill_vs_reference(
     """Two requests in one prefill, the second on reversed, non-contiguous pages,
     so request-relative top-k positions must map through each request's own
     page-table row. The scored top-k tiles its rows under the prefill logits
-    budget (1 MiB here, against about 20 MiB for the whole batch)."""
+    budget (1 MiB here, against about 20 MiB for the whole batch); unscored
+    rows build no history workspace."""
     import tokenspeed.runtime.layers.attention.sparse_mqa as sparse_mqa_module
 
     monkeypatch.setitem(
@@ -750,6 +751,16 @@ def test_sparse_mqa_batched_prefill_vs_reference(
         return scored_topk(*args, **kwargs)
 
     monkeypatch.setattr(sparse_mqa_module, "dsa_prefill_topk", recording_topk)
+    workspaces = []
+    build_workspace = sparse_mqa_module.build_prefill_kv_workspace_slots
+
+    def recording_workspace(**kwargs):
+        workspaces.append(kwargs["num_tokens"])
+        return build_workspace(**kwargs)
+
+    monkeypatch.setattr(
+        sparse_mqa_module, "build_prefill_kv_workspace_slots", recording_workspace
+    )
     torch.manual_seed(211 + lens[0])
     device = "cuda"
     _, pool, router, mixer = _build_gpu_harness(
@@ -807,6 +818,8 @@ def test_sparse_mqa_batched_prefill_vs_reference(
     torch.testing.assert_close(out[lens[0] :], refs[1], rtol=2e-2, atol=2e-2)
     scored = max(lens) > mixer.index_topk
     assert budgets == ([1024 * 1024] if scored else [])
+    # Rows that keep every candidate map through the page table: no workspace.
+    assert workspaces == ([sum(lens)] if scored else [])
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA GPU")

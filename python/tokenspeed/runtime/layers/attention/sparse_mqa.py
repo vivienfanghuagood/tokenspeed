@@ -705,15 +705,23 @@ class Mistral5SparseMQAAttention(nn.Module):
                 row_requests=row_requests,
             )
         else:
-            kv_workspace_slots = build_prefill_kv_workspace_slots(
-                page_table=page_table,
-                seq_lens=seq_lens,
-                max_seq_len=max_seq_len,
-                page_size=page_size,
-                device=device,
-                num_tokens=int(seq_lens_cpu.sum().item()),
+            every_candidate = int(candidate_lens_cpu.max().item()) <= self.index_topk
+            # Unscored rows map their positions through the page table alone
+            # when the top-k width admits prefill_topk_to_global_slots's paged
+            # path (a multiple of 64); scoring reads the history's slots.
+            kv_workspace_slots = (
+                None
+                if every_candidate and self.index_topk % 64 == 0
+                else build_prefill_kv_workspace_slots(
+                    page_table=page_table,
+                    seq_lens=seq_lens,
+                    max_seq_len=max_seq_len,
+                    page_size=page_size,
+                    device=device,
+                    num_tokens=int(seq_lens_cpu.sum().item()),
+                )
             )
-            if int(candidate_lens_cpu.max().item()) <= self.index_topk:
+            if every_candidate:
                 positions, topk_lens = _select_every_candidate(
                     row_starts, row_ends, self.index_topk
                 )
