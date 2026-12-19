@@ -841,16 +841,16 @@ def test_sparse_mqa_attention_vs_reference(
     [
         "triton_dsa_decode_topk_fp8",
         "triton_dsa_prefill_topk_fp8",
-        "triton_dsa_sharded_index_candidates",
         "deep_gemm_dsa_decode_topk",
         "deep_gemm_dsa_prefill_topk",
         "deep_gemm_dsa_index_candidates",
     ],
 )
 def test_e4m3_index_queries_need_fp32_folded_weights(name: str) -> None:
-    """The scorers serve E4M3 queries whose scales are folded into FP32
-    weights, never E4M3 with BF16 weights, which a model probes for when it
-    decides whether to quantize its own index queries."""
+    """The paged scorers this change opens to E4M3 queries serve them with
+    scales folded into FP32 weights, never E4M3 with BF16 weights, which a
+    model probes for when it decides whether to quantize its own index
+    queries. (The sharded index-candidate scorer keeps main's signatures.)"""
     from tokenspeed_kernel.registry import KernelRegistry
     from tokenspeed_kernel.signature import dense_tensor_format, format_signature
 
