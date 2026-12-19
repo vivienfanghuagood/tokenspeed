@@ -402,6 +402,13 @@ class DSAConfig(MLAConfig):
                     "sparse MQA supports --kv-cache-dtype auto, bfloat16, fp8 or "
                     f"fp8_e4m3 (packed FP8 rows), got {requested}"
                 )
+            if config.qcp_size > 1:
+                # Its prefill attends whole query rows, and its recipe budgets
+                # no history gather workspace for the sharded write.
+                raise ValueError(
+                    "sparse MQA does not support query context parallelism; "
+                    "launch with --query-context-parallel-size 1"
+                )
             if config.kv_cache_quant_method != "none":
                 # Packed rows carry their own scales; never swap a requested
                 # scale layout for them.

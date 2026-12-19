@@ -284,7 +284,7 @@ def test_packed_qcp_history_budget_includes_scales_and_padding(
     ],
 )
 def test_qcp_rejects_unsupported_latent_cache_formats(dtype, packed, method):
-    with pytest.raises(ValueError, match="bf16, packed FP8, or packed MXFP8 KV cache"):
+    with pytest.raises(ValueError, match="bf16 or packed MXFP8"):
         replace(
             _qcp_attn_config(_dsa_spec("bf16")),
             kv_cache_dtype=dtype,

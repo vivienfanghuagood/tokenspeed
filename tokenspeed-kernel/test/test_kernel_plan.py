@@ -647,3 +647,95 @@ def test_moe_apply_forwards_or_rejects_routing_staged(
     else:
         with pytest.raises(ValueError, match="staged routing"):
             moe_apply(plan, x, w, None, routing_staged=True)
+
+
+def _register_recording_decode_topk(name, *, priority, traits, calls):
+    def decode_topk(*, q, topk, **kwargs):
+        calls.append(name)
+        slots = torch.zeros((q.shape[0], topk), dtype=torch.int32)
+        return slots, torch.full((q.shape[0],), topk, dtype=torch.int32)
+
+    KernelRegistry.get().register(
+        KernelSpec(
+            name=name,
+            family="attention",
+            mode="dsa_decode_topk",
+            solution=name,
+            format_signatures=frozenset(
+                {
+                    format_signature(
+                        q=dense_tensor_format(torch.bfloat16),
+                        weights=dense_tensor_format(torch.float32),
+                    )
+                }
+            ),
+            priority=priority,
+            traits={"logits_dtype": frozenset({torch.float32}), **traits},
+        ),
+        decode_topk,
+    )
+
+
+def _unplanned_decode_topk(*, slot_order, topk=3, plan=None, seq_lens_2d=None):
+    q = torch.zeros(4, 2, 8, dtype=torch.bfloat16)
+    return dsa_decode_topk(
+        q,
+        torch.ones(4, 2),
+        torch.tensor([7, 6], dtype=torch.int32),
+        torch.tensor([[2, 0], [1, 3]], dtype=torch.int32),
+        page_size=4,
+        topk=topk,
+        softmax_scale=1.0,
+        batch_invariant=False,
+        q_len_per_req=2,
+        index_k_cache=torch.zeros(16, 8, dtype=torch.bfloat16),
+        plan=plan,
+        seq_lens_2d=seq_lens_2d,
+        slot_order=slot_order,
+        logits_dtype=torch.float32,
+    )
+
+
+def test_unplanned_sorted_top_k_selects_a_leaf_that_declares_the_order():
+    """A faster leaf silent on slot_order serves "selection" but never
+    "sorted", which falls to the best leaf declaring the order."""
+    calls: list[str] = []
+    _register_recording_decode_topk("own_order", priority=19, traits={}, calls=calls)
+    _register_recording_decode_topk(
+        "sorting",
+        priority=1,
+        traits={"slot_order": frozenset({"selection", "sorted"})},
+        calls=calls,
+    )
+    _unplanned_decode_topk(slot_order="selection")
+    _unplanned_decode_topk(slot_order="sorted")
+    _unplanned_decode_topk(slot_order="sorted")
+    assert calls == ["own_order", "sorting", "sorting"]
+
+
+def test_decode_top_k_needing_a_plan_or_full_table_is_skipped_without_them():
+    """A leaf declaring has_decode_plan / table_covers_topk {True} serves only
+    calls carrying both plan inputs over a table covering topk slots."""
+    calls: list[str] = []
+    _register_recording_decode_topk(
+        "planned",
+        priority=19,
+        traits={
+            "has_decode_plan": frozenset({True}),
+            "table_covers_topk": frozenset({True}),
+        },
+        calls=calls,
+    )
+    _register_recording_decode_topk("portable", priority=1, traits={}, calls=calls)
+    seq_lens_2d = torch.tensor([[6, 7], [5, 6]], dtype=torch.int32)
+    _unplanned_decode_topk(slot_order="selection")
+    _unplanned_decode_topk(slot_order="selection", plan=object())
+    _unplanned_decode_topk(slot_order="selection", seq_lens_2d=seq_lens_2d)
+    # Two 4-slot pages cover 8 slots.
+    _unplanned_decode_topk(
+        slot_order="selection", topk=9, plan=object(), seq_lens_2d=seq_lens_2d
+    )
+    _unplanned_decode_topk(
+        slot_order="selection", plan=object(), seq_lens_2d=seq_lens_2d
+    )
+    assert calls == ["portable"] * 4 + ["planned"]

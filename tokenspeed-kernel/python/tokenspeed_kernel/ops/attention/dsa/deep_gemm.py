@@ -861,6 +861,10 @@ if _HAS_DEEP_GEMM:
             "topk": frozenset({512, 1024, 2048}),
             "index_k_format": frozenset({"fp8_scaled"}),
             "index_k_layout": frozenset({"packed"}),
+            # _deep_gemm_dsa_decode_topk_impl scores through the plan and
+            # pages the whole top-k window through the block table.
+            "has_decode_plan": frozenset({True}),
+            "table_covers_topk": frozenset({True}),
         },
         priority=Priority.PERFORMANT,
     )
@@ -939,6 +943,10 @@ if _HAS_DEEP_GEMM:
             "topk": frozenset({512, 1024, 2048}),
             "index_k_format": frozenset({"mxfp4"}),
             "index_k_layout": frozenset({"packed"}),
+            # _deep_gemm_dsa_decode_topk_impl scores through the plan and
+            # pages the whole top-k window through the block table.
+            "has_decode_plan": frozenset({True}),
+            "table_covers_topk": frozenset({True}),
         },
         priority=Priority.PERFORMANT,
     )

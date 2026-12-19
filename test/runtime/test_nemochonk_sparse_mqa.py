@@ -234,8 +234,9 @@ def _nemochonk_configs(
     ],
 )
 @pytest.mark.parametrize("quant_method", ["none", "per_token_head"])
+@pytest.mark.parametrize("qcp_size", [1, 2])
 def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
-    monkeypatch, fp8_checkpoint, requested, expected, quant_method
+    monkeypatch, fp8_checkpoint, requested, expected, quant_method, qcp_size
 ) -> None:
     """Sparse MQA stores FP8 KV only as packed rows: auto and explicit FP8 E4M3
     requests on a checkpoint declaring FP8 KV get them, a BF16 checkpoint
@@ -252,6 +253,7 @@ def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
         dtype: torch.dtype
         kv_cache_dtype: torch.dtype
         kv_cache_quant_method: str
+        qcp_size: int
 
     base = _Generated(
         dtype=torch.bfloat16,
@@ -259,6 +261,7 @@ def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
             torch.float8_e4m3fn if requested in ("fp8", "fp8_e4m3") else torch.bfloat16
         ),
         kv_cache_quant_method=quant_method,
+        qcp_size=qcp_size,
     )
     monkeypatch.setattr(
         MLAConfig, "generate", classmethod(lambda cls, *args, **kwargs: replace(base))
@@ -267,8 +270,8 @@ def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
         hf_text_config=SimpleNamespace(dsa_fp8_kv_cache=fp8_checkpoint)
     )
     server_args = SimpleNamespace(kv_cache_dtype=requested)
-    if expected is ValueError or quant_method != "none":
-        with pytest.raises(ValueError, match="sparse MQA supports"):
+    if expected is ValueError or quant_method != "none" or qcp_size > 1:
+        with pytest.raises(ValueError, match="sparse MQA (supports|does not support)"):
             DSAConfig.generate(server_args, model_config)
         return
     config = DSAConfig.generate(server_args, model_config)

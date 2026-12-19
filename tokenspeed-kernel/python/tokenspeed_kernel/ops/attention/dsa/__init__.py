@@ -561,6 +561,59 @@ def _slot_order_kwargs(
     return {"slot_order": slot_order}
 
 
+def _sorted_top_k_leaf(
+    mode: str,
+    kernel,
+    signature,
+    traits: dict,
+    features: frozenset[str],
+    *,
+    solution: str | None,
+    override: str | None,
+):
+    """The highest-ranked top-k leaf that declares ``slot_order``, for an
+    unplanned call asking for sorted slots.
+
+    Ranking ignores the promise (a leaf silent on the trait still matches),
+    so a faster leaf that emits its own order can outrank every leaf able to
+    sort. Keep ``kernel`` when it declares the trait, when an override pinned
+    it, or when no declaring leaf matches (``_slot_order_kwargs`` then names
+    the missing promise).
+    """
+    registry = KernelRegistry.get()
+    spec = registry.get_by_name(kernel.name)
+    if override is not None or (spec is not None and "slot_order" in spec.traits):
+        return kernel
+    key = (
+        "attention",
+        mode,
+        "sorted_slot_order",
+        signature,
+        features,
+        tuple(sorted(traits.items())),
+        solution,
+    )
+    cached = registry.cache_get(key)
+    if cached is not None:
+        return cached
+    try:
+        sorted_kernel = KernelPlan.select(
+            "attention",
+            mode,
+            signature,
+            features=features,
+            static_traits={**traits, "slot_order": "sorted"},
+            variable_traits=frozenset(),
+            declared_traits=frozenset({"slot_order"}),
+            solution=solution,
+            ignore_layout=False,
+        ).kernel
+    except NoKernelFoundError:
+        return kernel
+    registry.cache_put(key, sorted_kernel)
+    return sorted_kernel
+
+
 def _sparse_mqa_kwargs(
     kernel, sparse_mqa: bool, *, kernel_plan: KernelPlan | None = None
 ) -> dict:
@@ -2800,6 +2853,16 @@ def dsa_prefill_topk(
             solution=solution,
             override=override,
         )
+        if slot_order == "sorted":
+            kernel = _sorted_top_k_leaf(
+                "dsa_prefill_topk",
+                kernel,
+                signature,
+                traits,
+                frozenset(required_features),
+                solution=solution,
+                override=override,
+            )
         _check_logits_dtype(kernel, logits_dtype)
     else:
         traits["slot_order"] = slot_order
@@ -3105,6 +3168,10 @@ def dsa_decode_topk(
         "head_dim": _index_query_head_dim(q),
         "page_size": int(page_size),
         "topk": int(topk),
+        # Leaves that score through a per-forward plan, or need the table to
+        # cover topk slots, declare {True} and are never selected without.
+        "has_decode_plan": plan is not None and seq_lens_2d is not None,
+        "table_covers_topk": int(block_table.shape[1]) * int(page_size) >= int(topk),
     }
     if index_k_cache is not None:
         traits.update(
@@ -3132,6 +3199,16 @@ def dsa_decode_topk(
             solution=solution,
             override=override,
         )
+        if slot_order == "sorted":
+            kernel = _sorted_top_k_leaf(
+                "dsa_decode_topk",
+                kernel,
+                signature,
+                traits,
+                frozenset(required_features),
+                solution=solution,
+                override=override,
+            )
         _check_logits_dtype(kernel, logits_dtype)
     else:
         traits["slot_order"] = slot_order
