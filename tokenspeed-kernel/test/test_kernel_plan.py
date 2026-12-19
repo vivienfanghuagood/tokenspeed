@@ -739,3 +739,30 @@ def test_decode_top_k_needing_a_plan_or_full_table_is_skipped_without_them():
         slot_order="selection", plan=object(), seq_lens_2d=seq_lens_2d
     )
     assert calls == ["portable"] * 4 + ["planned"]
+
+
+def test_unplanned_sorted_top_k_honors_overrides_and_declared_orders():
+    """A leaf declaring only "selection" never serves "sorted", and a pinned
+    leaf that cannot sort is refused instead of replaced, even after an
+    unpinned sorted call cached its fallback."""
+    calls: list[str] = []
+    _register_recording_decode_topk(
+        "selection_only",
+        priority=19,
+        traits={"slot_order": frozenset({"selection"})},
+        calls=calls,
+    )
+    _register_recording_decode_topk(
+        "sorting",
+        priority=1,
+        traits={"slot_order": frozenset({"selection", "sorted"})},
+        calls=calls,
+    )
+    _unplanned_decode_topk(slot_order="selection")
+    _unplanned_decode_topk(slot_order="sorted")
+    assert calls == ["selection_only", "sorting"]
+    with kernel_override("attention", "dsa_decode_topk", "selection_only"):
+        with pytest.raises(ValueError, match="cannot serve slot_order='sorted'"):
+            _unplanned_decode_topk(slot_order="sorted")
+    _unplanned_decode_topk(slot_order="sorted")
+    assert calls == ["selection_only", "sorting", "sorting"]

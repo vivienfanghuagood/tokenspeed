@@ -44,7 +44,12 @@ from tokenspeed_kernel.ops.attention.dsa._workspace import (
 from tokenspeed_kernel.platform import current_platform, pdl_enabled, resolve_enable_pdl
 from tokenspeed_kernel.profiling import ShapeCapture, kernel_scope
 from tokenspeed_kernel.registry import KernelRegistry
-from tokenspeed_kernel.selection import KernelPlan, NoKernelFoundError, select_kernel
+from tokenspeed_kernel.selection import (
+    KernelPlan,
+    NoKernelFoundError,
+    resolve_kernel_override,
+    select_kernel,
+)
 from tokenspeed_kernel.signature import (
     ScaleFormat,
     dense_tensor_format,
@@ -558,6 +563,11 @@ def _slot_order_kwargs(
                 "select a kernel declaring the trait through solution="
             )
         return {}
+    if slot_order not in declared:
+        raise ValueError(
+            f"DSA kernel {kernel.name!r} declares slot_order {sorted(declared)} "
+            f"and cannot serve slot_order={slot_order!r}"
+        )
     return {"slot_order": slot_order}
 
 
@@ -571,23 +581,27 @@ def _sorted_top_k_leaf(
     solution: str | None,
     override: str | None,
 ):
-    """The highest-ranked top-k leaf that declares ``slot_order``, for an
-    unplanned call asking for sorted slots.
+    """The highest-ranked top-k leaf promising sorted slots, for an unplanned
+    call asking for them.
 
-    Ranking ignores the promise (a leaf silent on the trait still matches),
-    so a faster leaf that emits its own order can outrank every leaf able to
-    sort. Keep ``kernel`` when it declares the trait, when an override pinned
-    it, or when no declaring leaf matches (``_slot_order_kwargs`` then names
-    the missing promise).
+    Ranking ignores the promise (a leaf silent on ``slot_order`` still
+    matches), so a faster leaf that emits its own order can outrank every
+    leaf able to sort. Keep ``kernel`` when it declares ``"sorted"``, when
+    an override (call site, context or environment) pinned it, or when no
+    declaring leaf matches (``_slot_order_kwargs`` then names the missing
+    promise).
     """
     registry = KernelRegistry.get()
     spec = registry.get_by_name(kernel.name)
-    if override is not None or (spec is not None and "slot_order" in spec.traits):
+    if resolve_kernel_override("attention", mode, override) is not None or (
+        spec is not None and "sorted" in spec.traits.get("slot_order", ())
+    ):
         return kernel
     key = (
         "attention",
         mode,
         "sorted_slot_order",
+        current_platform().arch,
         signature,
         features,
         tuple(sorted(traits.items())),
@@ -596,8 +610,11 @@ def _sorted_top_k_leaf(
     cached = registry.cache_get(key)
     if cached is not None:
         return cached
-    try:
-        sorted_kernel = KernelPlan.select(
+    if registry.missed_selection(key) is not None:
+        return kernel
+
+    def choose():
+        return KernelPlan.select(
             "attention",
             mode,
             signature,
@@ -607,10 +624,13 @@ def _sorted_top_k_leaf(
             declared_traits=frozenset({"slot_order"}),
             solution=solution,
             ignore_layout=False,
-        ).kernel
+        ).spec
+
+    try:
+        # Bind and cache at one registry revision, as select_kernel does.
+        _, sorted_kernel = registry.bind_selection(choose, cache_key=key)
     except NoKernelFoundError:
         return kernel
-    registry.cache_put(key, sorted_kernel)
     return sorted_kernel
 
 
@@ -2843,6 +2863,9 @@ def dsa_prefill_topk(
     if row_starts_cpu is not None:
         required_features.add(ROW_STARTS_CPU_FEATURE)
     signature = _index_query_signature(q, weights)
+    # Selection matches the order on leaves declaring it; a silent leaf is
+    # handled by _sorted_top_k_leaf below.
+    traits["slot_order"] = slot_order
     if kernel_plan is None:
         kernel = select_kernel(
             "attention",
@@ -2865,7 +2888,6 @@ def dsa_prefill_topk(
             )
         _check_logits_dtype(kernel, logits_dtype)
     else:
-        traits["slot_order"] = slot_order
         kernel_plan.validate(
             "attention",
             "dsa_prefill_topk",
@@ -3189,6 +3211,9 @@ def dsa_decode_topk(
     if batch_invariant:
         required_features.add("batch_invariant")
     signature = _index_query_signature(q, weights)
+    # Selection matches the order on leaves declaring it; a silent leaf is
+    # handled by _sorted_top_k_leaf below.
+    traits["slot_order"] = slot_order
     if kernel_plan is None:
         kernel = select_kernel(
             "attention",
@@ -3211,7 +3236,6 @@ def dsa_decode_topk(
             )
         _check_logits_dtype(kernel, logits_dtype)
     else:
-        traits["slot_order"] = slot_order
         kernel_plan.validate(
             "attention",
             "dsa_decode_topk",
