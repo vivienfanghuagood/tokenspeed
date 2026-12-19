@@ -1893,3 +1893,31 @@ def test_triton_topk_lengths_and_strides_do_not_recompile(device, cols):
     ):
         for width, rows in zip(widths, (5, 3, 7), strict=True):
             run(width, rows, 2, 2)
+
+
+def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
+    """A workspace of more than 65,535 key blocks of 64 still scores every
+    key: the best key sits in the last block."""
+    from tokenspeed_kernel.ops.attention.dsa._triton.topk import dsa_prefill_topk_fp8
+
+    device, page_size = "cuda", 64
+    index_k = torch.zeros(2 * page_size, 128, device=device)
+    index_k[page_size] = 1.0
+    packed, _ = _pack_index_k_cache(index_k, page_size)
+    keys = 65_536 * 64 + 7
+    slots = torch.zeros(keys, dtype=torch.int64, device=device)
+    slots[-1] = page_size
+    q = torch.ones(1, 4, 128, dtype=torch.bfloat16, device=device)
+    positions, lens = dsa_prefill_topk_fp8(
+        q,
+        packed,
+        torch.ones(1, 4, device=device),
+        slots,
+        torch.zeros(1, dtype=torch.int32, device=device),
+        torch.full((1,), keys, dtype=torch.int32, device=device),
+        page_size=page_size,
+        topk=1,
+        softmax_scale=1.0,
+    )
+    assert lens.tolist() == [1]
+    assert positions.tolist() == [[keys - 1]]

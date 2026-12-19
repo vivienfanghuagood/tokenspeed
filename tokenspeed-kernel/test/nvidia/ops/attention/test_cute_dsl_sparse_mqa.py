@@ -508,6 +508,11 @@ def test_cute_dsl_sparse_mqa_misaligned_q_strides_and_strided_out() -> None:
     for bad_out in (strided_out, fp32_out, offset_out):
         with pytest.raises(ValueError, match="16-byte aligned out"):
             run(q, out=bad_out)
+    # An override bypasses signature matching; an aligned E4M3 query would
+    # otherwise be read, and its result written, through BF16 pointers.
+    for out in (None, torch.empty_like(q, dtype=torch.float8_e4m3fn)):
+        with pytest.raises(ValueError, match="requires bfloat16 q"):
+            run(q.to(torch.float8_e4m3fn), out=out)
 
     # A packed FP8 cache view four bytes into its storage.
     packed = torch.zeros(

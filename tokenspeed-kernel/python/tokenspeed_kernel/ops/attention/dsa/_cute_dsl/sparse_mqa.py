@@ -1009,6 +1009,10 @@ def launch_cute_dsl_sparse_mqa(
     else:
         raise ValueError(f"Expected 3D or 4D q, got shape {tuple(q.shape)}")
 
+    # The kernels read q and write the result through raw BF16 pointers; an
+    # override bypasses signature matching, so the dtype is checked here.
+    if q_3d.dtype != torch.bfloat16:
+        raise ValueError(f"CuTe DSL sparse MQA requires bfloat16 q, got {q_3d.dtype}")
     tokens, num_heads, head_dim = q_3d.shape
     if head_dim != _HEAD_DIM:
         raise ValueError(f"CuTe DSL sparse MQA requires head_dim=256, got {head_dim}")

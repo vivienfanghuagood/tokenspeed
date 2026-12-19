@@ -1540,6 +1540,9 @@ def _dsa_prefill_logits_fp8_kernel(
     # address arithmetic, so a runtime value is equivalent.
     logits_stride,
     seq_len_sum,
+    # First key block of this launch: grid.y is capped, so long workspaces
+    # take several launches.
+    block_base,
     page_size: tl.constexpr,
     row_bytes: tl.constexpr,
     page_stride_bytes: tl.constexpr,
@@ -1555,7 +1558,7 @@ def _dsa_prefill_logits_fp8_kernel(
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
     token = tl.program_id(0)
-    block_id = tl.program_id(1)
+    block_id = block_base + tl.program_id(1)
     positions = block_id.to(tl.int64) * BLOCK_N + tl.arange(0, BLOCK_N)
     row_start = tl.load(row_starts + token).to(tl.int64)
     row_end = tl.load(row_ends + token)
@@ -2294,6 +2297,11 @@ def dsa_decode_topk_fp8(
     )
 
 
+# CUDA caps grid.y at 65,535 blocks; launches step by a multiple of 16 below
+# it so every block_base shares one integer specialization.
+_MAX_GRID_Y_BLOCKS = 65_520
+
+
 def dsa_prefill_topk_fp8(
     q: torch.Tensor,
     index_k_cache: torch.Tensor,
@@ -2361,33 +2369,36 @@ def dsa_prefill_topk_fp8(
         logits = torch.empty(
             (end - start, seq_len_sum), dtype=torch.float32, device=q.device
         )
-        grid = (end - start, triton.cdiv(seq_len_sum, block_n))
-        _dsa_prefill_logits_fp8_kernel[grid](
-            q[start:end],
-            index_k_cache.view(torch.float8_e4m3fn),
-            index_k_cache.view(torch.int32),
-            weights[start:end],
-            kv_workspace_slots,
-            row_starts[start:end],
-            row_ends[start:end],
-            logits,
-            logits.stride(0),
-            seq_len_sum=seq_len_sum,
-            page_size=int(page_size),
-            row_bytes=row_bytes,
-            page_stride_bytes=page_stride_bytes,
-            num_heads=q.shape[1],
-            head_dim=q.shape[2],
-            UE8M0=index_k_scale_ue8m0(),
-            num_groups=q.shape[2] // 128,
-            softmax_scale=float(softmax_scale),
-            BLOCK_N=block_n,
-            BLOCK_D=64,
-            ENABLE_PDL=enable_pdl,
-            num_warps=4,
-            num_stages=1,
-            **({"launch_pdl": True} if enable_pdl else {}),
-        )
+        key_blocks = triton.cdiv(seq_len_sum, block_n)
+        for block_base in range(0, key_blocks, _MAX_GRID_Y_BLOCKS):
+            grid = (end - start, min(_MAX_GRID_Y_BLOCKS, key_blocks - block_base))
+            _dsa_prefill_logits_fp8_kernel[grid](
+                q[start:end],
+                index_k_cache.view(torch.float8_e4m3fn),
+                index_k_cache.view(torch.int32),
+                weights[start:end],
+                kv_workspace_slots,
+                row_starts[start:end],
+                row_ends[start:end],
+                logits,
+                logits.stride(0),
+                seq_len_sum=seq_len_sum,
+                block_base=block_base,
+                page_size=int(page_size),
+                row_bytes=row_bytes,
+                page_stride_bytes=page_stride_bytes,
+                num_heads=q.shape[1],
+                head_dim=q.shape[2],
+                UE8M0=index_k_scale_ue8m0(),
+                num_groups=q.shape[2] // 128,
+                softmax_scale=float(softmax_scale),
+                BLOCK_N=block_n,
+                BLOCK_D=64,
+                ENABLE_PDL=enable_pdl,
+                num_warps=4,
+                num_stages=1,
+                **({"launch_pdl": True} if enable_pdl else {}),
+            )
         positions = _topk_with_padding(
             logits, int(topk), seq_lens=candidate_lens[start:end], enable_pdl=enable_pdl
         )
