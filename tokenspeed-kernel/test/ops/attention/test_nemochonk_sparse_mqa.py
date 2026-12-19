@@ -834,3 +834,33 @@ def test_sparse_mqa_attention_vs_reference(
         assert got_lse is not None
         assert torch.all(got_lse[0] == -float("inf"))
         torch.testing.assert_close(got_lse[1:], ref_lse[1:], rtol=1e-3, atol=1e-3)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "triton_dsa_decode_topk_fp8",
+        "triton_dsa_prefill_topk_fp8",
+        "triton_dsa_sharded_index_candidates",
+        "deep_gemm_dsa_decode_topk",
+        "deep_gemm_dsa_prefill_topk",
+        "deep_gemm_dsa_index_candidates",
+    ],
+)
+def test_e4m3_index_queries_need_fp32_folded_weights(name: str) -> None:
+    """The scorers serve E4M3 queries whose scales are folded into FP32
+    weights, never E4M3 with BF16 weights, which a model probes for when it
+    decides whether to quantize its own index queries."""
+    from tokenspeed_kernel.registry import KernelRegistry
+    from tokenspeed_kernel.signature import dense_tensor_format, format_signature
+
+    spec = KernelRegistry.get().get_by_name(name)
+    if spec is None:
+        pytest.skip(f"{name} is not registered on this platform")
+    e4m3 = dense_tensor_format(torch.float8_e4m3fn)
+    assert spec.supports_format_signature(
+        format_signature(q=e4m3, weights=dense_tensor_format(torch.float32))
+    )
+    assert not spec.supports_format_signature(
+        format_signature(q=e4m3, weights=dense_tensor_format(torch.bfloat16))
+    )

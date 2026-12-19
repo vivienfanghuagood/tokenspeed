@@ -206,15 +206,13 @@ class Mistral5SparseMQAIndexer(nn.Module):
     def project(
         self,
         hidden_states: torch.Tensor,
-        *,
-        logits_dtype: torch.dtype,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, float]:
         """Project index query, head weights, and pre-norm index key.
 
         Returns ``(q, weights, k_pre_norm, softmax_scale)``. When
         ``fp8_indexer=True``, ``q`` is E4M3 quantized with ceil-pow2 scales,
         ``weights`` already carry ``q_scale * weights_softmax_scale`` in
-        ``logits_dtype``, and ``softmax_scale`` is ``1.0``.
+        FP32, and ``softmax_scale`` is ``1.0``.
         """
         q_in = self.q_input_norm(hidden_states)
         q, _ = self.wq_b(q_in)
@@ -225,8 +223,10 @@ class Mistral5SparseMQAIndexer(nn.Module):
         )
         if not self.fp8_indexer:
             return q, weights, k_pre_norm, self.weights_softmax_scale
+        # FP32 whatever the logits dtype: the weights fold each query's scale,
+        # and the E4M3-query scorers take FP32 weights only.
         weights_out = torch.empty(
-            weights.shape, dtype=logits_dtype, device=hidden_states.device
+            weights.shape, dtype=torch.float32, device=hidden_states.device
         )
         q_fp8, scaled_weights = quantize_index_query_weights_pow2(
             q,
@@ -372,9 +372,7 @@ class Mistral5SparseMQAAttention(nn.Module):
         # QKVParallelLinear lays out [Q | K | V], so qkv[:, q_size:] is [K | V] zero-copy.
         kv = qkv[:, self.q_size :]
 
-        q_idx, w_idx, k_idx, idx_scale = self.indexer.project(
-            hidden_states, logits_dtype=dsa_backend.indexer_logits_dtype
-        )
+        q_idx, w_idx, k_idx, idx_scale = self.indexer.project(hidden_states)
 
         attn_output = self._attend_sparse(
             q=q,

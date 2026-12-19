@@ -848,8 +848,14 @@ if _HAS_DEEP_GEMM:
                     q=dense_tensor_format(q_dtype),
                     weights=dense_tensor_format(w_dtype),
                 )
-                for q_dtype in (torch.bfloat16, torch.float8_e4m3fn)
-                for w_dtype in (torch.float32, torch.bfloat16)
+                for q_dtype, w_dtype in (
+                    (torch.bfloat16, torch.float32),
+                    (torch.bfloat16, torch.bfloat16),
+                    # E4M3 queries only with FP32 weights folding their scales
+                    # (quantize_index_query_weights_pow2), so callers probing for
+                    # scaled E4M3 queries with BF16 weights resolve as before.
+                    (torch.float8_e4m3fn, torch.float32),
+                )
             }
         ),
         traits={
@@ -1017,8 +1023,14 @@ if _HAS_DEEP_GEMM:
                     q=dense_tensor_format(q_dtype),
                     weights=dense_tensor_format(w_dtype),
                 )
-                for q_dtype in (torch.bfloat16, torch.float8_e4m3fn)
-                for w_dtype in (torch.float32, torch.bfloat16)
+                for q_dtype, w_dtype in (
+                    (torch.bfloat16, torch.float32),
+                    (torch.bfloat16, torch.bfloat16),
+                    # E4M3 queries only with FP32 weights folding their scales
+                    # (quantize_index_query_weights_pow2), so callers probing for
+                    # scaled E4M3 queries with BF16 weights resolve as before.
+                    (torch.float8_e4m3fn, torch.float32),
+                )
             }
         ),
         traits={
@@ -1413,8 +1425,14 @@ if _HAS_DEEP_GEMM:
                     q=dense_tensor_format(q_dtype),
                     weights=dense_tensor_format(w_dtype),
                 )
-                for q_dtype in (torch.bfloat16, torch.float8_e4m3fn)
-                for w_dtype in (torch.bfloat16, torch.float32)
+                for q_dtype, w_dtype in (
+                    (torch.bfloat16, torch.bfloat16),
+                    (torch.bfloat16, torch.float32),
+                    # E4M3 queries only with FP32 weights folding their scales
+                    # (quantize_index_query_weights_pow2), so callers probing for
+                    # scaled E4M3 queries with BF16 weights resolve as before.
+                    (torch.float8_e4m3fn, torch.float32),
+                )
             }
         ),
         traits={
