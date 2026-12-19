@@ -1293,6 +1293,7 @@ def triton_dsa_index_candidates(
         candidate_topk_offsets,
     )
     from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
+        _MAX_GRID_Y_BLOCKS,
         _check_packed_fp8_inputs,
         _dsa_decode_logits_fp8_kernel,
     )
@@ -1315,37 +1316,41 @@ def triton_dsa_index_candidates(
     width = local_page_table.shape[1] * page_size
     logits = torch.empty((q.shape[0], width), device=q.device, dtype=torch.float32)
     enable_pdl = pdl_enabled()
-    _dsa_decode_logits_fp8_kernel[(q.shape[0], triton.cdiv(width, 64))](
-        q,
-        index_k_cache.view(torch.float8_e4m3fn),
-        index_k_cache.view(torch.int32),
-        weights,
-        causal_lens,
-        local_page_table,
-        logits,
-        local_page_table.stride(0),
-        logits.stride(0),
-        query_requests,
-        EXPLICIT_ROWS=True,
-        INITIAL_TOKENS=initial_tokens,
-        LOCAL_TOKENS=local_tokens,
-        page_size=page_size,
-        row_bytes=row_bytes,
-        page_stride_bytes=page_stride,
-        max_seq_len=width,
-        num_heads=q.shape[1],
-        head_dim=q.shape[2],
-        UE8M0=index_k_scale_ue8m0(),
-        num_groups=q.shape[2] // 128,
-        softmax_scale=softmax_scale,
-        q_len_per_req=1,
-        BLOCK_N=64,
-        BLOCK_D=64,
-        ENABLE_PDL=enable_pdl,
-        num_warps=4,
-        num_stages=1,
-        **({"launch_pdl": True} if enable_pdl else {}),
-    )
+    key_blocks = triton.cdiv(width, 64)
+    for block_base in range(0, key_blocks, _MAX_GRID_Y_BLOCKS):
+        grid = (q.shape[0], min(_MAX_GRID_Y_BLOCKS, key_blocks - block_base))
+        _dsa_decode_logits_fp8_kernel[grid](
+            q,
+            index_k_cache.view(torch.float8_e4m3fn),
+            index_k_cache.view(torch.int32),
+            weights,
+            causal_lens,
+            local_page_table,
+            logits,
+            local_page_table.stride(0),
+            logits.stride(0),
+            query_requests,
+            EXPLICIT_ROWS=True,
+            INITIAL_TOKENS=initial_tokens,
+            LOCAL_TOKENS=local_tokens,
+            page_size=page_size,
+            row_bytes=row_bytes,
+            page_stride_bytes=page_stride,
+            max_seq_len=width,
+            block_base=block_base,
+            num_heads=q.shape[1],
+            head_dim=q.shape[2],
+            UE8M0=index_k_scale_ue8m0(),
+            num_groups=q.shape[2] // 128,
+            softmax_scale=softmax_scale,
+            q_len_per_req=1,
+            BLOCK_N=64,
+            BLOCK_D=64,
+            ENABLE_PDL=enable_pdl,
+            num_warps=4,
+            num_stages=1,
+            **({"launch_pdl": True} if enable_pdl else {}),
+        )
     offsets = candidate_topk_offsets(logits, topk).to(torch.int32)
     scores = logits.gather(1, offsets.clamp_min(0).long())
     valid = (offsets >= 0) & (scores > -float("inf"))

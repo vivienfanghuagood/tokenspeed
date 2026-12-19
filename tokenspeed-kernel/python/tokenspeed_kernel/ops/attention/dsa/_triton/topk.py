@@ -1404,7 +1404,19 @@ def combine_topk_weights(
     return out
 
 
-@triton.jit(do_not_specialize=["block_table_stride", "logits_stride", "max_seq_len"])
+# CUDA caps grid.y at 65,535 blocks; launches step by a multiple of 16 below
+# it so every block_base shares one integer specialization.
+_MAX_GRID_Y_BLOCKS = 65_520
+
+
+@triton.jit(
+    do_not_specialize=[
+        "block_table_stride",
+        "logits_stride",
+        "max_seq_len",
+        "block_base",
+    ]
+)
 def _dsa_decode_logits_fp8_kernel(
     q,
     index_k_fp8,
@@ -1423,6 +1435,8 @@ def _dsa_decode_logits_fp8_kernel(
     row_bytes: tl.constexpr,
     page_stride_bytes: tl.constexpr,
     max_seq_len,
+    # First key block of this launch (see _MAX_GRID_Y_BLOCKS).
+    block_base,
     num_heads: tl.constexpr,
     head_dim: tl.constexpr,
     UE8M0: tl.constexpr,
@@ -1436,7 +1450,7 @@ def _dsa_decode_logits_fp8_kernel(
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
     token = tl.program_id(0)
-    block_id = tl.program_id(1)
+    block_id = block_base + tl.program_id(1)
     offsets = block_id * BLOCK_N + tl.arange(0, BLOCK_N)
     if EXPLICIT_ROWS:
         # seq_lens is per token here; indexing it by req would read past the
@@ -2248,39 +2262,42 @@ def dsa_decode_topk_fp8(
         (q.shape[0], max_seq_len), dtype=torch.float32, device=q.device
     )
     block_n = 64
-    grid = (q.shape[0], triton.cdiv(max_seq_len, block_n))
+    key_blocks = triton.cdiv(max_seq_len, block_n)
     enable_pdl = pdl_enabled()
-    _dsa_decode_logits_fp8_kernel[grid](
-        q,
-        index_k_cache.view(torch.float8_e4m3fn),
-        index_k_cache.view(torch.int32),
-        weights,
-        seq_lens,
-        block_table,
-        logits,
-        block_table.stride(0),
-        logits.stride(0),
-        None,
-        EXPLICIT_ROWS=False,
-        INITIAL_TOKENS=0,
-        LOCAL_TOKENS=0,
-        page_size=int(page_size),
-        row_bytes=row_bytes,
-        page_stride_bytes=page_stride_bytes,
-        max_seq_len=max_seq_len,
-        num_heads=q.shape[1],
-        head_dim=q.shape[2],
-        UE8M0=index_k_scale_ue8m0(),
-        num_groups=q.shape[2] // 128,
-        softmax_scale=float(softmax_scale),
-        q_len_per_req=q_len_per_req,
-        BLOCK_N=block_n,
-        BLOCK_D=64,
-        ENABLE_PDL=enable_pdl,
-        num_warps=4,
-        num_stages=1,
-        **({"launch_pdl": True} if enable_pdl else {}),
-    )
+    for block_base in range(0, key_blocks, _MAX_GRID_Y_BLOCKS):
+        grid = (q.shape[0], min(_MAX_GRID_Y_BLOCKS, key_blocks - block_base))
+        _dsa_decode_logits_fp8_kernel[grid](
+            q,
+            index_k_cache.view(torch.float8_e4m3fn),
+            index_k_cache.view(torch.int32),
+            weights,
+            seq_lens,
+            block_table,
+            logits,
+            block_table.stride(0),
+            logits.stride(0),
+            None,
+            EXPLICIT_ROWS=False,
+            INITIAL_TOKENS=0,
+            LOCAL_TOKENS=0,
+            page_size=int(page_size),
+            row_bytes=row_bytes,
+            page_stride_bytes=page_stride_bytes,
+            max_seq_len=max_seq_len,
+            block_base=block_base,
+            num_heads=q.shape[1],
+            head_dim=q.shape[2],
+            UE8M0=index_k_scale_ue8m0(),
+            num_groups=q.shape[2] // 128,
+            softmax_scale=float(softmax_scale),
+            q_len_per_req=q_len_per_req,
+            BLOCK_N=block_n,
+            BLOCK_D=64,
+            ENABLE_PDL=enable_pdl,
+            num_warps=4,
+            num_stages=1,
+            **({"launch_pdl": True} if enable_pdl else {}),
+        )
     local_topk_offsets = _topk_with_padding(
         logits, int(topk), seq_lens=None, enable_pdl=enable_pdl
     )
@@ -2295,11 +2312,6 @@ def dsa_decode_topk_fp8(
         out=out,
         lens_out=lens_out,
     )
-
-
-# CUDA caps grid.y at 65,535 blocks; launches step by a multiple of 16 below
-# it so every block_base shares one integer specialization.
-_MAX_GRID_Y_BLOCKS = 65_520
 
 
 def dsa_prefill_topk_fp8(

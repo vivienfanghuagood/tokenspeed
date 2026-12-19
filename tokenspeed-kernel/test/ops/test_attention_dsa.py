@@ -888,6 +888,7 @@ def test_dsa_fp8_logits_empty_tiles_graph_replay(device, explicit_rows, page_siz
             row_bytes=dim + 4,
             page_stride_bytes=page_size * (dim + 4),
             max_seq_len=width,
+            block_base=0,
             num_heads=heads,
             head_dim=dim,
             UE8M0=index_k_scale_ue8m0(),
@@ -1895,6 +1896,7 @@ def test_triton_topk_lengths_and_strides_do_not_recompile(device, cols):
             run(width, rows, 2, 2)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU required")
 def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
     """A workspace of more than 65,535 key blocks of 64 still scores every
     key: the best key sits in the last block."""
