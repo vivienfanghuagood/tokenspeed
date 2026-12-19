@@ -752,6 +752,8 @@ def test_unplanned_sorted_top_k_honors_overrides_and_declared_orders():
         traits={"slot_order": frozenset({"selection"})},
         calls=calls,
     )
+    # Outranks the sorting leaf, so the unpinned sorted call caches a fallback.
+    _register_recording_decode_topk("own_order", priority=10, traits={}, calls=calls)
     _register_recording_decode_topk(
         "sorting",
         priority=1,
