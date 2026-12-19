@@ -1179,7 +1179,6 @@ def _prepare_dsa_attention(
         # The benchmark times the tuned cores, which reduce the slots as
         # selected.
         "slot_order": "selection",
-        "sparse_mqa": False,
         # Time the registration the case names, as the report states.
         "override": request.registration,
         "solution": request.solution,

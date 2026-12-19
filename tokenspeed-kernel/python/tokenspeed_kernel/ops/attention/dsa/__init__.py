@@ -788,7 +788,6 @@ def _dsa_decode(
         kernel_plan.validate(
             "attention",
             "dsa_decode",
-            "dsa_sparse_mqa_decode",
             signature,
             traits=traits,
             features=required_features,
@@ -1244,7 +1243,6 @@ def _dsa_prefill(
         kernel_plan.validate(
             "attention",
             "dsa_prefill",
-            "dsa_sparse_mqa_prefill",
             signature,
             traits=traits,
             features=required_features,

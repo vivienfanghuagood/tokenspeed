@@ -693,6 +693,20 @@ def test_packed_kv_layout_copies_rows_its_dtype_views_cannot_read() -> None:
     view.view(torch.float32)
 
 
+def test_packed_kv_layout_copies_contiguous_rows_at_a_misaligned_offset() -> None:
+    """A contiguous view two bytes into its storage cannot be viewed as FP32
+    either; contiguous() would hand it back unchanged."""
+    from tokenspeed_kernel.ops.attention.dsa.triton import _packed_kv_layout
+
+    backing = torch.arange(2 + 10 * 528, dtype=torch.int64).to(torch.uint8)
+    cache = backing[2:].view(10, 528)
+    assert cache.is_contiguous() and cache.storage_offset() == 2
+    view, layout = _packed_kv_layout(cache)
+    assert layout == (528, 528, 1)
+    assert view.storage_offset() == 0 and torch.equal(view, cache)
+    view.view(torch.float32)
+
+
 @pytest.mark.parametrize("num_heads", [8, 16, 32])
 @pytest.mark.parametrize("is_fp8", [True, False])
 @pytest.mark.parametrize("return_lse", [False, True])

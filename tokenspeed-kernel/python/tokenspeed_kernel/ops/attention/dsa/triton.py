@@ -647,7 +647,8 @@ def _packed_kv_layout(
     if packed_kv.stride(-1) != 1 or any(
         offset % 4 for offset in (packed_kv.storage_offset(), *packed_kv.stride()[:-1])
     ):
-        packed_kv = packed_kv.contiguous()
+        # contiguous() keeps a contiguous view at a misaligned offset as is.
+        packed_kv = packed_kv.clone(memory_format=torch.contiguous_format)
     if packed_kv.dim() == 3:
         # [pages, page_size, row_bytes]
         return packed_kv, (

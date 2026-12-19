@@ -1125,7 +1125,7 @@ window addresses and shape offsets are resolved inside the operator; the
 framework never receives a pointer table. Destroy referencing Graphs and drain
 forwards before releasing the resources or their dedicated process group.
 
-## Sparse MQA (`sparse_mqa=True`)
+## Sparse MQA (`dsa_sparse_mqa_decode` / `dsa_sparse_mqa_prefill`)
 
 Zero-RoPE sparse multi-query attention (NemoChonk: `head_dim=256`, 1 KV head,
 8/16/32 query heads, `topk=2048`) reuses the DSA selection path by packing
@@ -1142,8 +1142,10 @@ Zero-RoPE sparse multi-query attention (NemoChonk: `head_dim=256`, 1 KV head,
   weights; `deep_gemm_dsa_decode_topk`, `deep_gemm_dsa_prefill_topk`, and
   `deep_gemm_dsa_index_candidates` accept pre-quantized FP8 queries and pad
   4-, 8-, or 16-head inputs with zeros to DeepGEMM's 32-head ABI.
-* **Core attention leaves**: callers request the `sparse_mqa` feature on
-  `dsa_decode` / `dsa_prefill` with native `[tokens, heads, 256]` BF16 queries:
+* **Core attention leaves**: callers use `dsa_sparse_mqa_decode` /
+  `dsa_sparse_mqa_prefill` (same arguments as `dsa_decode` / `dsa_prefill`,
+  which never select sparse MQA) with native `[tokens, heads, 256]` BF16
+  queries; both request the `sparse_mqa` feature from the leaves:
   * **Portable Triton (`triton_dsa_decode` / `triton_dsa_prefill`)**: pads `q`
     to `[q | 0]` (512 wide), runs `_dsa_packed_kv_kernel` (page-strided zero-copy)
     or `_dsa_dense_kv_kernel`, and slices the V half `out[..., 256:]`.
