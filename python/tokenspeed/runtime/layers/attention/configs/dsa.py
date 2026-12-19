@@ -392,15 +392,26 @@ class DSAConfig(MLAConfig):
     ) -> AttnConfig:
         config = super().generate(server_args, model_config, is_draft)
         hf_text = getattr(model_config, "hf_text_config", None)
-        if (
-            getattr(hf_text, "dsa_fp8_kv_cache", False)
-            and server_args.kv_cache_dtype == "auto"
-        ):
-            config = replace(
-                config,
-                kv_cache_dtype=torch.uint8,
-                kv_cache_quant_method="fp8_packed",
-            )
+        if getattr(hf_text, "dsa_fp8_kv_cache", None) is not None:
+            # Sparse MQA stores FP8 KV only as packed rows, and only where the
+            # checkpoint declares FP8 KV (its layers write packed rows); a BF16
+            # checkpoint (the MTP draft) keeps BF16 latent rows.
+            requested = server_args.kv_cache_dtype
+            if requested not in ("auto", "bfloat16", "fp8", "fp8_e4m3"):
+                raise ValueError(
+                    "sparse MQA supports --kv-cache-dtype auto, bfloat16, fp8 or "
+                    f"fp8_e4m3 (packed FP8 rows), got {requested}"
+                )
+            if hf_text.dsa_fp8_kv_cache and requested != "bfloat16":
+                config = replace(
+                    config,
+                    kv_cache_dtype=torch.uint8,
+                    kv_cache_quant_method="fp8_packed",
+                )
+            elif requested in ("fp8", "fp8_e4m3"):
+                config = replace(
+                    config, kv_cache_dtype=config.dtype, kv_cache_quant_method="none"
+                )
         if config.kv_cache_dtype in (torch.float8_e4m3fn, torch.float8_e5m2):
             platform = current_platform()
             if not (platform.is_blackwell_plus or platform.is_cdna4_plus):

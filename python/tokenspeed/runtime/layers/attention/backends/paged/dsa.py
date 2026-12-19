@@ -403,6 +403,12 @@ class DSABackend(PagedAttentionBackend):
         )
         self.kvp_group = tuple(config.kvp_group)
         self.kvp_rank = config.kvp_rank
+        if spec.sparse_mqa:
+            # Sparse MQA's 4/8-head DeepGEMM scorer needs a decode table that
+            # covers index_topk keys even when the context is shorter.
+            self._dense_backend.max_num_pages = max(
+                self.max_num_pages, -(-spec.index_topk // kernel_page_size)
+            )
         # The grouped scorer strides by one verify token. Keep request rows
         # contiguous and preserve the dense delegate's page alignment.
         alignment = math.lcm(

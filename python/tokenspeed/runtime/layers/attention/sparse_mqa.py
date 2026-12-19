@@ -418,6 +418,8 @@ class Mistral5SparseMQAAttention(nn.Module):
             k_idx,
             write_mask=owned,
             key_norm=self.indexer.k_norm,
+            # NemoChonk's FP8 indexer uses ceil power-of-two scales for q and k.
+            scale_pow2=self.indexer.fp8_indexer,
         )
 
         if ctx.forward_mode.is_decode():
@@ -673,7 +675,7 @@ class Mistral5SparseMQAAttention(nn.Module):
         index_k_cache = ctx.token_to_kv_pool.get_index_k_buffer(self.attn.layer_id)
         placement = ctx.attn_backend.cache_placement(self.attn)
         if placement is not None:
-            offsets, _ = select_dsa_topk(
+            positions, topk_lens = select_dsa_topk(
                 q_idx,
                 w_idx,
                 index_k_cache,
@@ -692,12 +694,15 @@ class Mistral5SparseMQAAttention(nn.Module):
                 index_k_format=ctx.token_to_kv_pool.index_k_format,
                 logits_dtype=dsa_backend.indexer_logits_dtype,
             )
-            topk_slots, topk_lens = local_topk_to_global_slots(
-                local_topk_offsets=offsets,
-                block_table=page_table[row_requests],
-                block_size=page_size,
-                seq_lens=kv_seq_lens,
-                q_len_per_req=1,
+            # Map each row's positions through its request's page-table row
+            # (no per-token copy of the table).
+            topk_slots = prefill_topk_to_global_slots(
+                positions=positions,
+                kv_workspace_slots=None,
+                row_starts=None,
+                page_table=page_table,
+                page_size=page_size,
+                row_requests=row_requests,
             )
         else:
             kv_workspace_slots = build_prefill_kv_workspace_slots(

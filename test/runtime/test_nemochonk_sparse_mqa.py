@@ -221,6 +221,59 @@ def _nemochonk_configs(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    "fp8_checkpoint,requested,expected",
+    [
+        (True, "auto", (torch.uint8, "fp8_packed")),
+        (True, "fp8", (torch.uint8, "fp8_packed")),
+        (True, "fp8_e4m3", (torch.uint8, "fp8_packed")),
+        (True, "bfloat16", (torch.bfloat16, "none")),
+        (False, "auto", (torch.bfloat16, "none")),
+        (False, "fp8", (torch.bfloat16, "none")),
+        (True, "mxfp8", ValueError),
+        (False, "nvfp4", ValueError),
+    ],
+)
+def test_sparse_mqa_kv_cache_dtype_resolves_to_packed_rows_or_bf16(
+    monkeypatch, fp8_checkpoint, requested, expected
+) -> None:
+    """Sparse MQA stores FP8 KV only as packed rows: auto and explicit FP8 E4M3
+    requests on a checkpoint declaring FP8 KV get them, a BF16 checkpoint
+    (the MTP draft) keeps BF16 rows, and other cache formats are refused."""
+    from dataclasses import dataclass, replace
+
+    from tokenspeed.runtime.layers.attention.configs.mla import MLAConfig
+
+    @dataclass(frozen=True)
+    class _Generated:
+        """The fields DSAConfig.generate reads off MLAConfig.generate's config."""
+
+        dtype: torch.dtype
+        kv_cache_dtype: torch.dtype
+        kv_cache_quant_method: str
+
+    base = _Generated(
+        dtype=torch.bfloat16,
+        kv_cache_dtype=(
+            torch.float8_e4m3fn if requested in ("fp8", "fp8_e4m3") else torch.bfloat16
+        ),
+        kv_cache_quant_method="none",
+    )
+    monkeypatch.setattr(
+        MLAConfig, "generate", classmethod(lambda cls, *args, **kwargs: replace(base))
+    )
+    model_config = SimpleNamespace(
+        hf_text_config=SimpleNamespace(dsa_fp8_kv_cache=fp8_checkpoint)
+    )
+    server_args = SimpleNamespace(kv_cache_dtype=requested)
+    if expected is ValueError:
+        with pytest.raises(ValueError, match="sparse MQA supports"):
+            DSAConfig.generate(server_args, model_config)
+        return
+    config = DSAConfig.generate(server_args, model_config)
+    assert (config.kv_cache_dtype, config.kv_cache_quant_method) == expected
+
+
 @pytest.mark.parametrize("draft_layers", [0, 1])
 @pytest.mark.parametrize(
     "name,pattern,num_heads,gdp_heads,tp_size,index_n_heads,decay_lb,expected_attn,expected_gdp,expected_conv_ch,expected_packing",
@@ -457,6 +510,7 @@ def _build_gpu_harness(
     spec_tokens: int = 4,
     enable_memory_saver: bool = False,
     max_bs: int = 4,
+    context_len: int = 4096,
 ):
     device = "cuda"
     global_server_args_dict["chunked_prefill_size"] = 8192
@@ -478,7 +532,7 @@ def _build_gpu_harness(
         device=device,
         draft_layers=1,
         max_bs=max_bs,
-        context_len=4096,
+        context_len=context_len,
         spec_tokens=spec_tokens,
     )
     setup = prepare_cache_setup(
@@ -753,6 +807,18 @@ def test_sparse_mqa_batched_prefill_vs_reference(
     torch.testing.assert_close(out[lens[0] :], refs[1], rtol=2e-2, atol=2e-2)
     scored = max(lens) > mixer.index_topk
     assert budgets == ([1024 * 1024] if scored else [])
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA GPU")
+def test_sparse_mqa_decode_table_covers_topk_below_context() -> None:
+    """With a 1024-token context, the decode page table still spans the
+    2048-key top-k the 4/8-head DeepGEMM scorer requires."""
+    _, _, router, _ = _build_gpu_harness(
+        num_heads=16, index_n_heads=4, fp8_kv_cache=True, context_len=1024
+    )
+    for leaf in router.leaves.values():
+        if isinstance(leaf, DSABackend):
+            assert leaf.max_num_pages * leaf.kernel_page_size >= leaf.index_topk
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA GPU")
