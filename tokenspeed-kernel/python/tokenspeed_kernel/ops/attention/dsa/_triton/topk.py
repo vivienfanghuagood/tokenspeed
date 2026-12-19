@@ -865,6 +865,8 @@ def _quantize_index_query_heads(
     heads,
     DIM: tl.constexpr,
 ):
+    # int64: a strided view's head stride times the head index can pass 2**31.
+    head = head.to(tl.int64)
     head_mask = head < heads
     cols = tl.arange(0, DIM)
     y = tl.load(
