@@ -605,12 +605,36 @@ def test_indexer_decode_and_prefill_topk_vs_reference(
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize(
+    "shape,strides,expected",
+    [
+        ((10, 528), None, (528, 528, 1)),
+        ((10, 1, 528), None, (528, 528, 1)),
+        ((2, 64, 528), (64 * 528 + 64, 528, 1), (64 * 528 + 64, 528, 64)),
+        ((2, 64, 1, 528), (64 * 528 + 64, 528, 528, 1), (64 * 528 + 64, 528, 64)),
+    ],
+)
+def test_packed_kv_layout_reads_pages_of_rank_3_and_4_views(
+    shape, strides, expected
+) -> None:
+    from tokenspeed_kernel.ops.attention.dsa.triton import _packed_kv_layout
+
+    if strides is None:
+        cache = torch.empty(shape, dtype=torch.uint8)
+    else:
+        backing = torch.empty(shape[0] * strides[0], dtype=torch.uint8)
+        cache = backing.as_strided(shape, strides)
+    _, layout = _packed_kv_layout(cache)
+    assert layout == expected
+
+
 @pytest.mark.parametrize("num_heads", [8, 16, 32])
 @pytest.mark.parametrize("is_fp8", [True, False])
 @pytest.mark.parametrize("return_lse", [False, True])
 @pytest.mark.parametrize("mode", ["decode", "prefill"])
+@pytest.mark.parametrize("cache_rank", [4, 3])
 def test_sparse_mqa_attention_vs_reference(
-    num_heads: int, is_fp8: bool, return_lse: bool, mode: str
+    num_heads: int, is_fp8: bool, return_lse: bool, mode: str, cache_rank: int
 ) -> None:
     torch.manual_seed(41 + num_heads + int(is_fp8) * 10 + int(return_lse) * 100)
     device = "cuda"
@@ -667,6 +691,9 @@ def test_sparse_mqa_attention_vs_reference(
             if length > 10:
                 topk_slots[t, 3] = -1  # internal -1 hole must be ignored
 
+    # A rank-3 view drops the head dim: [pages, page_size, row].
+    if cache_rank == 3:
+        kv_cache = kv_cache.squeeze(2)
     fn = dsa_decode if mode == "decode" else dsa_prefill
     got = fn(
         q=q,

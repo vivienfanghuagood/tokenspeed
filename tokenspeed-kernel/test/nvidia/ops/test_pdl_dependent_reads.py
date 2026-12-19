@@ -999,6 +999,7 @@ def _case_dsa_triton_dense_decode():
                 softmax_scale=0.125,
                 page_size=page_size,
                 enable_pdl=True,
+                sparse_mqa=False,
             ),
         )
 
@@ -1040,6 +1041,7 @@ def _case_dsa_triton_packed_prefill():
                 softmax_scale=0.125,
                 page_size=64,
                 enable_pdl=True,
+                sparse_mqa=False,
             ),
         )
 

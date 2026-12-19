@@ -640,13 +640,15 @@ def _packed_kv_layout(
         packed_kv = (
             packed_kv.squeeze(1) if packed_kv.shape[1] == 1 else packed_kv.squeeze(2)
         )
+    elif packed_kv.dim() == 3 and packed_kv.shape[1] == 1:
+        packed_kv = packed_kv.squeeze(1)
+    if packed_kv.dim() == 3:
+        # [pages, page_size, row_bytes]
         return packed_kv, (
             int(packed_kv.stride(0)),
             int(packed_kv.stride(1)),
             int(packed_kv.shape[1]),
         )
-    if packed_kv.dim() == 3 and packed_kv.shape[1] == 1:
-        packed_kv = packed_kv.squeeze(1)
     return packed_kv, (int(packed_kv.stride(0)), int(packed_kv.stride(0)), 1)
 
 

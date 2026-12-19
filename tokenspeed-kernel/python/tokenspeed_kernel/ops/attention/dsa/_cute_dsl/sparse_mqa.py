@@ -953,16 +953,18 @@ def _kv_byte_layout(
     elem_bytes = 1 if is_packed_fp8 else kv_cache.element_size()
     if kv_cache.ndim == 4:
         view = kv_cache.squeeze(1) if kv_cache.shape[1] == 1 else kv_cache.squeeze(2)
+    elif kv_cache.ndim == 3 and kv_cache.shape[1] == 1:
+        view = kv_cache.squeeze(1)
+    else:
+        view = kv_cache
+    if view.ndim == 3:
+        # [pages, page_size, row]
         return (
             view,
             int(view.shape[1]),
             int(view.stride(0)) * elem_bytes,
             int(view.stride(1)) * elem_bytes,
         )
-    if kv_cache.ndim == 3 and kv_cache.shape[1] == 1:
-        view = kv_cache.squeeze(1)
-    else:
-        view = kv_cache
     stride_bytes = int(view.stride(0)) * elem_bytes
     return view, 1, stride_bytes, stride_bytes
 
@@ -1007,7 +1009,8 @@ def launch_cute_dsl_sparse_mqa(
         or q_3d.stride(0) % 8 != 0
         or q_3d.stride(1) % 8 != 0
     ):
-        q_3d = q_3d.contiguous()
+        # contiguous() keeps an already contiguous view at an offset base.
+        q_3d = q_3d.clone(memory_format=torch.contiguous_format)
 
     topk = int(topk_slots.shape[-1])
     if topk_slots.ndim != 2 or topk_slots.shape[0] != tokens:
@@ -1020,9 +1023,18 @@ def launch_cute_dsl_sparse_mqa(
     elif topk_lens.dtype != torch.int32 or not topk_lens.is_contiguous():
         topk_lens = topk_lens.to(torch.int32).contiguous()
 
-    if out is not None and not out.is_contiguous():
-        # The kernels write through raw dense [tokens, heads, 256] addresses.
-        raise ValueError("CuTe DSL sparse MQA requires a contiguous out")
+    if out is not None and (
+        not out.is_contiguous()
+        or out.dtype != q.dtype
+        or out.device != q.device
+        or out.data_ptr() % 16 != 0
+    ):
+        # The kernels store 16-byte BF16 vectors through raw dense
+        # [tokens, heads, 256] addresses.
+        raise ValueError(
+            "CuTe DSL sparse MQA requires a contiguous, 16-byte aligned out of "
+            f"q's dtype and device, got {out.dtype} on {out.device}"
+        )
     result = (
         torch.empty((tokens, num_heads, _HEAD_DIM), dtype=q.dtype, device=q.device)
         if out is None
@@ -1040,6 +1052,17 @@ def launch_cute_dsl_sparse_mqa(
     kv_view, page_size, page_stride_bytes, row_stride_bytes = _kv_byte_layout(
         kv, is_packed_fp8=is_packed_fp8
     )
+    # _load_kv_stage reads 16-byte vectors from every row of every page.
+    if (
+        kv_view.data_ptr() % 16 != 0
+        or page_stride_bytes % 16 != 0
+        or row_stride_bytes % 16 != 0
+    ):
+        raise ValueError(
+            "CuTe DSL sparse MQA requires a 16-byte aligned KV cache base and "
+            f"page and row strides, got base offset {kv_view.data_ptr() % 16}, "
+            f"page stride {page_stride_bytes} B and row stride {row_stride_bytes} B"
+        )
     tile_n = 16 if num_heads <= 16 else 32
     num_splits = _choose_num_splits(tokens, topk)
     is_split = num_splits > 1

@@ -131,8 +131,9 @@ def test_cute_dsl_sparse_mqa_is_selected_over_triton(
 @pytest.mark.parametrize("num_heads", [8, 16, 32])
 @pytest.mark.parametrize("is_fp8", [True, False])
 @pytest.mark.parametrize("return_lse", [False, True])
+@pytest.mark.parametrize("cache_rank", [4, 3])
 def test_cute_dsl_sparse_mqa_split_and_unsplit_vs_reference(
-    tokens: int, num_heads: int, is_fp8: bool, return_lse: bool
+    tokens: int, num_heads: int, is_fp8: bool, return_lse: bool, cache_rank: int
 ) -> None:
     torch.manual_seed(200 + tokens + num_heads + int(is_fp8) * 17)
     device = "cuda"
@@ -186,6 +187,9 @@ def test_cute_dsl_sparse_mqa_split_and_unsplit_vs_reference(
             if length > 10:
                 topk_slots[t, 5] = -1
 
+    # A rank-3 view drops the head dim: [pages, page_size, row].
+    if cache_rank == 3:
+        kv_cache = kv_cache.squeeze(2)
     fn = dsa_decode if tokens < 64 else dsa_prefill
     got = fn(
         q=q,
@@ -447,8 +451,9 @@ def test_cute_dsl_sparse_mqa_past_int32_byte_offsets(is_fp8: bool) -> None:
 
 
 def test_cute_dsl_sparse_mqa_misaligned_q_strides_and_strided_out() -> None:
-    """A q view whose row/head strides are not 16-byte multiples matches the
-    contiguous result; a non-contiguous out is rejected rather than copied."""
+    """A q view whose base or row/head strides are not 16-byte aligned matches
+    the aligned result; an out or KV cache the kernel cannot address is
+    rejected rather than copied."""
     from tokenspeed_kernel.ops.attention.dsa._cute_dsl.sparse_mqa import (
         launch_cute_dsl_sparse_mqa,
     )
@@ -490,8 +495,38 @@ def test_cute_dsl_sparse_mqa_misaligned_q_strides_and_strided_out() -> None:
         )
 
     torch.testing.assert_close(run(q_odd), run(q), rtol=0, atol=0)
+    # Contiguous but two bytes past a 16-byte boundary.
+    flat = torch.zeros(q.numel() + 1, dtype=torch.bfloat16, device=device)
+    q_offset = flat[1:].view(tokens, num_heads, _HEAD_DIM)
+    q_offset.copy_(q)
+    assert q_offset.is_contiguous() and q_offset.data_ptr() % 16 != 0
+    torch.testing.assert_close(run(q_offset), run(q), rtol=0, atol=0)
+
     strided_out = torch.empty(
         num_heads, tokens, _HEAD_DIM, dtype=torch.bfloat16, device=device
     ).transpose(0, 1)
-    with pytest.raises(ValueError, match="contiguous out"):
-        run(q, out=strided_out)
+    fp32_out = torch.empty(tokens, num_heads, _HEAD_DIM, device=device)
+    offset_out = torch.empty(
+        tokens * num_heads * _HEAD_DIM + 1, dtype=torch.bfloat16, device=device
+    )[1:].view(tokens, num_heads, _HEAD_DIM)
+    for bad_out in (strided_out, fp32_out, offset_out):
+        with pytest.raises(ValueError, match="16-byte aligned out"):
+            run(q, out=bad_out)
+
+    # A packed FP8 cache view four bytes into its storage.
+    packed = torch.zeros(
+        total_slots * _ROW_BYTES + 4, dtype=torch.uint8, device=device
+    )[4:].view(total_slots, 1, _ROW_BYTES)
+    with pytest.raises(ValueError, match="16-byte aligned KV cache"):
+        launch_cute_dsl_sparse_mqa(
+            q,
+            None,
+            packed,
+            topk_slots,
+            topk_lens,
+            softmax_scale=_HEAD_DIM**-0.5,
+            k_scale=1.0,
+            return_lse=False,
+            out=None,
+            enable_pdl=False,
+        )
