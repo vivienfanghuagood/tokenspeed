@@ -1923,3 +1923,24 @@ def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
     )
     assert lens.tolist() == [1]
     assert positions.tolist() == [[keys - 1]]
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU required")
+@pytest.mark.parametrize("cols", [64, 32_768])
+def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
+    """Logits rows 2**22 elements apart put row 512 at element 2**31; both the
+    sort (narrow) and radix (wide) selections read it where it is."""
+    from tokenspeed_kernel.ops.attention.dsa._triton.topk import _topk_with_padding
+
+    rows, row_stride, topk = 513, 2**22, 4
+    storage = torch.empty((rows - 1) * row_stride + cols, device="cuda")
+    logits = storage.as_strided((rows, cols), (row_stride, 1))
+    generator = torch.Generator(device="cuda").manual_seed(cols)
+    logits.copy_(
+        torch.rand(rows, cols, generator=generator, device="cuda")
+        .argsort(dim=1)
+        .float()
+    )
+    selected = _topk_with_padding(logits, topk, seq_lens=None, enable_pdl=False)
+    expected = logits.topk(topk, dim=1).indices.int()
+    assert torch.equal(selected.sort(dim=1).values, expected.sort(dim=1).values)

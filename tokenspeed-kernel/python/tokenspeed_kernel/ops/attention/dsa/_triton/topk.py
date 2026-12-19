@@ -1537,7 +1537,7 @@ def _dsa_decode_logits_fp8_kernel(
         scores = tl.where(forced, float("inf"), scores)
         scores = tl.where(valid & (scores == scores), scores, -float("inf"))
     tl.store(
-        logits + token * logits_stride + offsets,
+        logits + token.to(tl.int64) * logits_stride + offsets,
         scores,
         mask=offsets < max_seq_len,
     )
@@ -1753,7 +1753,8 @@ def _dsa_logits_topk_kernel(
 ):
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
-    row = tl.program_id(0)
+    # int64: row * logits_stride can pass 2**31 for wide logits.
+    row = tl.program_id(0).to(tl.int64)
     row_cols = _topk_row_length(seq_lens, row, seq_lens_stride, n_cols)
     # Valid columns have a positive index key, so zero is an invalid sentinel.
     acc = tl.zeros((1, topk), dtype=tl.uint64)
@@ -1812,7 +1813,8 @@ def _dsa_radix_hist_kernel(
 ):
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
-    row = tl.program_id(0)
+    # int64: row * logits_stride can pass 2**31 for wide logits.
+    row = tl.program_id(0).to(tl.int64)
     tile = tl.program_id(1)
     row_cols = _topk_row_length(seq_lens, row, seq_lens_stride, n_cols)
     if tile * BLOCK_N < row_cols:
@@ -1913,7 +1915,8 @@ def _dsa_radix_scatter_kernel(
 ):
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
-    row = tl.program_id(0)
+    # int64: row * logits_stride can pass 2**31 for wide logits.
+    row = tl.program_id(0).to(tl.int64)
     row_cols = _topk_row_length(seq_lens, row, seq_lens_stride, n_cols)
     top_offsets = tl.arange(0, topk)
     tl.store(out_values + row * out_stride + top_offsets, -float("inf"))
