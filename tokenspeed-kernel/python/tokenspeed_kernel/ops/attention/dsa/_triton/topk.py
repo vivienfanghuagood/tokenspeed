@@ -1039,7 +1039,10 @@ def _quantize_index_query_weights_pow2_kernel(
     if ENABLE_PDL:
         tl.extra.cuda.gdc_wait()
     row = tl.program_id(0).to(tl.int64)
-    head = tl.program_id(1) * HEADS_PER_PROGRAM + tl.arange(0, HEADS_PER_PROGRAM)
+    # int64: a strided view's head stride times the head index can pass 2**31.
+    head = (tl.program_id(1) * HEADS_PER_PROGRAM + tl.arange(0, HEADS_PER_PROGRAM)).to(
+        tl.int64
+    )
     head_mask = head < heads
     cols = tl.arange(0, DIM)
     y = tl.load(

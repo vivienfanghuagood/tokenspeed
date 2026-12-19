@@ -385,6 +385,25 @@ def test_bf16_mtp_kv_writer_via_latent_store() -> None:
 # ---------------------------------------------------------------------------
 
 
+def test_quantize_index_query_weights_pow2_head_offsets_past_int32() -> None:
+    """A query view with a 2**30-element head stride puts head 2 past 2**31
+    elements; it quantizes as its contiguous copy does."""
+    device = "cuda"
+    head_stride = 2**30
+    storage = torch.empty(2 * head_stride + 128, dtype=torch.bfloat16, device=device)
+    q = storage.as_strided((1, 3, 128), (128, head_stride, 1))
+    q.copy_(torch.randn(1, 3, 128, device=device).to(torch.bfloat16))
+    weights = torch.rand(1, 3, device=device)
+    q_fp8, scaled = quantize_index_query_weights_pow2(
+        q, weights, 0.125, amax_floor=1e-4
+    )
+    want_fp8, want_scaled = quantize_index_query_weights_pow2(
+        q.contiguous(), weights, 0.125, amax_floor=1e-4
+    )
+    assert torch.equal(q_fp8.view(torch.uint8), want_fp8.view(torch.uint8))
+    assert torch.equal(scaled, want_scaled)
+
+
 @pytest.mark.parametrize("index_heads", [4, 8])
 @pytest.mark.parametrize("amax_floor", [0.0, 1e-10])
 def test_quantize_index_query_weights_pow2_bit_exact(
