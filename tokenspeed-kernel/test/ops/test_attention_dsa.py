@@ -1925,7 +1925,14 @@ def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
     assert positions.tolist() == [[keys - 1]]
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU required")
+# NVIDIA only: the 8.6 GB span it allocates, run beside the ROCm worker that
+# profiles test_kda_retained_integration's single-kernel launch, left that
+# profiler with no device events (MI350 dispatches 4ea8ebae7 and 6e95f3bc7).
+# The indexing it checks is the same Triton code on every platform.
+@pytest.mark.skipif(
+    not (torch.cuda.is_available() and torch.version.hip is None),
+    reason="NVIDIA GPU required",
+)
 @pytest.mark.parametrize("cols", [64, 32_768])
 def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
     """Logits rows 2**22 elements apart put row 512 at element 2**31; both the
