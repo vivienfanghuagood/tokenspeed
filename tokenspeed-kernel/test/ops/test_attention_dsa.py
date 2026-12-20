@@ -1928,20 +1928,22 @@ def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU required")
 @pytest.mark.parametrize("cols", [64, 32_768])
 def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
-    """Row 1 of the FP32 logits starts at element 2**31; both the sort
+    """Row 2 of the FP32 logits starts at element 2**31; both the sort
     (narrow) and radix (wide) selections, and the forced-candidate marking,
     read and write it where it is.
 
-    FP32 is the only logits dtype these kernels take, so the span is 8 GB;
-    only its two end rows are touched, and it is returned to the device
-    before the test ends so no worker keeps it cached.
+    The 2**30 row stride fits int32, as serving strides do, so row 2's offset
+    overflows unless the kernels widen the row index. FP32 is the only logits
+    dtype they take, so the span is 8 GB; only its three rows are touched,
+    and it is returned to the device before the test ends so no worker keeps
+    it cached.
     """
     from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
         _topk_with_padding,
         mark_forced_initial_local_logits,
     )
 
-    rows, row_stride, topk = 2, 2**31, 4
+    rows, row_stride, topk = 3, 2**30, 4
     storage = torch.empty((rows - 1) * row_stride + cols, device="cuda")
     logits = storage.as_strided((rows, cols), (row_stride, 1))
     generator = torch.Generator(device="cuda").manual_seed(cols)
