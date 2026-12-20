@@ -1925,21 +1925,23 @@ def test_triton_fp8_prefill_topk_scores_keys_past_the_grid_y_limit() -> None:
     assert positions.tolist() == [[keys - 1]]
 
 
-# NVIDIA only: the 8.6 GB span it allocates, run beside the ROCm worker that
-# profiles test_kda_retained_integration's single-kernel launch, left that
-# profiler with no device events (MI350 dispatches 4ea8ebae7 and 6e95f3bc7).
-# The indexing it checks is the same Triton code on every platform.
-@pytest.mark.skipif(
-    not (torch.cuda.is_available() and torch.version.hip is None),
-    reason="NVIDIA GPU required",
-)
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="GPU required")
 @pytest.mark.parametrize("cols", [64, 32_768])
 def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
-    """Logits rows 2**22 elements apart put row 512 at element 2**31; both the
-    sort (narrow) and radix (wide) selections read it where it is."""
-    from tokenspeed_kernel.ops.attention.dsa._triton.topk import _topk_with_padding
+    """Row 1 of the FP32 logits starts at element 2**31; both the sort
+    (narrow) and radix (wide) selections, and the forced-candidate marking,
+    read and write it where it is.
 
-    rows, row_stride, topk = 513, 2**22, 4
+    FP32 is the only logits dtype these kernels take, so the span is 8 GB;
+    only its two end rows are touched, and it is returned to the device
+    before the test ends so no worker keeps it cached.
+    """
+    from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
+        _topk_with_padding,
+        mark_forced_initial_local_logits,
+    )
+
+    rows, row_stride, topk = 2, 2**31, 4
     storage = torch.empty((rows - 1) * row_stride + cols, device="cuda")
     logits = storage.as_strided((rows, cols), (row_stride, 1))
     generator = torch.Generator(device="cuda").manual_seed(cols)
@@ -1951,11 +1953,6 @@ def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
     selected = _topk_with_padding(logits, topk, seq_lens=None, enable_pdl=False)
     expected = logits.topk(topk, dim=1).indices.int()
     assert torch.equal(selected.sort(dim=1).values, expected.sort(dim=1).values)
-    # Forcing the first and last candidates marks row 512 where it is too.
-    from tokenspeed_kernel.ops.attention.dsa._triton.topk import (
-        mark_forced_initial_local_logits,
-    )
-
     mark_forced_initial_local_logits(
         logits,
         torch.full((rows,), cols, dtype=torch.int32, device="cuda"),
@@ -1963,3 +1960,6 @@ def test_triton_topk_rows_past_int32_element_offsets(cols: int) -> None:
         local_tokens=1,
     )
     assert torch.isinf(logits[:, [0, -1]]).all()
+    torch.cuda.synchronize()
+    del storage, logits
+    torch.cuda.empty_cache()
