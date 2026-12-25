@@ -215,6 +215,14 @@ class PlatformInfo:
         return self.is_amd and self.arch_version == ArchVersion(12, 0)
 
     @property
+    def is_rdna(self) -> bool:
+        """RDNA3 (gfx1100) or RDNA4 (gfx1201)."""
+        return self.is_amd and self.arch_version in (
+            ArchVersion(11, 0),
+            ArchVersion(12, 0),
+        )
+
+    @property
     def is_ampere_plus(self) -> bool:
         return self.is_nvidia and self.arch_version >= ArchVersion(8, 0)
 
@@ -327,6 +335,7 @@ class PlatformInfo:
         if self.is_amd:
             names = {
                 (9, 5): "CDNA4",  # MI350
+                (11, 0): "RDNA3",
                 (12, 0): "RDNA4",
                 (12, 5): "CDNA5",
             }
@@ -479,12 +488,14 @@ def max_active_ctas(kernel) -> int:
     if backend == "cuda":
         library = ctypes.CDLL("libcuda.so.1")
         query = library.cuOccupancyMaxActiveBlocksPerMultiprocessor
+        dynamic_shared = kernel.metadata.shared
     elif backend == "hip":
         from tokenspeed_kernel._triton import get_hip_runtime_path
 
         # Kernel handles belong to the runtime that loaded the Triton module.
         library = ctypes.CDLL(get_hip_runtime_path())
         query = library.hipModuleOccupancyMaxActiveBlocksPerMultiprocessor
+        dynamic_shared = 0
     else:
         raise ValueError(f"Unsupported occupancy backend: {backend}")
     query.argtypes = [
@@ -499,7 +510,7 @@ def max_active_ctas(kernel) -> int:
         ctypes.byref(resident),
         kernel.function,
         kernel.metadata.num_warps * kernel.metadata.target.warp_size,
-        kernel.metadata.shared,
+        dynamic_shared,
     )
     if status != 0 or resident.value < 1:
         raise RuntimeError(
@@ -685,6 +696,7 @@ def _detect_rocm_platform() -> PlatformInfo:
     # Map supported AMD architectures.
     arch_map = {
         "gfx950": ArchVersion(9, 5),  # MI350
+        "gfx1100": ArchVersion(11, 0),  # RDNA3
         "gfx1201": ArchVersion(12, 0),  # RDNA4
         "gfx1250": ArchVersion(12, 5),
     }
@@ -719,8 +731,9 @@ def _detect_rocm_platform() -> PlatformInfo:
 
 def _get_rocm_sm_features(arch: str) -> frozenset[str]:
     """Determine ROCm SM features from architecture."""
-    # gfx1201 uses portable kernels. Do not advertise CDNA matrix/async-copy
-    # capabilities until the corresponding implementations support RDNA4.
+    # gfx1100 and gfx1201 use portable kernels. Do not advertise CDNA
+    # matrix/async-copy capabilities until the corresponding implementations
+    # support RDNA3/RDNA4.
     features: set[str] = set()
 
     if arch in ("gfx950", "gfx1250"):
