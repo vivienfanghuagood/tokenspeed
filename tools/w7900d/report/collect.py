@@ -54,8 +54,15 @@ for name in ("summary2.txt", "summary.txt"):
                 else:
                     break
             replay.setdefault(parts[0], vals)
+between = {}
+if (d / "between.txt").exists():
+    # "<run> <median gap between two decode replays, ms, per TSW7_STEP window> ..."
+    for line in (d / "between.txt").read_text().splitlines():
+        parts = line.split()
+        if len(parts) > 1:
+            between[parts[0]] = parts[1]
 rows = [
-    "run\tarm\tgpu\treplay_first_ms\treplay_all_ms\tdec4k\tdec16k\tmed4k\tmed16k\traw_acc\tretrieval"
+    "run\tarm\tgpu\treplay_first_ms\treplay_all_ms\tdec4k\tdec16k\tmed4k\tmed16k\traw_acc\tretrieval\tbetween_ms"
 ]
 for f in sorted(d.glob("*.out")):
     run = f.stem
@@ -97,6 +104,7 @@ for f in sorted(d.glob("*.out")):
                 med[16384],
                 acc,
                 ret,
+                between.get(run, ""),
             ]
         )
     )
