@@ -1,0 +1,64 @@
+# Carnelian (Strata fork) tag v2026.12.8, commit cce8420b6f6a, built for gfx1100 (q4_lite, HIP), on the same W7900D.
+# 'frozen' rows: the same frozen English prompts as the report, greedy, 256 tokens, 3 repeats; decode = server decode rate
+# (client-side timing in 'cli' agrees within 0.5 tok/s). 'ab' rows: Carnelian's own terminal/tools/ab_engine.py panel.
+# iq3s = Qwen4-35B-A3B GSQ-RCO IQ3_S GGUF, iq4xs = unsloth UD-IQ4_XS; df2 = DFlash2 drafter (Q8), mtp = MTP --spec 5,
+# mtp3 = --spec 3, plain = --spec 2 without drafter. IQ3_S at 16K needs STRATA_PF_F16=0 (prefill only): with defaults every
+# 16384-token prompt stops with non-finite output; the last block (iq3s-df2) is IQ3_S DFlash2 with defaults, 4K only.
+## iq3s-df2-main
+  ab chat0 decode mean  288.1 [min  280.9 max  292.2] n=3  out_n [256]  prompt_n 45  pf 357
+  ab chat1 decode mean  153.6 [min  149.4 max  156.2] n=3  out_n [256]  prompt_n 38  pf 340
+  ab chat2 decode mean  152.6 [min  146.0 max  159.3] n=3  out_n [256]  prompt_n 40  pf 351
+  ab long  decode mean  140.0 [min  136.1 max  142.4] n=3  out_n [177]  prompt_n 6356  pf 3890
+  ab chat-all decode mean  198.1 [min  146.0 max  292.2] n=9 median 156.2
+  frozen  4096 decode mean  158.6 [min  150.0 max  169.4] n=3 cli [150.3, 156.7, 169.9] pf [2681.9, 3624.8, 3614.5] drafts ['131/219', '135/193', '148/225'] out [256, 256, 256]
+  frozen 16384 decode mean  155.6 [min  150.4 max  165.1] n=3 cli [150.7, 151.5, 165.6] pf [4345.5, 4322.6, 4323.6] drafts ['134/229', '136/239', '144/198'] out [256, 256, 256]
+## iq3s-mtp-main
+  ab chat0 decode mean  249.1 [min  242.0 max  253.0] n=3  out_n [256]  prompt_n 45  pf 370
+  ab chat1 decode mean  158.4 [min  147.1 max  164.6] n=3  out_n [256]  prompt_n 38  pf 358
+  ab chat2 decode mean  154.3 [min  151.9 max  158.4] n=3  out_n [236, 256]  prompt_n 40  pf 374
+  ab long  decode mean  153.3 [min  150.4 max  157.9] n=3  out_n [136, 137, 163]  prompt_n 6356  pf 3924
+  ab chat-all decode mean  187.2 [min  147.1 max  253.0] n=9 median 163.4
+  frozen  4096 decode mean  158.9 [min  150.5 max  175.0] n=3 cli [150.8, 151.4, 175.6] pf [2676.1, 3639.9, 3650.3] drafts ['135/256', '134/242', '153/229'] out [256, 256, 256]
+  frozen 16384 decode mean  161.2 [min  154.2 max  173.9] n=3 cli [174.4, 155.9, 154.5] pf [4359.5, 4324.4, 4326.4] drafts ['155/226', '141/236', '140/246'] out [256, 256, 256]
+## iq3s-mtp3-main
+  ab chat0 decode mean  197.8 [min  194.8 max  203.5] n=3  out_n [256]  prompt_n 45  pf 316
+  ab chat1 decode mean  138.0 [min  135.7 max  142.3] n=3  out_n [256]  prompt_n 38  pf 294
+  ab chat2 decode mean  149.1 [min  144.0 max  153.5] n=3  out_n [256]  prompt_n 40  pf 307
+  ab long  decode mean  147.3 [min  143.7 max  152.1] n=3  out_n [150, 156, 178]  prompt_n 6356  pf 3930
+  ab chat-all decode mean  161.6 [min  135.7 max  203.5] n=9 median 149.9
+  frozen  4096 decode mean  150.8 [min  144.6 max  155.1] n=3 cli [144.9, 152.9, 155.5] pf [2711.7, 3708.8, 3688.8] drafts ['122/214', '129/209', '132/210'] out [256, 256, 256]
+  frozen 16384 decode mean  154.3 [min  149.7 max  157.0] n=3 cli [157.4, 156.7, 150.0] pf [4339.8, 4330.7, 4301.6] drafts ['135/195', '134/191', '128/192'] out [256, 256, 256]
+## iq3s-plain-main
+  ab chat0 decode mean   99.7 [min   88.4 max  105.4] n=3  out_n [256]  prompt_n 45  pf 287
+  ab chat1 decode mean   92.6 [min   87.7 max   97.2] n=3  out_n [223]  prompt_n 38  pf 273
+  ab chat2 decode mean   92.0 [min   88.5 max   97.9] n=3  out_n [220, 227]  prompt_n 40  pf 266
+  ab long  decode mean   90.4 [min   84.8 max   93.4] n=3  out_n [162]  prompt_n 6356  pf 3943
+  ab chat-all decode mean   94.7 [min   87.7 max  105.4] n=9 median 92.8
+  frozen  4096 decode mean   92.9 [min   89.6 max   97.4] n=3 cli [97.4, 89.6, 91.6] pf [2773.9, 3690.8, 3700.8] drafts ['12/26', '15/24', '23/42'] out [256, 256, 256]
+  frozen 16384 decode mean   88.3 [min   87.9 max   88.7] n=3 cli [88.7, 88.4, 87.9] pf [4389.4, 4353.4, 4341.4] drafts ['19/54', '18/54', '16/39'] out [256, 256, 256]
+## iq4xs-df2-main
+  ab chat0 decode mean  295.6 [min  288.3 max  299.8] n=3  out_n [256]  prompt_n 45  pf 344
+  ab chat1 decode mean  135.7 [min  133.0 max  137.8] n=3  out_n [256]  prompt_n 38  pf 332
+  ab chat2 decode mean  141.7 [min  137.7 max  143.8] n=3  out_n [239]  prompt_n 40  pf 339
+  ab long  decode mean  152.1 [min  148.1 max  154.1] n=3  out_n [185]  prompt_n 6356  pf 4066
+  ab chat-all decode mean  191.0 [min  133.0 max  299.8] n=9 median 143.5
+  frozen  4096 decode mean  157.7 [min  152.6 max  161.9] n=3 cli [158.9, 153.0, 162.4] pf [3558.0, 5425.2, 5421.6] drafts ['145/237', '138/215', '146/215'] out [256, 256, 256]
+  frozen 16384 decode mean  153.0 [min  150.9 max  155.7] n=3 cli [152.8, 156.1, 151.3] pf [5858.8, 5821.3, 5809.9] drafts ['142/242', '143/226', '139/226'] out [256, 256, 256]
+## iq4xs-mtp-main
+  ab chat0 decode mean  251.2 [min  243.1 max  258.7] n=3  out_n [256]  prompt_n 45  pf 357
+  ab chat1 decode mean  158.4 [min  149.2 max  166.0] n=3  out_n [256]  prompt_n 38  pf 349
+  ab chat2 decode mean  152.7 [min  149.3 max  154.5] n=3  out_n [256]  prompt_n 40  pf 354
+  ab long  decode mean  161.7 [min  146.4 max  170.4] n=3  out_n [120, 140]  prompt_n 6356  pf 4073
+  ab chat-all decode mean  187.5 [min  149.2 max  258.7] n=9 median 160.1
+  frozen  4096 decode mean  163.4 [min  152.6 max  174.2] n=3 cli [174.7, 163.8, 153.0] pf [3553.1, 5542.6, 5510.6] drafts ['156/253', '152/250', '146/236'] out [256, 256, 256]
+  frozen 16384 decode mean  156.4 [min  155.4 max  157.9] n=3 cli [156.5, 158.4, 155.8] pf [5845.2, 5801.1, 5789.6] drafts ['153/247', '155/248', '154/262'] out [256, 256, 256]
+## iq4xs-plain-main
+  ab chat0 decode mean   95.2 [min   84.7 max  100.8] n=3  out_n [256]  prompt_n 45  pf 277
+  ab chat1 decode mean   90.6 [min   84.5 max   95.0] n=3  out_n [256]  prompt_n 38  pf 262
+  ab chat2 decode mean   87.1 [min   83.9 max   93.0] n=3  out_n [250]  prompt_n 40  pf 252
+  ab long  decode mean   84.5 [min   81.7 max   89.8] n=3  out_n [139]  prompt_n 6356  pf 4119
+  ab chat-all decode mean   91.0 [min   83.9 max  100.8] n=9 median 92.3
+  frozen  4096 decode mean   89.5 [min   86.6 max   93.8] n=3 cli [93.8, 87.9, 86.6] pf [3619.7, 5584.9, 5581.1] drafts ['13/30', '15/32', '17/36'] out [256, 256, 256]
+  frozen 16384 decode mean   85.6 [min   85.2 max   86.4] n=3 cli [86.3, 85.3, 85.2] pf [5908.6, 5865.7, 5854.8] drafts ['18/36', '16/42', '16/40'] out [256, 256, 256]
+## iq3s-df2
+  frozen  4096 decode mean  140.1 [min  134.8 max  145.4] n=3 cli [140.5, 135.0, 145.8] pf [3249.0, 5072.4, 5036.3] drafts ['128/224', '123/230', '135/240'] out [256, 256, 256]

@@ -1,0 +1,20 @@
+# Run of branch w7900d-250 from a fresh checkout (one W7900D, flags_best.env, fresh Triton cache)
+# compiler.py: unmodified wheel file + tools/w7900d/patches/*.py; aqlpatch built by aqlpatch/build.sh
+## run 1: smoke, client_sweep (4K, 16K x2), GSM-300
+tokenspeed_triton pristine sha256 (RECORD form) I8YqKrS730h2ZUH-ql3uEjS2UibmwhIWGb1ezSQf20k
+smoke: "content":"The capital of France is Paris."
+n4096 r0: prompt 4096 cached 0 ttft 3.63s prefill 1128 decode 231.9 out 256 chunks 103 ret=pass
+n4096 r1: prompt 4096 cached 0 ttft 1.60s prefill 2554 decode 236.5 out 256 chunks 98 ret=pass
+MEDIAN n4096 english: prefill 1841 decode 234.2 ttft 2.62
+n16384 r0: prompt 16384 cached 0 ttft 9.71s prefill 1687 decode 214.1 out 256 chunks 109 ret=pass
+n16384 r1: prompt 16384 cached 0 ttft 6.25s prefill 2623 decode 232.9 out 256 chunks 99 ret=pass
+MEDIAN n16384 english: prefill 2155 decode 223.5 ttft 7.98
+GSM 287/300 tokens 57373 truncated 0
+TSW7_STEP n=100 replay_gpu 9.98 ms  between 11.29 ms (median 0.20, p90 0.30)  wall 21.20 ms/step padded_bs {1: 101}
+TSW7_STEP n=100 replay_gpu 10.60 ms  between 62.52 ms (median 0.20, p90 0.31)  wall 73.05 ms/step padded_bs {1: 202}
+TSW7_STEP n=100 replay_gpu 10.57 ms  between 16.17 ms (median 0.20, p90 0.31)  wall 26.65 ms/step padded_bs {1: 303}
+## run 2: smoke, GSM-300
+smoke: "content":"The capital of France is Paris."
+GSM 287/300 tokens 57478 truncated 0
+## same-day reference: the tree the report's measurements ran on, same flags, GSM-300
+GSM 287/300 tokens 57346 truncated 0

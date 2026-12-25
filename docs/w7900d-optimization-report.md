@@ -25,8 +25,10 @@ Chinese version: [w7900d-optimization-report.zh.md](./w7900d-optimization-report
 | step time | `TSW7_STEP replay_gpu`: mean GPU time of one decode-graph replay over 100 steps (first 100 = 4K prompts) |
 
 All work in this branch is behind `TSW7_*` environment switches that are off by default. The full list of the
-switches used in the measurements is in [`tools/w7900d/flags_best.env`](../tools/w7900d/flags_best.env). How to run
-the setup from a checkout is in [`tools/w7900d/README.md`](../tools/w7900d/README.md).
+switches used in the measurements is in `tools/w7900d/flags_best.env`. How to run
+the setup from a checkout is in `tools/w7900d/README.md`.
+A run from a fresh checkout of this branch is logged in
+`w7900d-data/fresh_clone_check.txt` (4K replay 9.98 ms, 4K / 16K decode 234.2 / 223.5 tok/s, all retrieval checks pass).
 
 ### Measurement method
 
@@ -225,8 +227,11 @@ A single 256-token request therefore samples one trajectory out of many. Two con
 | + HC3_TM + DVOCAB + TAPCOPY | gsm_hc_tm+dvocab+tapcopy.txt | 290/300 |
 | final1 (+ DCONF_FUSED, QSA_GATE) | gsm_final1.txt | 290/300 |
 | final2 (final set, + MoE cfg, CONV_FUSE) | gsm_final2.txt | 289/300 |
+| final set, fresh checkout of this branch, two runs | fresh_clone_check.txt | 287/300, 287/300 |
+| final set, the tree used for the measurements, same day as the fresh-checkout runs | fresh_clone_check.txt | 287/300 |
 
-The band 288-290 is the run-to-run spread of the same mechanism as section 5.
+The band 287-290 is the run-to-run spread of the same mechanism as section 5. The fresh checkout and the
+measured tree score the same on the same day.
 
 **Long-context retrieval.** Each benchmark prompt plants three reference numbers in the context, and the request
 asks for them before the code task. Generated (`summary.md`), over all A/B runs in this report:
@@ -255,6 +260,22 @@ stricter.
 | Crimson | 16K | 3 | 218.5 (209.3-228.2) |
 | tokenspeed, this branch | 4K | 24 runs | 249.4 (207.7-279.7) |
 | tokenspeed, this branch | 16K | 24 runs | 228.0 |
+
+Carnelian (a Strata fork for gfx1100, tag v2026.12.8) on the same card and prompts, 3 requests each, server decode rate
+(`w7900d-data/carnelian_same_card.txt`). Its README reports higher numbers on an RX 7900 XTX; on this card the best
+mode is about 160 tok/s:
+
+| Carnelian configuration | 4K decode tok/s mean (min-max) | 16K decode tok/s mean (min-max) |
+|---|---|---|
+| IQ3_S, DFlash2 drafter | 158.6 (150.0-169.4) | 155.6 (150.4-165.1) |
+| IQ3_S, MTP `--spec 5` | 158.9 (150.5-175.0) | 161.2 (154.2-173.9) |
+| UD-IQ4_XS, DFlash2 drafter | 157.7 (152.6-161.9) | 153.0 (150.9-155.7) |
+| UD-IQ4_XS, MTP `--spec 5` | 163.4 (152.6-174.2) | 156.4 (155.4-157.9) |
+| IQ3_S, no drafter | 92.9 (89.6-97.4) | 88.3 (87.9-88.7) |
+
+IQ3_S at 16K needed `STRATA_PF_F16=0` (a prefill setting); with the defaults every 16K prompt stopped with
+non-finite output. On Carnelian's own short-prompt panel its DFlash2 mode reaches 288.1 tok/s on a Python coding
+prompt and about 153 on the English prompts, so its headline numbers depend on the prompt.
 
 ## 8. Remaining headroom and next candidates
 

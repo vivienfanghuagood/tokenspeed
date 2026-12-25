@@ -54,4 +54,7 @@ derived tables: `summary.md` (per-arm means, pooled final set, retrieval check),
 - `stage_profile_ts.txt`: in-graph timestamp profile (TSW7_TS; each interval includes ~2.85 us of marker overhead).
 - `other_engines_same_card.tsv`: Strata (commit b972053c4) and Crimson on the same W7900D with the same frozen
   prompts (server-side `predicted_per_second`).
+- `carnelian_same_card.txt`: Carnelian (a Strata fork for gfx1100) built and run on the same card and prompts.
+- `fresh_clone_check.txt`: a run of the final set from a fresh checkout of this branch (unmodified wheel files patched
+  by `tools/w7900d/patches`, `aqlpatch/build.sh`, fresh Triton cache), plus a same-day GSM of the measured tree.
 - `lab-notes.md`: transcribed microbenchmark results behind the "dropped" levers and the ceiling estimates.

@@ -23,8 +23,9 @@
 | 步时间 | `TSW7_STEP replay_gpu`：每 100 步一次解码 graph 回放的平均 GPU 时间（前 100 步 = 4K 提示词） |
 
 本分支的所有改动都受 `TSW7_*` 环境变量控制，默认关闭。测量所用的完整开关列表见
-[`tools/w7900d/flags_best.env`](../tools/w7900d/flags_best.env)，从源码运行的方法见
-[`tools/w7900d/README.md`](../tools/w7900d/README.md)。
+`tools/w7900d/flags_best.env`，从源码运行的方法见
+`tools/w7900d/README.md`。本分支全新检出后的一次运行记录在 `w7900d-data/fresh_clone_check.txt`
+（4K 回放 9.98 ms，4K / 16K 解码 234.2 / 223.5 tok/s，检索检查全部通过）。
 
 ### 测量方法
 
@@ -204,8 +205,10 @@ W4V GEMM 的 epilogue 里做，原来是单独一个 kernel。与 `retained_conv
 | + HC3_TM + DVOCAB + TAPCOPY | gsm_hc_tm+dvocab+tapcopy.txt | 290/300 |
 | final1（+ DCONF_FUSED、QSA_GATE） | gsm_final1.txt | 290/300 |
 | final2（最终配置，+ MoE 配置、CONV_FUSE） | gsm_final2.txt | 289/300 |
+| 最终配置，本分支全新检出，两次 | fresh_clone_check.txt | 287/300、287/300 |
+| 最终配置，测量所用的代码树，与全新检出同一天 | fresh_clone_check.txt | 287/300 |
 
-288-290 的区间来自与第 5 节相同机制的运行间波动。
+287-290 的区间来自与第 5 节相同机制的运行间波动。同一天里，全新检出和测量所用代码树的得分相同。
 
 **长上下文检索。** 每个基准提示词在上下文里埋了三个参考编号，请求要求先列出它们再写代码。生成（`summary.md`），覆盖本报告
 所有 A/B 运行：
@@ -231,6 +234,20 @@ W4V GEMM 的 epilogue 里做，原来是单独一个 kernel。与 `retained_conv
 | Crimson | 16K | 3 | 218.5 (209.3-228.2) |
 | tokenspeed 本分支 | 4K | 24 次运行 | 249.4 (207.7-279.7) |
 | tokenspeed 本分支 | 16K | 24 次运行 | 228.0 |
+
+Carnelian（面向 gfx1100 的 Strata 分支，tag v2026.12.8）在同一张卡、同一套提示词上的结果，每项 3 个请求，服务端解码速率
+（`w7900d-data/carnelian_same_card.txt`）。它的 README 在 RX 7900 XTX 上报告了更高的数字；在这张卡上最好的模式约 160 tok/s：
+
+| Carnelian 配置 | 4K 解码 tok/s 均值（最小-最大） | 16K 解码 tok/s 均值（最小-最大） |
+|---|---|---|
+| IQ3_S，DFlash2 草稿 | 158.6 (150.0-169.4) | 155.6 (150.4-165.1) |
+| IQ3_S，MTP `--spec 5` | 158.9 (150.5-175.0) | 161.2 (154.2-173.9) |
+| UD-IQ4_XS，DFlash2 草稿 | 157.7 (152.6-161.9) | 153.0 (150.9-155.7) |
+| UD-IQ4_XS，MTP `--spec 5` | 163.4 (152.6-174.2) | 156.4 (155.4-157.9) |
+| IQ3_S，无草稿 | 92.9 (89.6-97.4) | 88.3 (87.9-88.7) |
+
+IQ3_S 在 16K 需要 `STRATA_PF_F16=0`（一个预填充设置）；用默认设置时每个 16K 提示词都因输出非有限值而停止。在 Carnelian
+自己的短提示词测试集上，DFlash2 模式在一个 Python 编程提示词上达到 288.1 tok/s，英文提示词上约 153，所以它的宣传数字取决于提示词。
 
 ## 8. 剩余空间和下一步候选
 
