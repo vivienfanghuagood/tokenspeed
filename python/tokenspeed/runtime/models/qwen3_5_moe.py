@@ -217,6 +217,120 @@ def _mxfp4_mega_moe_capacity(mapping: Mapping) -> int:
     )
 
 
+def _tsw7_sh_stash(block, hidden_states):
+    """EXPERIMENT (TSW7_MOE_SH=1): hand the shared expert's MX-order W4 copies and gate to the gfx120x MXFP4 decode
+    MoE launcher, which then folds them into its routed kernels."""
+    import os
+
+    if (
+        os.environ.get("TSW7_MOE_SH") != "1"
+        or block.shared_expert is None
+        or block.shared_expert_gate is None
+        or not 1 <= hidden_states.shape[0] <= 16
+        or hidden_states.dtype != torch.bfloat16
+    ):
+        return None
+    gu = getattr(block.shared_expert.gate_up_proj.weight, "_tsw7_w4mx", None)
+    dn = getattr(block.shared_expert.down_proj.weight, "_tsw7_w4mx", None)
+    if gu is None or dn is None:
+        return None
+    from tokenspeed_kernel_amd.ops.gfx120x.moe import mxfp4_decode as _md
+
+    _md._TSW7_SH.clear()
+    _md._TSW7_SH.update(sgu=gu, sdn=dn, gw=block.shared_expert_gate.weight.view(-1))
+    return _md._TSW7_SH
+
+
+def _tsw7_route(block, hidden_states):
+    """EXPERIMENT (TSW7_ROUTE=1): router GEMV + A8 quantization of x + softmax top-k in one launch
+    (gfx120x moe/route_decode.py). Returns (router_logits, StandardTopKOutput, (xw, xs)) or None.
+    """
+    import os
+
+    if os.environ.get("TSW7_ROUTE") != "1":
+        return None
+    t = hidden_states.shape[0]
+    w = block.gate.weight
+    cfg = block.topk.topk_config
+    from tokenspeed.runtime.layers.moe.topk import StandardTopKOutput, TopKOutputFormat
+
+    if (
+        not 1 <= t <= 8
+        or hidden_states.dtype != torch.bfloat16
+        or w.dtype != torch.bfloat16
+        or not w.is_contiguous()
+        or hidden_states.stride(1) != 1
+        or hidden_states.stride(0) % 2
+        or w.shape[0] > 1024
+        or cfg.top_k > 8
+        or (cfg.output_format or TopKOutputFormat.STANDARD) != TopKOutputFormat.STANDARD
+        or cfg.use_grouped_topk
+        or cfg.correction_bias is not None
+        or cfg.custom_routing_function is not None
+        or cfg.num_fused_shared_experts
+        or cfg.zero_expert_num
+        or cfg.num_sink_experts
+        or cfg.topk_indices_dtype != torch.int32
+        or cfg.topk_weights_dtype != torch.float32
+        or block.topk.simulate_routing
+        or getattr(block, "_tsw7_route_off", False)
+    ):
+        if not getattr(block, "_tsw7_route_logged", False):
+            block._tsw7_route_logged = True
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "TSW7_ROUTE skip layer %s t=%d fmt=%s grouped=%s cb=%s crf=%s fse=%s zen=%s sink=%s idt=%s wdt=%s sim=%s",
+                block.layer_index,
+                t,
+                cfg.output_format,
+                cfg.use_grouped_topk,
+                cfg.correction_bias is not None,
+                cfg.custom_routing_function is not None,
+                cfg.num_fused_shared_experts,
+                cfg.zero_expert_num,
+                cfg.num_sink_experts,
+                cfg.topk_indices_dtype,
+                cfg.topk_weights_dtype,
+                block.topk.simulate_routing,
+            )
+        return None
+    if not getattr(block, "_tsw7_route_logged2", False):
+        block._tsw7_route_logged2 = True
+        import logging
+
+        logging.getLogger(__name__).warning(
+            "TSW7_ROUTE taken layer %s t=%d", block.layer_index, t
+        )
+    from tokenspeed_kernel_amd.ops.gfx120x.moe.route_decode import route as _route
+
+    scale = (
+        1.0 if cfg.routed_scaling_factor is None else float(cfg.routed_scaling_factor)
+    )
+    lg, wts, ids, xq = _route(
+        hidden_states, w, cfg.top_k, renormalize=cfg.renormalize, scale=scale
+    )
+    if (
+        not getattr(block, "_tsw7_route_checked", False)
+        and not torch.cuda.is_current_stream_capturing()
+    ):
+        block._tsw7_route_checked = True
+        ref_lg, _ = block.gate(hidden_states)
+        ref = block.topk(hidden_states, ref_lg)
+        ok = torch.equal(ref.topk_ids.to(torch.int32), ids) and torch.allclose(
+            ref.topk_weights.float(), wts, rtol=1e-5, atol=1e-6
+        )
+        if not ok:
+            import logging
+
+            logging.getLogger(__name__).warning(
+                "TSW7_ROUTE self-check failed on layer %s; disabled", block.layer_index
+            )
+            block._tsw7_route_off = True
+            return None
+    return lg, StandardTopKOutput(wts, ids, lg), xq
+
+
 class Qwen3_5MoeSparseMoeBlock(nn.Module):
     def __init__(
         self,
@@ -466,8 +580,13 @@ class Qwen3_5MoeSparseMoeBlock(nn.Module):
         hidden_states = hidden_states.view(-1, hidden_dim)
 
         fused = self._try_router_quantization(hidden_states, ctx)
+        _rt = None
         if fused is None:
-            router_logits, _ = self.gate(hidden_states)
+            _rt = _tsw7_route(self, hidden_states)
+            if _rt is not None:
+                router_logits = _rt[0]
+            else:
+                router_logits, _ = self.gate(hidden_states)
             x_quantized = None
         else:
             router_logits, x_quantized = fused
@@ -476,6 +595,14 @@ class Qwen3_5MoeSparseMoeBlock(nn.Module):
         hidden_states = self.comm_manager.pre_mlp_comm(hidden_states, ctx)
         router_logits = self.comm_manager.pre_mlp_comm(router_logits, ctx)
 
+        _sh = _tsw7_sh_stash(self, hidden_states)
+        if _sh is not None and _rt is not None and _rt[2] is not None:
+            _sh["xq"] = (
+                hidden_states.data_ptr(),
+                hidden_states.shape[0],
+                _rt[2][0],
+                _rt[2][1],
+            )
         shared_output = None
         with self.stream_fork.scope(
             enable=(
@@ -486,10 +613,12 @@ class Qwen3_5MoeSparseMoeBlock(nn.Module):
             overlap=get_is_capture_mode(),
         ) as fork:
             with fork.branch():
-                if self.shared_expert is not None:
+                if self.shared_expert is not None and _sh is None:
                     shared_output = self.shared_expert(hidden_states)
 
-            if hidden_states.shape[0] > 0:
+            if _rt is not None:
+                topk_output = _rt[1]
+            elif hidden_states.shape[0] > 0:
                 topk_output = self.topk(hidden_states, router_logits)
             else:
                 topk_output = self.topk.empty_topk_output(
@@ -507,7 +636,8 @@ class Qwen3_5MoeSparseMoeBlock(nn.Module):
             # post-kernel routing scale applies to the finalized output.
             # Other plans (e.g. the MTP draft experts) keep their finalize.
             fuse_finalize = (
-                self.shared_expert is not None
+                _sh is None
+                and self.shared_expert is not None
                 and self.shared_expert_gate is not None
                 and hidden_states.shape[0] > 0
                 and hidden_states.dtype == torch.bfloat16
@@ -525,6 +655,13 @@ class Qwen3_5MoeSparseMoeBlock(nn.Module):
                 routing_staged=False,
             )
 
+        if _sh is not None:
+            # EXPERIMENT (TSW7_MOE_SH): the MXFP4 decode launcher folded the shared expert + gate into its kernels
+            # if it consumed the stash; otherwise run the shared expert here as usual.
+            _consumed = _sh.pop("consumed", False)
+            _sh.clear()
+            if not _consumed:
+                shared_output = self.shared_expert(hidden_states)
         if shared_output is not None:
             if fuse_finalize:
                 gemm2_out, expert_weights, expanded_idx = final_hidden_states

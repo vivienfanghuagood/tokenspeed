@@ -105,6 +105,25 @@ register_kernel(
     priority=Priority.PERFORMANT,
 )(triton_softmax_topk)
 
+import os as _tsw7_os
+
+if _tsw7_os.environ.get("TSW7_TOPK_TRITON") == "1":
+    register_kernel(
+        "moe",
+        "softmax_topk",
+        name="triton_softmax_topk_gfx11",
+        solution="triton",
+        capability=CapabilityRequirement(
+            min_arch_version=ArchVersion(11, 0),
+            max_arch_version=ArchVersion(12, 0),
+            vendors=frozenset({"amd"}),
+        ),
+        signatures=format_signatures(
+            "router_logits", "dense", {torch.float16, torch.bfloat16, torch.float32}
+        ),
+        priority=Priority.PERFORMANT,
+    )(triton_softmax_topk)
+
 # ===-----------------------------------------------------------------------===#
 # Routing: sqrt-softplus top-k (NVIDIA, AMD)
 # ===-----------------------------------------------------------------------===#
