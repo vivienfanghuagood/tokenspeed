@@ -783,6 +783,21 @@ class RuntimeStates:
         self, slots: torch.Tensor, window: torch.Tensor, *, proposed: bool
     ) -> None:
         """Publish to the slots captured before the draft tail released the stream."""
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_PUBLISH_FUSE
+
+        if (
+            _tsw7_walk.PUBLISH_ON
+            and not (proposed and self.point_proposals)
+            and window.stride(-1) == 1
+        ):
+            _tsw7_walk.publish(
+                slots,
+                window,
+                self.future_input_map,
+                self.spec_candidates_ready,
+                proposed,
+            )
+            return
         ids = window.to(torch.int32)
         if proposed and self.point_proposals:
             self.record_draft_samples(slots, ids[:, 1:], step=0)

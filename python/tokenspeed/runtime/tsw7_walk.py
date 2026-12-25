@@ -1,0 +1,198 @@
+# Copyright (c) 2026 LightSeek Foundation
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+
+# EXPERIMENT (TSW7_WALK_FUSE=1): the DFlash2 walk's torch tail in one launch. After dflash2_sample_path, the walk sets
+# the proposal slots of greedy rows to their step index and records the drafted target ids; as torch ops that is
+# arange + index_select + eq + gather + where + two index_put launches per step.
+import os
+
+import torch
+import triton
+import triton.language as tl
+
+ON = os.environ.get("TSW7_WALK_FUSE") == "1"
+
+
+@triton.jit
+def _walk_tail_kernel(
+    OUT,
+    OUT_STRIDE,
+    TABLE_ROWS,
+    POOL_INDICES,
+    TOP_K,
+    SLOT,
+    SLOT_STRIDE,
+    IDS,
+    IDS_STRIDE,
+    STEPS: tl.constexpr,
+    SP: tl.constexpr,
+):
+    b = tl.program_id(0)
+    row = tl.load(TABLE_ROWS + b).to(tl.int64)
+    pool = tl.load(POOL_INDICES + b).to(tl.int64)
+    j = tl.arange(0, SP)
+    m = j < STEPS
+    tok = tl.load(OUT + b * OUT_STRIDE + 1 + j, mask=m, other=0)
+    tl.store(IDS + row * IDS_STRIDE + j, tok.to(tl.int32), mask=m)
+    if tl.load(TOP_K + pool) == 1:
+        # A greedy selector reports -1 slots but writes one-hot q: its slot for step j + 1 is j.
+        tl.store(SLOT + row * SLOT_STRIDE + 1 + j, j.to(tl.int32), mask=m)
+
+
+def walk_tail(
+    out: torch.Tensor,
+    table_rows: torch.Tensor,
+    pool_indices: torch.Tensor,
+    top_k: torch.Tensor,
+    slot: torch.Tensor,
+    sample_ids: torch.Tensor,
+    steps: int,
+) -> None:
+    """out [bs, steps + 1] drafted ids (column 0 is the anchor); writes sample_ids[table_rows, :steps] = out[:, 1:] and,
+    for rows whose pool top_k is 1, slot[table_rows, 1:steps + 1] = 0..steps-1."""
+    bs = out.shape[0]
+    if bs == 0:
+        return
+    assert slot.dtype == torch.int32 and sample_ids.dtype == torch.int32 and out.stride(1) == 1
+    _walk_tail_kernel[(bs,)](
+        out,
+        out.stride(0),
+        table_rows,
+        pool_indices,
+        top_k,
+        slot,
+        slot.stride(0),
+        sample_ids,
+        sample_ids.stride(0),
+        steps,
+        triton.next_power_of_2(max(steps, 2)),
+        num_warps=1,
+    )
+
+
+# EXPERIMENT (TSW7_SCORE2=1): DFlash2's _score_edges in one launch (two codebook gathers, cat, mul, einsum, add).
+# score[b, l, p, c] = unary[b, l, c] + bf16(sum_r bf16(pred[b, l, p, r] * hidden[b, l, r]) * succ[b, l, c, r]), with
+# pred rows from the anchor (l = 0) or the previous step's candidates, as the torch spelling rounds them.
+SCORE_ON = os.environ.get("TSW7_SCORE2") == "1"
+
+
+@triton.jit
+def _score_edges_kernel(
+    PRED_TAB,
+    SUCC_TAB,
+    CAND,
+    UNARY,
+    HIDDEN,
+    ANCHOR,
+    OUT,
+    L,
+    TAB_STRIDE,
+    HID_STRIDE,
+    K: tl.constexpr,
+    R: tl.constexpr,
+):
+    pid = tl.program_id(0)
+    b = pid // L
+    l = pid % L
+    k = tl.arange(0, K)
+    r = tl.arange(0, R)
+    cand = tl.load(CAND + (b * L + l) * K + k).to(tl.int64)
+    if l == 0:
+        prev = tl.zeros([K], tl.int64) + tl.load(ANCHOR + b).to(tl.int64)
+    else:
+        prev = tl.load(CAND + (b * L + l - 1) * K + k).to(tl.int64)
+    hid = tl.load(HIDDEN + (b * L + l) * HID_STRIDE + r)
+    pred = tl.load(PRED_TAB + prev[:, None] * TAB_STRIDE + r[None, :])
+    succ = tl.load(SUCC_TAB + cand[:, None] * TAB_STRIDE + r[None, :])
+    ph = (pred.to(tl.float32) * hid.to(tl.float32)[None, :]).to(pred.dtype)
+    pair = tl.dot(ph, tl.trans(succ)).to(pred.dtype).to(tl.float32)  # [p, c]
+    unary = tl.load(UNARY + (b * L + l) * K + k).to(tl.float32)
+    sc = pair + unary[None, :]
+    tl.store(OUT + ((b * L + l) * K + k[:, None]) * K + k[None, :], sc.to(OUT.dtype.element_ty))
+
+
+def score_edges(pred_tab, succ_tab, candidate_ids, unary_logits, hidden, anchor_token_ids, top_k):
+    b, l, k = candidate_ids.shape
+    r = pred_tab.shape[1]
+    assert k == top_k and pred_tab.stride(1) == 1 and succ_tab.stride() == pred_tab.stride() and hidden.stride(-1) == 1
+    out_dtype = torch.promote_types(unary_logits.dtype, hidden.dtype)
+    out = torch.empty((b, l, k, k), dtype=out_dtype, device=candidate_ids.device)
+    cand = candidate_ids.contiguous()
+    unary = unary_logits.contiguous()
+    hid = hidden.reshape(b * l, r)
+    _score_edges_kernel[(b * l,)](
+        pred_tab, succ_tab, cand, unary, hid, anchor_token_ids.contiguous(), out, l, pred_tab.stride(0), hid.stride(0),
+        k, r, num_warps=4,
+    )
+    return out
+
+
+# EXPERIMENT (TSW7_PUBLISH_FUSE=1): RuntimeStates.publish_draft_window (int32 cast + row scatter + ready flags) in one launch.
+PUBLISH_ON = os.environ.get("TSW7_PUBLISH_FUSE") == "1"
+
+
+@triton.jit
+def _publish_kernel(SLOTS, WIN, WIN_STRIDE, MAP, MAP_STRIDE, READY, W: tl.constexpr, WP: tl.constexpr, MARK: tl.constexpr):
+    b = tl.program_id(0)
+    slot = tl.load(SLOTS + b).to(tl.int64)
+    j = tl.arange(0, WP)
+    m = j < W
+    v = tl.load(WIN + b * WIN_STRIDE + j, mask=m, other=0)
+    tl.store(MAP + slot * MAP_STRIDE + j, v.to(MAP.dtype.element_ty), mask=m)
+    if MARK:
+        tl.store(READY + slot, tl.full([], 1, READY.dtype.element_ty))
+
+
+def publish(slots, window, future_input_map, ready, mark):
+    """future_input_map[slots] = window (cast to the map's dtype); ready[slots] = True when mark."""
+    bs, w = window.shape
+    if bs == 0:
+        return
+    assert window.stride(1) == 1 and future_input_map.stride(1) == 1 and future_input_map.shape[1] == w
+    rd = ready.view(torch.uint8) if ready.dtype == torch.bool else ready
+    _publish_kernel[(bs,)](
+        slots, window, window.stride(0), future_input_map, future_input_map.stride(0), rd, w,
+        triton.next_power_of_2(max(w, 2)), bool(mark), num_warps=1,
+    )
+
+
+# EXPERIMENT (TSW7_REPEAT_FUSE=1): Qwen4-Exp's first-layer hidden_states.repeat(1, hc) as one vectorized copy.
+REPEAT_ON = os.environ.get("TSW7_REPEAT_FUSE") == "1"
+
+
+@triton.jit
+def _repeat_cols_kernel(X, X_STRIDE, Y, Y_STRIDE, H: tl.constexpr, N: tl.constexpr, BLOCK: tl.constexpr):
+    row = tl.program_id(0)
+    blk = tl.program_id(1)
+    o = blk * BLOCK + tl.arange(0, BLOCK)
+    v = tl.load(X + row * X_STRIDE + o, mask=o < H)
+    for c in tl.static_range(N):
+        tl.store(Y + row * Y_STRIDE + c * H + o, v, mask=o < H)
+
+
+def repeat_cols(x, n):
+    rows, h = x.shape
+    assert x.stride(1) == 1
+    y = torch.empty((rows, n * h), dtype=x.dtype, device=x.device)
+    if rows:
+        block = 1024
+        _repeat_cols_kernel[(rows, triton.cdiv(h, block))](x, x.stride(0), y, y.stride(0), h, n, block, num_warps=4)
+    return y

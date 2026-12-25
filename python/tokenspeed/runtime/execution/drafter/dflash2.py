@@ -289,7 +289,11 @@ class DFlash2(DFlash):
                 values_out=None,
                 halo_out=None,
             )
-            pairs = _gtp(staged, landing, ct.tp_size, ct.tp_group)
+            # One rank: the staged rows are already the gathered [1, rows, width] block (no landing copy).
+            if ct.tp_size == 1 and _os.environ.get("TSW7_WALK_FUSE") == "1":
+                pairs = staged.view(1, *staged.shape)
+            else:
+                pairs = _gtp(staged, landing, ct.tp_size, ct.tp_group)
             cids = torch.empty(
                 (rows, ct.top_k), dtype=torch.int64, device=logits.device
             )
@@ -535,6 +539,19 @@ class DFlash2(DFlash):
             tables.pos,
             tables.slot,
         )
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_WALK_FUSE
+
+        if _tsw7_walk.ON and self.runtime_states.draft_sample_ids is not None:
+            _tsw7_walk.walk_tail(
+                out,
+                table_rows,
+                pool_indices,
+                pools.top_k,
+                tables.slot,
+                self.runtime_states.draft_sample_ids,
+                self.spec_num_tokens - 1,
+            )
+            return
         # A greedy selector reports -1 slots but does write one-hot q.
         # Preserve -1 for stochastic rows with non-finite proposal scores.
         steps = torch.arange(

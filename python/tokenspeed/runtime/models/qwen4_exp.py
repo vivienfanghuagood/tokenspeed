@@ -218,7 +218,16 @@ class _Qwen4ExpDecoderMixin:
             hidden_states = self.attn_hyper_connection.combine(hidden_states, residuals)
         expected = self.hc_count * self.hidden_size
         if hidden_states.shape[-1] == self.hidden_size:
-            hidden_states = hidden_states.repeat(1, self.hc_count)
+            from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_REPEAT_FUSE
+
+            if (
+                _tsw7_walk.REPEAT_ON
+                and hidden_states.dim() == 2
+                and hidden_states.stride(-1) == 1
+            ):
+                hidden_states = _tsw7_walk.repeat_cols(hidden_states, self.hc_count)
+            else:
+                hidden_states = hidden_states.repeat(1, self.hc_count)
         elif hidden_states.shape[-1] != expected:
             raise RuntimeError(
                 f"Qwen4-Exp expected hidden width {self.hidden_size} or "

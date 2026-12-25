@@ -219,6 +219,18 @@ def _score_edges(
     anchor_token_ids: torch.Tensor,
     top_k: int,
 ) -> torch.Tensor:
+    from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_SCORE2
+
+    if _tsw7_walk.SCORE_ON:
+        return _tsw7_walk.score_edges(
+            predecessor_table,
+            successor_table,
+            candidate_ids,
+            unary_logits,
+            hidden,
+            anchor_token_ids,
+            top_k,
+        )
     successors = successor_table[candidate_ids]
     predecessor_ids = torch.cat(
         (
