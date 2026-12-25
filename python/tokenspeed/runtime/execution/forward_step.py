@@ -1827,6 +1827,11 @@ def _tsw7_step_timing(ev, padded_bs=None):
     gaps = sorted(
         p[1].elapsed_time(a[0]) for (p, _), (a, _) in zip(_TSW7_EVS, _TSW7_EVS[1:])
     )
+    # Replay start to replay start on the forward stream: the whole step, eager work included (with the draft-tail
+    # overlap the replay end event fires at the draft prefix, so replay_gpu alone undercounts).
+    periods = sorted(
+        p[0].elapsed_time(a[0]) for (p, _), (a, _) in zip(_TSW7_EVS, _TSW7_EVS[1:])
+    )
     from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF
 
     _tsw7_r = _tsw7_dc.report()
@@ -1838,7 +1843,7 @@ def _tsw7_step_timing(ev, padded_bs=None):
     if _tsw7_tr:
         print(_tsw7_tr, file=_s.stderr, flush=True)
     print(
-        f"TSW7_STEP n={n} replay_gpu {inside / n:.2f} ms  between {between / n:.2f} ms (median {gaps[n // 2]:.2f}, p90 {gaps[n * 9 // 10]:.2f})  wall {wall / n:.2f} ms/step padded_bs {_TSW7_PBS}",
+        f"TSW7_STEP n={n} replay_gpu {inside / n:.2f} ms  between {between / n:.2f} ms (median {gaps[n // 2]:.2f}, p90 {gaps[n * 9 // 10]:.2f})  wall {wall / n:.2f} ms/step period median {periods[n // 2]:.3f} padded_bs {_TSW7_PBS}",
         file=_s.stderr,
         flush=True,
     )

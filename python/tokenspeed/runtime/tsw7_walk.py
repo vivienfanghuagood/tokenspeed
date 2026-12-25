@@ -71,7 +71,11 @@ def walk_tail(
     bs = out.shape[0]
     if bs == 0:
         return
-    assert slot.dtype == torch.int32 and sample_ids.dtype == torch.int32 and out.stride(1) == 1
+    assert (
+        slot.dtype == torch.int32
+        and sample_ids.dtype == torch.int32
+        and out.stride(1) == 1
+    )
     _walk_tail_kernel[(bs,)](
         out,
         out.stride(0),
@@ -126,21 +130,42 @@ def _score_edges_kernel(
     pair = tl.dot(ph, tl.trans(succ)).to(pred.dtype).to(tl.float32)  # [p, c]
     unary = tl.load(UNARY + (b * L + l) * K + k).to(tl.float32)
     sc = pair + unary[None, :]
-    tl.store(OUT + ((b * L + l) * K + k[:, None]) * K + k[None, :], sc.to(OUT.dtype.element_ty))
+    tl.store(
+        OUT + ((b * L + l) * K + k[:, None]) * K + k[None, :],
+        sc.to(OUT.dtype.element_ty),
+    )
 
 
-def score_edges(pred_tab, succ_tab, candidate_ids, unary_logits, hidden, anchor_token_ids, top_k):
+def score_edges(
+    pred_tab, succ_tab, candidate_ids, unary_logits, hidden, anchor_token_ids, top_k
+):
     b, l, k = candidate_ids.shape
     r = pred_tab.shape[1]
-    assert k == top_k and pred_tab.stride(1) == 1 and succ_tab.stride() == pred_tab.stride() and hidden.stride(-1) == 1
+    assert (
+        k == top_k
+        and pred_tab.stride(1) == 1
+        and succ_tab.stride() == pred_tab.stride()
+        and hidden.stride(-1) == 1
+    )
     out_dtype = torch.promote_types(unary_logits.dtype, hidden.dtype)
     out = torch.empty((b, l, k, k), dtype=out_dtype, device=candidate_ids.device)
     cand = candidate_ids.contiguous()
     unary = unary_logits.contiguous()
     hid = hidden.reshape(b * l, r)
     _score_edges_kernel[(b * l,)](
-        pred_tab, succ_tab, cand, unary, hid, anchor_token_ids.contiguous(), out, l, pred_tab.stride(0), hid.stride(0),
-        k, r, num_warps=4,
+        pred_tab,
+        succ_tab,
+        cand,
+        unary,
+        hid,
+        anchor_token_ids.contiguous(),
+        out,
+        l,
+        pred_tab.stride(0),
+        hid.stride(0),
+        k,
+        r,
+        num_warps=4,
     )
     return out
 
@@ -150,7 +175,17 @@ PUBLISH_ON = os.environ.get("TSW7_PUBLISH_FUSE") == "1"
 
 
 @triton.jit
-def _publish_kernel(SLOTS, WIN, WIN_STRIDE, MAP, MAP_STRIDE, READY, W: tl.constexpr, WP: tl.constexpr, MARK: tl.constexpr):
+def _publish_kernel(
+    SLOTS,
+    WIN,
+    WIN_STRIDE,
+    MAP,
+    MAP_STRIDE,
+    READY,
+    W: tl.constexpr,
+    WP: tl.constexpr,
+    MARK: tl.constexpr,
+):
     b = tl.program_id(0)
     slot = tl.load(SLOTS + b).to(tl.int64)
     j = tl.arange(0, WP)
@@ -166,11 +201,23 @@ def publish(slots, window, future_input_map, ready, mark):
     bs, w = window.shape
     if bs == 0:
         return
-    assert window.stride(1) == 1 and future_input_map.stride(1) == 1 and future_input_map.shape[1] == w
+    assert (
+        window.stride(1) == 1
+        and future_input_map.stride(1) == 1
+        and future_input_map.shape[1] == w
+    )
     rd = ready.view(torch.uint8) if ready.dtype == torch.bool else ready
     _publish_kernel[(bs,)](
-        slots, window, window.stride(0), future_input_map, future_input_map.stride(0), rd, w,
-        triton.next_power_of_2(max(w, 2)), bool(mark), num_warps=1,
+        slots,
+        window,
+        window.stride(0),
+        future_input_map,
+        future_input_map.stride(0),
+        rd,
+        w,
+        triton.next_power_of_2(max(w, 2)),
+        bool(mark),
+        num_warps=1,
     )
 
 
@@ -179,7 +226,9 @@ REPEAT_ON = os.environ.get("TSW7_REPEAT_FUSE") == "1"
 
 
 @triton.jit
-def _repeat_cols_kernel(X, X_STRIDE, Y, Y_STRIDE, H: tl.constexpr, N: tl.constexpr, BLOCK: tl.constexpr):
+def _repeat_cols_kernel(
+    X, X_STRIDE, Y, Y_STRIDE, H: tl.constexpr, N: tl.constexpr, BLOCK: tl.constexpr
+):
     row = tl.program_id(0)
     blk = tl.program_id(1)
     o = blk * BLOCK + tl.arange(0, BLOCK)
@@ -194,5 +243,143 @@ def repeat_cols(x, n):
     y = torch.empty((rows, n * h), dtype=x.dtype, device=x.device)
     if rows:
         block = 1024
-        _repeat_cols_kernel[(rows, triton.cdiv(h, block))](x, x.stride(0), y, y.stride(0), h, n, block, num_warps=4)
+        _repeat_cols_kernel[(rows, triton.cdiv(h, block))](
+            x, x.stride(0), y, y.stride(0), h, n, block, num_warps=4
+        )
+    return y
+
+
+# EXPERIMENT (TSW7_DCONV_FUSE=1): DFlash2's second grouped conv of each sublayer (DFlashGroupedConv.finish) folded into
+# the residual add + RMSNorm that follows it. Same arithmetic as _grouped_conv_kernel (conv in fp32, rounded to the
+# activation dtype) followed by _rmsnorm_kernel's residual path (one row per program, BLOCK = next_pow2(C), 4 warps).
+DCONV_ON = os.environ.get("TSW7_DCONV_FUSE") == "1"
+
+
+@triton.jit
+def _conv_add_rmsnorm_kernel(
+    x_ptr,
+    delta_ptr,
+    base_ptr,
+    residual_ptr,
+    weight_ptr,
+    out_ptr,
+    residual_out_ptr,
+    x_stride_row,
+    delta_stride_row,
+    delta_stride_tap,
+    base_stride_tap,
+    n_cols: tl.constexpr,
+    eps: tl.constexpr,
+    BLOCK: tl.constexpr,
+    BLOCK_SIZE: tl.constexpr,
+    GROUP_SIZE: tl.constexpr,
+    TAPS: tl.constexpr,
+):
+    row = tl.program_id(0)
+    offs = tl.arange(0, BLOCK)
+    mask = offs < n_cols
+    groups = offs // GROUP_SIZE
+    position = row % BLOCK_SIZE
+    delta_row = delta_ptr + row * delta_stride_row
+    acc = (
+        tl.load(base_ptr + offs, mask=mask, other=0.0).to(tl.float32)
+        + tl.load(delta_row + groups, mask=mask, other=0.0).to(tl.float32)
+    ) * tl.load(x_ptr + row * x_stride_row + offs, mask=mask, other=0.0).to(tl.float32)
+    for tap in tl.static_range(1, TAPS):
+        if position >= tap:
+            coefficient = tl.load(
+                base_ptr + tap * base_stride_tap + offs, mask=mask, other=0.0
+            ).to(tl.float32) + tl.load(
+                delta_row + tap * delta_stride_tap + groups, mask=mask, other=0.0
+            ).to(
+                tl.float32
+            )
+            acc += coefficient * tl.load(
+                x_ptr + (row - tap) * x_stride_row + offs, mask=mask, other=0.0
+            ).to(tl.float32)
+    x = acc.to(residual_out_ptr.dtype.element_ty).to(tl.float32)
+    row_offsets = row * n_cols + offs
+    residual = tl.load(residual_ptr + row_offsets, mask=mask, other=0.0).to(tl.float32)
+    x += residual
+    tl.store(residual_out_ptr + row_offsets, x, mask=mask)
+    variance = tl.sum(x * x, axis=0) / n_cols
+    x *= tl.rsqrt(variance + eps)
+    weight = tl.load(weight_ptr + offs, mask=mask, other=0.0).to(tl.float32)
+    tl.store(out_ptr + row_offsets, x * weight, mask=mask)
+
+
+def conv_add_rmsnorm(x, delta, base, block_size, group_size, residual, weight, eps):
+    """norm(conv(x) + residual), conv(x) + residual: DFlash2 grouped conv (x [T, C], delta [T, taps, groups] any strides,
+    base [taps, C]) rounded to x's dtype, then rmsnorm's residual path."""
+    rows, c = x.shape
+    taps = base.shape[0]
+    assert (
+        x.stride(1) == 1
+        and base.stride(1) == 1
+        and residual.is_contiguous()
+        and residual.shape == x.shape
+    )
+    assert (
+        delta.shape[0] == rows
+        and delta.shape[1] == taps
+        and delta.shape[2] * group_size == c
+    )
+    out = torch.empty_like(x)
+    residual_out = torch.empty_like(x)
+    if rows:
+        _conv_add_rmsnorm_kernel[(rows,)](
+            x,
+            delta,
+            base,
+            residual,
+            weight.contiguous(),
+            out,
+            residual_out,
+            x.stride(0),
+            delta.stride(0),
+            delta.stride(1),
+            base.stride(0),
+            c,
+            eps,
+            triton.next_power_of_2(c),
+            block_size,
+            group_size,
+            taps,
+            num_warps=4,
+        )
+    return out, residual_out
+
+
+# EXPERIMENT (TSW7_GLUE2=1): two-op tails as one launch each: the drafter's anchor ids (cast + clamp) and the accepted
+# lengths the drafter continues from (clone + clamp of the decode rows).
+GLUE2_ON = os.environ.get("TSW7_GLUE2") == "1"
+
+
+@triton.jit
+def _clamp_rows_kernel(X, X_STRIDE, Y, N, LO, HI, START, STOP, BLOCK: tl.constexpr):
+    i = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    m = i < N
+    v = tl.load(X + i * X_STRIDE, mask=m, other=0).to(Y.dtype.element_ty)
+    inside = (i >= START) & (i < STOP)
+    v = tl.where(inside, tl.minimum(tl.maximum(v, LO), HI), v)
+    tl.store(Y + i, v, mask=m)
+
+
+def clamp_rows(x, out_dtype, lo, hi, start=0, stop=None):
+    """y = x cast to out_dtype, clamped to [lo, hi] on rows [start, stop) (all rows by default); x is 1-D, any stride."""
+    n = x.shape[0]
+    y = torch.empty((n,), dtype=out_dtype, device=x.device)
+    if n:
+        _clamp_rows_kernel[(triton.cdiv(n, 256),)](
+            x,
+            x.stride(0),
+            y,
+            n,
+            lo,
+            hi,
+            start,
+            n if stop is None else stop,
+            256,
+            num_warps=1,
+        )
     return y

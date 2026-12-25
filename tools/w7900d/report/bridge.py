@@ -120,6 +120,28 @@ LEVERS = [
         "b",
         "kept",
     ),
+    # round 3
+    (
+        "DCONV_FUSE: drafter finish conv in the next residual + RMSNorm",
+        "dconv_fuse",
+        "a",
+        "b",
+        "dropped (no change)",
+    ),
+    (
+        "DCONV_FUSE + GLUE2: plus two-op drafter tails",
+        "draft_overlap",
+        "a",
+        "b",
+        "dropped (no change)",
+    ),
+    (
+        "DFLASH_OVERLAP: draft tail on a second stream",
+        "draft_overlap",
+        "b",
+        "c",
+        "dropped",
+    ),
 ]
 
 
@@ -136,22 +158,24 @@ def arm_means(rows, arm):
         m("med4k", 1),
         m("med16k", 1),
         m("between_ms", 3),
+        m("period_ms", 3),
     )
 
 
 print(
     "| lever | experiment | runs/arm | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on |"
-    " between-replay ms off -> on | verdict |"
+    " between-replay ms off -> on | step period ms off -> on | verdict |"
 )
-print("|---|---|---|---|---|---|---|---|---|")
+print("|---|---|---|---|---|---|---|---|---|---|")
 for label, exp, base, lever, verdict in LEVERS:
     rows = list(
         csv.DictReader((Path(sys.argv[1]) / f"{exp}.tsv").open(), delimiter="\t")
     )
-    n0, ms0, a0, b0, g0 = arm_means(rows, base)
-    n1, ms1, a1, b1, g1 = arm_means(rows, lever)
+    n0, ms0, a0, b0, g0, p0 = arm_means(rows, base)
+    n1, ms1, a1, b1, g1, p1 = arm_means(rows, lever)
     gap = f"{g0} -> {g1}" if g0 and g1 else ""
+    per = f"{p0} -> {p1}" if p0 and p1 else ""
     delta = f"{float(ms1) - float(ms0):+.3f}" if ms0 and ms1 else ""
     print(
-        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {gap} | {verdict} |"
+        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {gap} | {per} | {verdict} |"
     )

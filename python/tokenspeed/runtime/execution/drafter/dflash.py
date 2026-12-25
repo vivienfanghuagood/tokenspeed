@@ -1490,6 +1490,19 @@ class DFlash(BaseDrafter):
                 "Native DFLASH draft model did not return hidden states."
             )
         draft_hidden = draft_hidden.view(bs, self.draft_query_width, self.hidden_size)
+        # TSW7_DFLASH_OVERLAP: release the execution stream here; the tail reads snapshots of the row indices and
+        # cache lengths that the next round's commit and refresh rewrite while it runs.
+        self._tsw7_tail = None
+        overlap = self.decode_overlap
+        if overlap is not None and is_capturing:
+            self._tsw7_tail = (
+                overlap.snapshot(self.input_buffers.req_pool_indices_buf[:bs]),
+                overlap.snapshot(
+                    self.input_buffers.state_write_req_pool_indices_buf[:bs]
+                ),
+                overlap.snapshot(self.runtime_states.valid_cache_lengths),
+            )
+            overlap.record_prefix()
 
         next_tokens = self.next_tokens_buf[:bs]
         return self._sample_native_block(

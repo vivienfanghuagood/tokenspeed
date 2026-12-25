@@ -27,7 +27,8 @@ steps of the run: the client's warm-up requests and the start of the first promp
 4K / 16K = mean over runs of the client-side median decode tok/s of that run (2 requests per run);
 accepted drafts/step = mean of the TSW7_DCONF raw_acc value: accepted drafts per verify step before the
 confidence cut (only runs with TSW7_DCONF_STATS=1);
-between-replay ms = mean of each run's first TSW7_STEP median gap between two decode replays (eager work).
+between-replay ms = mean of each run's first TSW7_STEP median gap between two decode replays (eager work);
+step period ms = mean of each run's first TSW7_STEP median replay-start to replay-start time (the whole step).
 """
 
 import csv
@@ -42,9 +43,9 @@ def mean(xs):
 
 
 print(
-    "| experiment | arm | runs | replay ms | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) | between-replay ms |"
+    "| experiment | arm | runs | replay ms | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) | between-replay ms | step period ms |"
 )
-print("|---|---|---|---|---|---|---|---|")
+print("|---|---|---|---|---|---|---|---|---|")
 for f in sorted(Path(sys.argv[1]).glob("*.tsv")):
     rows = list(csv.DictReader(f.open(), delimiter="\t"))
     for arm in sorted({r["arm"] for r in rows}):
@@ -54,9 +55,10 @@ for f in sorted(Path(sys.argv[1]).glob("*.tsv")):
         d16, n16 = mean(r["med16k"] for r in rs)
         acc, _ = mean(r["raw_acc"] for r in rs)
         btw, _ = mean(r.get("between_ms") for r in rs)
+        per, _ = mean(r.get("period_ms") for r in rs)
         fmt = lambda v, p: "" if v is None else f"{v:.{p}f}"
         print(
-            f"| {f.stem} | {arm} | {len(rs)} | {fmt(rp, 3)} | {fmt(d4, 1)} | {fmt(d16, 1)} | {fmt(acc, 2)} | {fmt(btw, 3)} |"
+            f"| {f.stem} | {arm} | {len(rs)} | {fmt(rp, 3)} | {fmt(d4, 1)} | {fmt(d16, 1)} | {fmt(acc, 2)} | {fmt(btw, 3)} | {fmt(per, 3)} |"
         )
 
 

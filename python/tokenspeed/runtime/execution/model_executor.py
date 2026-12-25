@@ -433,6 +433,18 @@ def drafter_accept_lengths(
     Returns:
         A new ``[bs]`` tensor.
     """
+    from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_GLUE2
+
+    if (
+        _tsw7_walk.GLUE2_ON
+        and accept_lengths.dim() == 1
+        and decode_requests.step in (None, 1)
+        and accept_lengths.dtype in (torch.int32, torch.int64)
+    ):
+        start, stop, _ = decode_requests.indices(accept_lengths.shape[0])
+        return _tsw7_walk.clamp_rows(
+            accept_lengths, accept_lengths.dtype, 1, 2**31 - 1, start, stop
+        )
     lengths = accept_lengths.clone()
     lengths[decode_requests].clamp_(min=1)
     return lengths

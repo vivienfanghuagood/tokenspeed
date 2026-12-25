@@ -443,9 +443,16 @@ class DFlash2(DFlash):
             candidate_ids = candidate_ids.view(batch_size, num_steps, top_k)
             scores = scores.view(batch_size, num_steps, top_k, top_k)
         else:
-            anchor_token_ids = (
-                block_ids[:, 0].to(torch.int64).clamp(0, self.draft_vocab_size - 1)
-            )
+            from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_GLUE2
+
+            if _tsw7_walk.GLUE2_ON:
+                anchor_token_ids = _tsw7_walk.clamp_rows(
+                    block_ids[:, 0], torch.int64, 0, self.draft_vocab_size - 1
+                )
+            else:
+                anchor_token_ids = (
+                    block_ids[:, 0].to(torch.int64).clamp(0, self.draft_vocab_size - 1)
+                )
             candidate_ids, unary_logits = self._compute_candidates(
                 hidden_states.reshape(-1, self.hidden_size)
             )
@@ -464,11 +471,16 @@ class DFlash2(DFlash):
         from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF
 
         if _tsw7_dc.ON:
+            _tail = getattr(self, "_tsw7_tail", None)
             _tsw7_dc.write_conf(
                 candidate_ids,
                 scores,
                 next_tokens,
-                self.input_buffers.state_write_req_pool_indices_buf[:batch_size],
+                (
+                    self.input_buffers.state_write_req_pool_indices_buf[:batch_size]
+                    if _tail is None
+                    else _tail[1][:batch_size]
+                ),
                 self.runtime_states.valid_cache_lengths.shape[0],
             )
         return next_tokens
@@ -512,8 +524,12 @@ class DFlash2(DFlash):
         tables, pools = self._draft_q, self._walk_pools
         if tables is None or pools is None:
             raise RuntimeError("The DFlash2 selector requires bound proposal tables")
-        pool_indices = self.input_buffers.req_pool_indices_buf[:bs]
-        table_rows = self.input_buffers.state_write_req_pool_indices_buf[:bs]
+        tail = getattr(self, "_tsw7_tail", None)  # TSW7_DFLASH_OVERLAP snapshots
+        if tail is not None:
+            pool_indices, table_rows = tail[0][:bs], tail[1][:bs]
+        else:
+            pool_indices = self.input_buffers.req_pool_indices_buf[:bs]
+            table_rows = self.input_buffers.state_write_req_pool_indices_buf[:bs]
         # The batch stream retains its pre-round position. Per-request draws
         # use the same frontier as DraftProposalSampler.prepare_round.
         dflash2_sample_path(
@@ -526,7 +542,7 @@ class DFlash2(DFlash):
             pools.top_p,
             pools.seed,
             (
-                self.runtime_states.valid_cache_lengths
+                (self.runtime_states.valid_cache_lengths if tail is None else tail[2])
                 if self._walk_positions is None
                 else self._walk_positions
             ),

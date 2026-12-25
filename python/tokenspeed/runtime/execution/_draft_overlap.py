@@ -76,16 +76,25 @@ def draft_overlap_ineligibility(
     """
     if not nvidia_decode_graphs or pp_size != 1 or dp_size != 1:
         return "Draft graph overlap requires NVIDIA decode graphs, DP1/PP1"
-    if spec_algo != "MTP" or drafter is None:
-        return "Draft graph overlap requires the Eagle MTP drafter"
-    # Local: the drafter package loads Eagle only for configurations that draft with it.
-    from tokenspeed.runtime.execution.drafter.eagle import Eagle
+    # TSW7_DFLASH_OVERLAP: the DFlash2 drafter releases the stream after its draft forward (dflash.py _draft_native);
+    # its tail (candidates, selector, walk, publish) reads snapshots of the next round's refreshed buffers.
+    tsw7_dflash = (
+        __import__("os").environ.get("TSW7_DFLASH_OVERLAP") == "1"
+        and spec_algo == "DFLASH"
+        and drafter is not None
+        and type(drafter).__name__ == "DFlash2"
+    )
+    if not tsw7_dflash:
+        if spec_algo != "MTP" or drafter is None:
+            return "Draft graph overlap requires the Eagle MTP drafter"
+        # Local: the drafter package loads Eagle only for configurations that draft with it.
+        from tokenspeed.runtime.execution.drafter.eagle import Eagle
 
-    if type(drafter) is not Eagle:
-        return "Draft graph overlap requires the Eagle MTP drafter"
-    reason = drafter.decode_overlap_ineligibility()
-    if reason is not None:
-        return reason
+        if type(drafter) is not Eagle:
+            return "Draft graph overlap requires the Eagle MTP drafter"
+        reason = drafter.decode_overlap_ineligibility()
+        if reason is not None:
+            return reason
     if grammar_backend != "none":
         return "Draft graph overlap does not support grammar"
     if shared_moe_row_masks:

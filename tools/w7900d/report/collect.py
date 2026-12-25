@@ -61,8 +61,16 @@ if (d / "between.txt").exists():
         parts = line.split()
         if len(parts) > 1:
             between[parts[0]] = parts[1]
+period = {}
+if (d / "periods.txt").exists():
+    # "<run> <median replay-start to replay-start time, ms, per TSW7_STEP window> ..."
+    for line in (d / "periods.txt").read_text().splitlines():
+        parts = line.split()
+        if len(parts) > 1:
+            period[parts[0]] = parts[1]
 rows = [
     "run\tarm\tgpu\treplay_first_ms\treplay_all_ms\tdec4k\tdec16k\tmed4k\tmed16k\traw_acc\tretrieval\tbetween_ms"
+    "\tperiod_ms"
 ]
 for f in sorted(d.glob("*.out")):
     run = f.stem
@@ -105,6 +113,7 @@ for f in sorted(d.glob("*.out")):
                 acc,
                 ret,
                 between.get(run, ""),
+                period.get(run, ""),
             ]
         )
     )

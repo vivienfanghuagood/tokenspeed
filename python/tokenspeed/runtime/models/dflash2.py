@@ -342,7 +342,26 @@ class _DFlash2CommManager(CommManager):
         return True
 
 
+def _tsw7_conv_norm(pending, hidden_states, residual, norm):
+    from tokenspeed.runtime import tsw7_walk as _tsw7_walk
+
+    conv, coefficients = pending
+    return _tsw7_walk.conv_add_rmsnorm(
+        hidden_states,
+        coefficients,
+        conv.base_kernel[1],
+        conv.block_size,
+        conv.group_size,
+        residual,
+        norm.weight.data,
+        norm.variance_epsilon,
+    )
+
+
 class DFlash2DecoderLayer(DFlashDecoderLayer):
+    # TSW7_DCONV_FUSE: dict shared by the model's layers (set by the model); carries a pending MLP conv to the next norm.
+    _tsw7_shared: dict | None = None
+
     """DFlash layer with dynamic convolutions around attention and the MLP."""
 
     def __init__(
@@ -432,9 +451,23 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
         if ctx.forward_mode.is_idle():
             return super().forward(positions, hidden_states, ctx, residual)
 
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_DCONV_FUSE
+
+        dconv = (
+            _tsw7_walk.DCONV_ON
+            and self.mapping.dense.tp_size <= 1
+            and self.mapping.attn.tp_size <= 1
+            and self._tsw7_shared is not None
+        )
+        pending = self._tsw7_shared.pop("conv", None) if dconv else None
         if residual is None:
             residual = hidden_states
             hidden_states = self.input_layernorm(hidden_states)
+        elif pending is not None:
+            # The previous layer left its MLP conv to this norm.
+            hidden_states, residual = _tsw7_conv_norm(
+                pending, hidden_states, residual, self.input_layernorm
+            )
         else:
             # Every layer is handed a shard-local partial: borrowed
             # vocab-parallel embeddings at layer 0, the preceding MLP conv
@@ -458,17 +491,29 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
         if self.comm_manager is not None:
             attention_kwargs["comm_manager"] = self.comm_manager
         hidden_states = self.self_attn(**attention_kwargs)
-        hidden_states = self.attention_conv.finish(hidden_states, coefficients)
-        hidden_states, residual = _reduce_norm(
-            self.post_attention_layernorm,
-            hidden_states,
-            residual,
-            self.mapping.attn,
-            self.fused_reduce_norm,
-        )
+        if dconv:
+            hidden_states, residual = _tsw7_conv_norm(
+                (self.attention_conv, coefficients),
+                hidden_states,
+                residual,
+                self.post_attention_layernorm,
+            )
+        else:
+            hidden_states = self.attention_conv.finish(hidden_states, coefficients)
+            hidden_states, residual = _reduce_norm(
+                self.post_attention_layernorm,
+                hidden_states,
+                residual,
+                self.mapping.attn,
+                self.fused_reduce_norm,
+            )
 
         hidden_states, coefficients = self.mlp_conv.prepare(hidden_states)
         hidden_states = self.mlp(hidden_states)
+        if dconv:
+            # The next layer's input norm (or the model's final norm) applies this conv.
+            self._tsw7_shared["conv"] = (self.mlp_conv, coefficients)
+            return hidden_states, residual
         hidden_states = self.mlp_conv.finish(hidden_states, coefficients)
         return hidden_states, residual
 
@@ -567,6 +612,24 @@ class DFlash2DraftModel(DFlashDraftModel):
             conv.block_size = block_size
         self.block_size = block_size
 
+    def _tsw7_layer_shared(self) -> dict | None:
+        """TSW7_DCONV_FUSE: the dict the regular layers share to hand a pending MLP conv to the next norm."""
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk
+
+        if not _tsw7_walk.DCONV_ON or self.mapping.dense.tp_size > 1:
+            return None
+        layers = [
+            layer for layer in self.layers if isinstance(layer, DFlash2DecoderLayer)
+        ]
+        if not layers or len(layers) != len(self.layers):
+            return None
+        shared = layers[0]._tsw7_shared
+        if shared is None:
+            shared = {}
+            for layer in layers:
+                layer._tsw7_shared = shared
+        return shared
+
     def run_decoder(
         self,
         positions: torch.Tensor,
@@ -579,6 +642,9 @@ class DFlash2DraftModel(DFlashDraftModel):
         the final norm (``finish_step`` returns its output)."""
         state = self.monokernel_state
         if state is None:
+            shared = self._tsw7_layer_shared()
+            if shared is not None:
+                shared.clear()  # TSW7_DCONV_FUSE: no conv carried in from an earlier forward
             return super().run_decoder(positions, hidden_states, residual, ctx)
         state.start_step()
         for layer in self.layers:
@@ -645,6 +711,10 @@ class DFlash2DraftModel(DFlashDraftModel):
         ctx: ForwardContext,
     ) -> torch.Tensor:
         """The last layer hands back its MLP conv's partial; reduce it here."""
+        shared = self._tsw7_layer_shared()
+        pending = shared.pop("conv", None) if shared is not None else None
+        if pending is not None and residual is not None:
+            return _tsw7_conv_norm(pending, hidden_states, residual, self.norm)[0]
         if residual is None:
             return self.norm(hidden_states)
         hidden_states, _ = _reduce_norm(
