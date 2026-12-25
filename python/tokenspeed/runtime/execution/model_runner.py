@@ -261,6 +261,9 @@ class ModelRunner:
             is_draft_worker=self.is_draft_worker,
         )
         self.model = loaded.model
+        from tokenspeed.runtime import tsw7_ts as _tsw7_ts  # TSW7_TS
+
+        _tsw7_ts.install(self.model, "D" if self.is_draft_worker else "T")
         self._disk_reload_shapes = loaded.checkpoint_shapes
         self.peer_checkpoint_id = loaded.peer_checkpoint_id
         self.agree_peer_checkpoint_id()

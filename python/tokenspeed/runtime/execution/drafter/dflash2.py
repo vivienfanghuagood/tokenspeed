@@ -262,19 +262,159 @@ class DFlash2(DFlash):
     ) -> tuple[torch.Tensor, torch.Tensor]:
         if self.candidate_logits_processor is None:
             raise RuntimeError("DFlash2 must be wired to the target before drafting.")
-        if self.candidate_topk.enabled:
+        import os as _os
+
+        logits = self._tsw7_dvocab_logits(hidden_states)
+        if logits is not None and self.candidate_topk.enabled:
+            # Same shard top-k + sorted merge as VocabParallelTopK, on the first-N-rows logits.
+            from tokenspeed_kernel.ops.sampling import vocab_shard_topk as _vst
+            from tokenspeed_kernel.ops.sampling import vocab_topk_merge as _vtm
+
+            from tokenspeed.runtime.layers.sampled_vocab_shard import (
+                gather_topk_pairs as _gtp,
+            )
+
+            ct = self.candidate_topk
+            rows = logits.shape[0]
+            staged, landing = ct._ensure_gather_buffers(rows, logits.device)
+            _vst(
+                logits,
+                ct.top_k,
+                ct.logit_scale,
+                0,
+                staged,
+                softcap=None,
+                softcap_form=None,
+                vocab_mask=None,
+                values_out=None,
+                halo_out=None,
+            )
+            pairs = _gtp(staged, landing, ct.tp_size, ct.tp_group)
+            cids = torch.empty(
+                (rows, ct.top_k), dtype=torch.int64, device=logits.device
+            )
+            vals = torch.empty(
+                (rows, ct.top_k), dtype=torch.float32, device=logits.device
+            )
+            _vtm(pairs, ct.top_k, ct.softcapping, cids, vals)
+            if getattr(self, "_tsw7_dv_map", None) is not None:
+                cids = self._tsw7_dv_map[cids]
+            return cids, vals
+        if logits is None and self.candidate_topk.enabled:
             return self.candidate_topk(hidden_states)
         # Replicated draft rows: no query shard.
-        metadata = LogitsMetadata(forward_mode=ForwardMode.DECODE, query_shard=None)
-        logits = self.candidate_logits_processor._get_logits(
-            hidden_states, self.lm_head, metadata, require_full_vocab=False
-        )
+        if logits is None:
+            metadata = LogitsMetadata(forward_mode=ForwardMode.DECODE, query_shard=None)
+            logits = self.candidate_logits_processor._get_logits(
+                hidden_states, self.lm_head, metadata, require_full_vocab=False
+            )
+        if _os.environ.get("TSW7_VTOPK") == "1" and logits.stride(-1) == 1:
+            from tokenspeed_kernel.ops.sampling import (
+                vocab_shard_topk,
+                vocab_shard_topk_supports,
+            )
+
+            _k = self.selector_top_k
+            if vocab_shard_topk_supports(logits.dtype, logits.shape[-1], _k):
+                staged = torch.empty(
+                    (logits.shape[0], 2 * _k), dtype=torch.float32, device=logits.device
+                )
+                vocab_shard_topk(
+                    logits,
+                    _k,
+                    None,
+                    0,
+                    staged,
+                    softcap=None,
+                    softcap_form=None,
+                    vocab_mask=None,
+                    values_out=None,
+                    halo_out=None,
+                )
+                return staged[:, _k:].to(torch.int64), staged[:, :_k]
         unary_logits, candidate_ids = torch.topk(
             logits, self.selector_top_k, dim=-1, sorted=False
         )
         # Match DFlash2's selector contract: unary scores are accumulated in
         # FP32 even when the vocabulary-parallel head emits BF16 logits.
         return candidate_ids, unary_logits.float()
+
+    def _tsw7_dvocab_logits(self, hidden_states):
+        # EXPERIMENT (TSW7_DVOCAB=N): draft candidates from the first N vocabulary rows only (lossless: the target
+        # verifies every proposal; tokens >= N are simply never proposed). Needs a plain single-GPU head.
+        import os as _os
+
+        n = int(_os.environ.get("TSW7_DVOCAB", "0"))
+        proc = self.candidate_logits_processor
+        if (
+            n <= 0
+            or getattr(proc, "logit_scale", None) not in (None, 1.0)
+            or getattr(proc, "final_logit_softcapping", None)
+        ):
+            if n > 0 and not getattr(self, "_tsw7_dv_logged", False):
+                self._tsw7_dv_logged = True
+                print(
+                    f"TSW7_DVOCAB off: logit_scale={getattr(proc, 'logit_scale', None)} softcap={getattr(proc, 'final_logit_softcapping', None)}",
+                    flush=True,
+                )
+            return None
+        sub = getattr(self, "_tsw7_dv_w", None)
+        if sub is None:
+            w = self.lm_head.weight
+            ids_file = _os.environ.get("TSW7_DVOCAB_IDS")
+            if ids_file:
+                # Frequency-ranked draft vocabulary: gather those rows of the quantized head copies once; candidate
+                # ids are mapped back with _tsw7_dv_map. The carrier view's own data is never read (W4/W8 path).
+                import json as _json
+
+                idl = _json.load(open(ids_file))
+                idx = torch.tensor(idl, dtype=torch.int64, device=w.device)
+                n = idx.numel()
+                sub = w.data[:n]
+                for name in ("_tsw7_w8", "_tsw7_w4"):
+                    v = getattr(w, name, None)
+                    if v is not None:
+                        setattr(
+                            sub,
+                            name,
+                            tuple(
+                                (
+                                    t.index_select(0, idx).contiguous()
+                                    if isinstance(t, torch.Tensor)
+                                    else t
+                                )
+                                for t in v
+                            ),
+                        )
+                self._tsw7_dv_map = idx
+            else:
+                if n >= w.shape[0]:
+                    return None
+                sub = w.data[:n]
+                for name in ("_tsw7_w8", "_tsw7_w4"):
+                    v = getattr(w, name, None)
+                    if v is not None:
+                        setattr(
+                            sub,
+                            name,
+                            tuple(
+                                t[:n] if isinstance(t, torch.Tensor) else t for t in v
+                            ),
+                        )
+                self._tsw7_dv_map = None
+            self._tsw7_dv_w = sub
+        from tokenspeed_kernel.ops.gemm import mm as _kmm
+
+        if not getattr(self, "_tsw7_dv_logged", False):
+            self._tsw7_dv_logged = True
+            import sys as _sys
+
+            print(
+                f"TSW7_DVOCAB active n={n} rows={hidden_states.shape[0]} w8={hasattr(sub, '_tsw7_w8')} w4={hasattr(sub, '_tsw7_w4')}",
+                file=_sys.stderr,
+                flush=True,
+            )
+        return _kmm(hidden_states.to(sub.dtype), sub)
 
     @nvtx_range("dflash2_sample_block", color="purple")
     def _sample_block(
@@ -317,6 +457,16 @@ class DFlash2(DFlash):
             self._walk(candidate_ids, scores, anchor_token_ids, next_tokens)
         else:
             self._sample_dense(candidate_ids, scores, anchor_token_ids, next_tokens)
+        from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF
+
+        if _tsw7_dc.ON:
+            _tsw7_dc.write_conf(
+                candidate_ids,
+                scores,
+                next_tokens,
+                self.input_buffers.state_write_req_pool_indices_buf[:batch_size],
+                self.runtime_states.valid_cache_lengths.shape[0],
+            )
         return next_tokens
 
     def _sample_dense(

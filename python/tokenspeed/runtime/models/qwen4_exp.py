@@ -282,7 +282,18 @@ def _capture_attention_input(
     pre-attention gather. Clone because the attention may reuse the buffer.
     """
     if aux_hidden_states is not None:
+        p = _TSW7_TAP.pop("p", None)
+        if p is not None:
+            # EXPERIMENT (TSW7_TAPCOPY=1): write the tap straight into the drafter's tap block (one row-copy kernel)
+            # instead of clone + strided copy after the layer; the list keeps the block's column view.
+            aux_hidden_states.append(p[0].tsw7_tap_direct(p[1], mixed))
+            _TSW7_TAP["done"] = True
+            return
         aux_hidden_states.append(mixed.clone())
+
+
+_TSW7_TAP: dict = {}
+_TSW7_TAPCOPY = __import__("os").environ.get("TSW7_TAPCOPY") == "1"
 
 
 class Qwen4ExpLinearDecoderLayer(_Qwen4ExpDecoderMixin, Qwen3_5LinearDecoderLayer):
@@ -628,6 +639,16 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
                 if next_layer.prefetches_ple(rows, ctx):
                     self._start_ple_prefetch(next_layer.ple, input_ids, ctx)
             capture = layer_id in self.layers_to_capture
+            _TSW7_TAP.clear()
+            if (
+                _TSW7_TAPCOPY
+                and capture
+                and ctx.target_capture_sink is not None
+                and hasattr(ctx.target_capture_sink, "tsw7_tap_direct")
+            ):
+                _ci = self._dflash_capture_idx_map.get(layer_id)
+                if _ci is not None and len(aux_hidden_states) == _ci:
+                    _TSW7_TAP["p"] = (ctx.target_capture_sink, _ci)
             hidden_states, residual = layer(
                 positions=positions,
                 hidden_states=hidden_states,
@@ -636,7 +657,9 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
                 input_ids=input_ids,
                 aux_hidden_states=aux_hidden_states if capture else None,
             )
-            if capture and ctx.target_capture_sink is not None:
+            _tap_done = _TSW7_TAP.pop("done", False)
+            _TSW7_TAP.clear()
+            if capture and ctx.target_capture_sink is not None and not _tap_done:
                 notify_target_capture(
                     ctx.target_capture_sink,
                     self._dflash_capture_idx_map,

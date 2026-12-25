@@ -653,7 +653,10 @@ class ForwardStepRunner:
 
         return draft_overlap_ineligibility(
             nvidia_decode_graphs=torch.device(self.device).type == "cuda"
-            and torch.version.hip is None
+            and (
+                torch.version.hip is None
+                or __import__("os").environ.get("TSW7_HIP_OVERLAP") == "1"
+            )
             and not self.disable,
             pp_size=config.pp_size,
             dp_size=self.dp_size,
@@ -1737,12 +1740,22 @@ class ForwardStepRunner:
                     torch.inference_mode() if self.device == "npu" else nullcontext(),
                     nvtx_range("graph_replay", color="red"),
                 ):
+                    _tsw7_t = _TSW7_STEP_TIMING and bs == 1
+                    if _tsw7_t:
+                        _tsw7_ev = (
+                            torch.cuda.Event(enable_timing=True),
+                            torch.cuda.Event(enable_timing=True),
+                        )
+                        _tsw7_ev[0].record()
                     if self.drafter is not None:
                         self.drafter.replay_decode_graph(
                             graph, bs=bs, graph_bs=padded_bs
                         )
                     else:
                         graph.replay()
+                    if _tsw7_t:
+                        _tsw7_ev[1].record()
+                        _tsw7_step_timing(_tsw7_ev, padded_bs)
             finally:
                 # Even after a failed replay: later eager forwards must not
                 # skip live rows, in MegaMoE or in the expert load counters.
@@ -1786,3 +1799,47 @@ class ForwardStepRunner:
 
         self.last_graph_bs = padded_bs if use_graph else None
         return result
+
+
+import os as _tsw7_os
+import time as _tsw7_time
+
+_TSW7_STEP_TIMING = _tsw7_os.environ.get("TSW7_STEP_TIMING") == "1"
+_TSW7_EVS = []
+_TSW7_PBS = {}
+
+
+def _tsw7_step_timing(ev, padded_bs=None):
+    """EXPERIMENT: GPU span of each bs=1 decode replay vs the GPU time between replays (events, synced every 100)."""
+    _TSW7_EVS.append((ev, _tsw7_time.perf_counter()))
+    _TSW7_PBS[padded_bs] = _TSW7_PBS.get(padded_bs, 0) + 1
+    if len(_TSW7_EVS) < 101:
+        return
+    torch.cuda.synchronize()
+    inside = sum(a[0].elapsed_time(a[1]) for a, _ in _TSW7_EVS[1:])
+    between = sum(
+        p[1].elapsed_time(a[0]) for (p, _), (a, _) in zip(_TSW7_EVS, _TSW7_EVS[1:])
+    )
+    wall = (_TSW7_EVS[-1][1] - _TSW7_EVS[0][1]) * 1e3
+    n = len(_TSW7_EVS) - 1
+    import sys as _s
+
+    gaps = sorted(
+        p[1].elapsed_time(a[0]) for (p, _), (a, _) in zip(_TSW7_EVS, _TSW7_EVS[1:])
+    )
+    from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF
+
+    _tsw7_r = _tsw7_dc.report()
+    if _tsw7_r:
+        print(_tsw7_r, file=_s.stderr, flush=True)
+    from tokenspeed.runtime import tsw7_ts as _tsw7_tsm  # TSW7_TS
+
+    _tsw7_tr = _tsw7_tsm.report(int(_tsw7_os.environ.get("TSW7_TS_ROWS", "8")))
+    if _tsw7_tr:
+        print(_tsw7_tr, file=_s.stderr, flush=True)
+    print(
+        f"TSW7_STEP n={n} replay_gpu {inside / n:.2f} ms  between {between / n:.2f} ms (median {gaps[n // 2]:.2f}, p90 {gaps[n * 9 // 10]:.2f})  wall {wall / n:.2f} ms/step padded_bs {_TSW7_PBS}",
+        file=_s.stderr,
+        flush=True,
+    )
+    _TSW7_EVS.clear()

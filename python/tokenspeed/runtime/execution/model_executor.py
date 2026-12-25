@@ -1997,6 +1997,13 @@ class ModelExecutor:
         one token either way.
         """
         rows = accept_lengths.shape[0]
+        from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF
+
+        if _tsw7_dc.ON and rows and candidates.shape[-1] > 1:
+            accept_lengths = _tsw7_dc.on_verify(
+                accept_lengths,
+                self.input_buffers.req_pool_indices_buf[row_offset : row_offset + rows],
+            )
         scaled_length = self._simulated_accept_length
         if scaled_length is None or rows == 0:
             return self._apply_force_single_token_verify(
@@ -2397,12 +2404,31 @@ class ModelExecutor:
         if self.drafter is not None:
             self.drafter.prepare_target_forward(ctx)
 
-        if self.drafter is None:
-            logits_output = self._run_target_forward(ctx)
-        else:
-            with self.drafter.target_forward_context(ctx):
+        from tokenspeed.runtime import tsw7_dconf as _tsw7_dc  # TSW7_DCONF_MASK
+
+        _tsw7_m = (
+            _tsw7_dc.THR > 0.0
+            and ctx.forward_mode.is_decode()
+            and ctx.num_extends == 0
+            and ctx.output_layout.decode_width == self.config.spec_num_tokens
+            and self.config.spec_num_tokens > 1
+        )
+        if _tsw7_m:
+            _tsw7_dc.prepare(
+                self.input_buffers.req_pool_indices_buf[:bs],
+                self.config.spec_num_tokens,
+                self.runtime_states.valid_cache_lengths.shape[0],
+            )
+        try:
+            if self.drafter is None:
                 logits_output = self._run_target_forward(ctx)
-            logits_output = self.drafter.target_forward_outputs(ctx, logits_output)
+            else:
+                with self.drafter.target_forward_context(ctx):
+                    logits_output = self._run_target_forward(ctx)
+                logits_output = self.drafter.target_forward_outputs(ctx, logits_output)
+        finally:
+            if _tsw7_m:
+                _tsw7_dc.clear()
 
         if self.config.pp_size > 1 and not self._pp_is_last_stage:
             # Mid-pipeline stage: the model returned the boundary bundle, not

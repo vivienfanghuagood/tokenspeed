@@ -1236,6 +1236,36 @@ class DFlash(BaseDrafter):
         self._sink_cache_locs = self._context_cache_locations(ctx)
         ctx.target_capture_sink = self
 
+    def tsw7_tap_direct(self, capture_idx: int, hidden: torch.Tensor) -> torch.Tensor:
+        # EXPERIMENT (TSW7_TAPCOPY=1): on_target_capture called from inside the capture layer with the live
+        # attention input; one contiguous-row copy kernel replaces clone + strided torch copy. Returns the tap view.
+        num_tokens = hidden.shape[0]
+        if num_tokens != self._sink_tokens:
+            raise RuntimeError(
+                f"DFLASH target capture {capture_idx} carries {num_tokens} rows, "
+                f"but this forward was armed for {self._sink_tokens}"
+            )
+        hs = self.hidden_size
+        rows = self._tap_rows[:num_tokens]
+        view = rows[:, capture_idx * hs : (capture_idx + 1) * hs]
+        if (
+            hidden.dtype == rows.dtype
+            and hidden.stride(1) == 1
+            and hs % 1024 == 0
+            and num_tokens > 0
+        ):
+            _tsw7_tap_copy_kernel[(num_tokens, hs // 1024)](
+                view, rows.stride(0), hidden, hidden.stride(0), 1024, num_warps=4
+            )
+        else:
+            view.copy_(hidden)
+        if capture_idx == self._tap_count - 1:
+            self._write_native_cache(
+                rows, self._sink_positions, self._sink_cache_locs, decode_only=True
+            )
+            self._context_written = True
+        return view
+
     def on_target_capture(self, capture_idx: int, hidden: torch.Tensor) -> None:
         """Copy tap ``capture_idx`` into its columns of the round's tap block.
 
@@ -1812,3 +1842,14 @@ class DFlash(BaseDrafter):
                 graph.capture.replay()
             return self.next_tokens_buf[:bs]
         return self.draft(current_tokens, base_ctx=base_ctx)
+
+
+import triton as _tsw7_triton
+import triton.language as _tsw7_tl
+
+
+@_tsw7_triton.jit
+def _tsw7_tap_copy_kernel(Dst, DS, Src, SS, BLOCK: _tsw7_tl.constexpr):
+    r = _tsw7_tl.program_id(0)
+    c = _tsw7_tl.program_id(1) * BLOCK + _tsw7_tl.arange(0, BLOCK)
+    _tsw7_tl.store(Dst + r * DS + c, _tsw7_tl.load(Src + r * SS + c))
