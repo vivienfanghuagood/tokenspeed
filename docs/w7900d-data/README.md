@@ -43,11 +43,19 @@ derived tables: `summary.md` (per-arm means, pooled final set, retrieval check),
 | final2 | a / b / c | final best set incl. CONV_FUSE, 3 runs per GPU |
 | hc3_gs2 | off / on | TSW7_HC3_GS=2 (rejected; its off arm is the final best set) |
 | fresh_vs_measured | fresh / meas | final set from a fresh checkout of this branch vs the tree the other experiments ran on |
+| hc3_gs4 | off / on | round 2: TSW7_HC3_GS=4 (arrive-only barrier) |
+| hc3_ckrb_dnswap | a / b / c | a = GS=4, b = + TSW7_HC3_CKRB=512:16, c = b + TSW7_MOE_DN_SWAP=0 (rejected) |
+| eager_trim | a / b | b = + TSW7_PLE_FILL + TSW7_GDN_COMMIT_SPLIT1 (between-replay gap recorded from here on) |
+| drafter_fuse | a / b | b = + TSW7_SCORE2 + TSW7_WALK_FUSE |
+| moe_livefirst | a / b | b = + TSW7_MOE_LIVEFIRST (rejected) |
+| glue_fuse | a / b | b = + TSW7_PUBLISH_FUSE + TSW7_REPEAT_FUSE |
+| final_round2 | f | round-2 final flag set, 8 runs per GPU |
 
 ## Other files
 
 - `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
-  `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set).
+  `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set), `round2_drafterfuse`
+  (round 2 before the publish/repeat fusions), `round2_final` (the round-2 final set).
 - Retrieval: every benchmark request checks that the answer lists all three reference numbers planted
   in the prompt (`ret=` in
   `client_sweep.py`); the per-run results are the `retrieval` column of `runs/*.tsv`.

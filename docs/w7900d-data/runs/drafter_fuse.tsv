@@ -1,0 +1,13 @@
+run	arm	gpu	replay_first_ms	replay_all_ms	dec4k	dec16k	med4k	med16k	raw_acc	retrieval	between_ms
+drafterfuse-a1-g1	a	1	9.86	9.86,9.81,10.55,10.59,10.52,10.51	236.1,265.9	229.9,217.6	251.0	223.7		pass,pass|pass,pass	0.18
+drafterfuse-a1-g3	a	3	9.76	9.76,9.77,10.59,10.32,10.58,10.65	239.3,230.3	241.1,253.6	234.8	247.4		pass,pass|pass,pass	0.19
+drafterfuse-a2-g2	a	2	9.91	9.91,10.36,10.45,10.86,10.58	245.2,259.7	224.2,211.6	252.4	217.9		pass,pass|pass,pass	0.19
+drafterfuse-a3-g2	a	2	9.86	9.86,9.81,10.40,10.14,10.87,10.64	234.6,242.2	235.2,246.1	238.4	240.6		pass,pass|pass,pass	0.19
+drafterfuse-a4-g1	a	1	9.81	9.81,10.36,10.32,10.70,10.47	224.6,290.1	249.7,215.3	257.3	232.5		pass,pass|pass,pass	0.19
+drafterfuse-a4-g3	a	3	9.79	9.79,9.82,9.78,10.51,10.51,10.78,10.42	239.9,259.7	222.0,211.9	249.8	216.9		pass,pass|pass,pass	0.18
+drafterfuse-b1-g2	b	2	9.79	9.79,9.73,10.13,10.15,10.57,10.91	239.4,236.6	246.3,248.3	238.0	247.3		pass,pass|pass,pass	0.19
+drafterfuse-b2-g1	b	1	9.76	9.76,10.37,10.31,10.62,10.67	236.2,277.6	256.9,233.2	256.9	245.1		pass,pass|pass,pass	0.19
+drafterfuse-b2-g3	b	3	9.78	9.78,10.37,10.40,10.71,10.28	230.2,307.3	241.7,214.7	268.8	228.2		pass,pass|pass,pass	0.19
+drafterfuse-b3-g1	b	1	9.76	9.76,10.36,10.37,10.58,10.57	239.3,260.9	233.4,237.0	250.1	235.2		pass,pass|pass,pass	0.19
+drafterfuse-b3-g3	b	3	9.83	9.83,9.77,10.28,10.07,10.82,10.59	225.3,317.7	239.8,228.1	271.5	234.0		pass,pass|pass,pass	0.18
+drafterfuse-b4-g2	b	2	9.82	9.82,9.75,10.55,10.91,10.47	254.9,293.6	227.7,239.6	274.2	233.6		pass,pass|pass,pass	0.19

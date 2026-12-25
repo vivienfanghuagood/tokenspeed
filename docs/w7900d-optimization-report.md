@@ -1,8 +1,8 @@
 # Single-user decode on a Radeon PRO W7900D: optimization report
 
 This report covers the step-time work that took single-user decode of Qwen4-35B-A3B (MXFP4) with DFlash2 speculative
-decoding on one Radeon PRO W7900D (gfx1100) from 10.87 ms to 10.00 ms per decode step. The 4K-prompt decode speed
-went from about 231 to 249.4 tok/s.
+decoding on one Radeon PRO W7900D (gfx1100) from 10.87 ms to 10.00 ms per decode step (round 1), and then to 9.77 ms
+(round 2, section 9). The 4K-prompt decode speed went from about 231 to 249.4 tok/s, then to 257.1 tok/s.
 
 Every number below is taken from a file in [`w7900d-data/`](./w7900d-data/README.md). The tables marked
 "generated" are copied from the output of `tools/w7900d/report/regen.sh`, which rebuilds them from the raw per-run
@@ -54,6 +54,7 @@ Generated (`w7900d-data/summary.md`, pooled rows):
 |---|---|---|---|---|
 | start of day (W4V off) | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
 | final configuration | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
+| round-2 final configuration (section 9) | 24 | 9.767 (9.67-9.83) | 257.1 (234.3-277.3) | 230.4 |
 
 The final pool contains every run of the final flag set: `final2` (3 arms × 3 GPUs), the "on" arm of `conv_fuse`,
 the "off" arm of `hc3_gs2` and the 0.25 arm of `dconf_sweep4_partial`.
@@ -233,6 +234,8 @@ A single 256-token request therefore samples one trajectory out of many. Two con
 | final2 (final set, + MoE cfg, CONV_FUSE) | gsm_final2.txt | 289/300 |
 | final set, fresh checkout of this branch, two runs | fresh_clone_check.txt | 287/300, 287/300 |
 | final set, the tree used for the measurements, same day as the fresh-checkout runs | fresh_clone_check.txt | 287/300 |
+| round 2: + hc3, eager-trim and drafter fusions (before PUBLISH/REPEAT) | gsm_round2_drafterfuse.txt | 288/300 |
+| round-2 final set | gsm_round2_final.txt | 288/300 |
 
 The band 287-290 is the run-to-run spread of the same mechanism as section 5. The fresh checkout and the
 measured tree score the same on the same day.
@@ -242,13 +245,13 @@ asks for them before the code task. Generated (`summary.md`), over all A/B runs 
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 450 | 450 |
-| 16K prompts, all experiments | 450 | 450 |
+| 4K prompts, all experiments | 682 | 682 |
+| 16K prompts, all experiments | 682 | 682 |
 
 Speculative decoding with a greedy verify cannot change the output for a draft-side change (DVOCAB, DCONF,
 TAPCOPY). Those levers can only change acceptance, which the tables above measure. The kernel changes in the
 verify path are bitwise identical (HC3_TM on kept rows, QSA_GATE, CONV_FUSE) or have a lower error than the kernel
-they replace (W4V).
+they replace (W4V). The round-2 changes are bitwise identical in their unit checks (section 9).
 
 ## 7. Comparison with Strata on the same card
 
@@ -315,3 +318,65 @@ Candidates, with estimates. At unchanged acceptance, tok/s scales as 10.0 / (10.
 If the MoE and hc3 items reach their realistic estimates, the step would be about 8.9-9.4 ms, or about 265-280 tok/s
 at the current acceptance. Getting closer to the 4 ms roofline needs more tokens per step or a different weight
 format, not more kernel tuning.
+
+## 9. Round 2
+
+The ceiling study (section 8) ranked MoE and hc3 first. The MoE plan did not survive measurement; hc3, the eager work
+between replays and the DFlash2 drafting glue did. Generated (`w7900d-data/levers.md`), same A/B protocol as
+section 3 (3 GPUs, alternating, n runs per arm):
+
+| lever | experiment | n | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on | between-replay ms off -> on | verdict |
+|---|---|---|---|---|---|---|---|---|
+| HC3_GS=4 | hc3_gs4 | 6/6 | 9.993 -> 9.885 | -0.108 | 248.8 -> 244.8 | 217.1 -> 224.8 | | kept |
+| HC3_CKRB=512:16 | hc3_ckrb_dnswap | 6/6 | 9.928 -> 9.867 | -0.061 | 241.8 -> 259.7 | 228.1 -> 228.9 | | kept |
+| MOE_DN_SWAP=0 | hc3_ckrb_dnswap | 6/6 | 9.867 -> 10.057 | +0.190 | 259.7 -> 246.9 | 228.9 -> 225.2 | | dropped |
+| PLE_FILL + GDN_COMMIT_SPLIT1 | eager_trim | 6/6 | 9.852 -> 9.843 | -0.009 | 253.1 -> 252.5 | 223.4 -> 234.8 | 0.198 -> 0.183 | kept |
+| SCORE2 + WALK_FUSE | drafter_fuse | 6/6 | 9.832 -> 9.790 | -0.042 | 247.3 -> 259.9 | 229.8 -> 237.2 | 0.187 -> 0.188 | kept |
+| MOE_LIVEFIRST | moe_livefirst | 6/6 | 9.793 -> 10.328 | +0.535 | 251.2 -> 243.9 | 225.1 -> 217.7 | 0.190 -> 0.187 | dropped |
+| PUBLISH_FUSE + REPEAT_FUSE | glue_fuse | 6/6 | 9.808 -> 9.738 | -0.070 | 254.8 -> 257.2 | 233.5 -> 232.7 | 0.190 -> 0.188 | kept |
+
+"Between-replay ms" is the median gap between two decode replays, the eager work outside the graph (recorded from
+round 2 on). The replay time does not include it.
+
+The round-2 final set (all kept levers) over 24 runs is in section 2: 9.767 ms per step, 4K 257.1 tok/s, 16K 230.4
+tok/s; GSM 288/300.
+
+### What each round-2 lever does
+
+**TSW7_HC3_GS=4 (-0.108 ms).** hc3 launches 288 CTAs for phase A, but only 128 of them have a phase-B tile. Before,
+all 288 waited at the grid barrier. Now the other 160 count themselves in and exit. Bench T=8: 23.3 -> 21.9 µs per
+call, outputs equal.
+
+**TSW7_HC3_CKRB=512:16 (-0.061 ms).** Phase A sums the projection partials with fp32 atomics. Replacing them with plain
+stores (wrong result, timing only) saved about 1.7 µs per call, so atomics were a real cost (fp32 atomics run at
+about 10-50 G/s on this card, `lab-notes.md`). K chunks of 512 with 16 rows per CTA halve the adds per output at the
+same register count. Bench with the token mask, keep 8: 21.6 -> 20.5 µs per call; outputs equal.
+
+**TSW7_PLE_FILL, TSW7_GDN_COMMIT_SPLIT1 (between-replay gap 0.198 -> 0.183 ms).** A profile with Python stacks showed
+about 33 launches per step outside the graph. Two were redundant: the PLE refresh refilled two block-id buffers that
+only need their padding rows reset, and the GDN acceptance round launched 1050 mostly-empty programs where 30 suffice
+(it only folds requests that just ended).
+
+**TSW7_SCORE2, TSW7_WALK_FUSE (-0.042 ms).** DFlash2's candidate scorer (`_score_edges`: two codebook gathers, a
+concatenation, a product, an einsum and an add) is one Triton kernel: 23.7 -> 7.1 µs, bitwise equal to the torch
+spelling. The walk's tail (greedy slot fix-up and the draft-sample record, 7 small torch kernels) is one launch, and
+the single-rank candidate pairs no longer go through a landing copy.
+
+**TSW7_PUBLISH_FUSE, TSW7_REPEAT_FUSE (-0.070 ms).** `publish_draft_window` (cast, scatter, ready flags) is one launch,
+and the first layer's hyper-connection `repeat` is one vectorized copy. Both bitwise equal.
+
+### Dropped in round 2
+
+| idea | measurement | reason |
+|---|---|---|
+| fuse the MoE down projection into the gate_up kernel with fp32 atomic accumulation | 460 CTAs adding 2048 values into 3 rows take 101.8 µs (`lab-notes.md`) | atomics cost more than the whole MoE |
+| MoE grid order: token-slow down2s (`MOE_DN_SWAP=0`), live tokens first (`MOE_LIVEFIRST`) | bench: masked CTAs cost about 2-3 µs per call; in the model +0.190 and +0.535 ms | both lose L2/MALL locality in the model |
+| GPU perf level high / power profiles | hc3 bench: high 26.5-27.0 vs 23.3-23.5 µs; COMPUTE equals the boot default | no gain |
+
+### Remaining headroom after round 2
+
+- The eager work between replays is still about 0.18 ms per step. Hiding it needs the next round's metadata refresh
+  to overlap the draft tail on a second stream, as the decode graphs already do for Eagle MTP on NVIDIA.
+- MoE: the kernels reach about 60% of the gather-read floor (cold: gate_up + down 70.7 µs vs 41.9 µs). No
+  restructure without atomics has helped so far.
+- Small torch kernels remain in the graph around sampling and verification, each a few µs plus a dispatch.

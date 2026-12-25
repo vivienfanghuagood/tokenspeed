@@ -125,3 +125,28 @@ Microbenchmark-only numbers in the report come from these entries; scripts named
   kernel 1:1 cross-CTA mailbox with acquire-atomic polling 23.3 us/stage; volatile-load polling and a full grid
   barrier did not finish (hang). hc3's tuned grid barrier ~4.9 us incl. tail.
   => On gfx1100 the monokernel's launch removal does not transfer: a handoff costs >= a graph node.
+
+## Round 2: ceiling study and follow-up levers
+- MoE with recorded real routing, cold (wq8/moe_roof.py REAL, 3.2 kept tokens, 21 distinct experts, 35.2 MB): quant 10.3 +
+  gate_up 43.6 + down 27.1 us (staged); per-route gather read of the same bytes 41.9 us, w13 only 27.9, w2 only 18.1.
+- fp32 atomic add throughput (wq8/atom_bench.py, each CTA adds 2048 values into one of T rows): 144 CTAs x 3 rows 21.1 us
+  (14 G atomics/s), 460 x 3 rows 101.8 us, 460 x 8 rows 31.9 us; plain stores 3.4-9.7 us. A down projection fused into
+  the gate_up kernel with atomic accumulation would cost more than the whole MoE -> not pursued.
+- Eager work between decode replays (torch profiler with Python stacks): about 33 launches per step outside the graph,
+  about 0.2 ms of GPU time and gaps (TSW7_STEP median gap 0.20-0.21 ms). gdn_retained_round runs twice per step: 6.5-9 us
+  without a fold (1050 mostly-empty programs), about 110 us when it folds (every 2-5 calls).
+- hc3 bench T=8 (wq8/hc3b_xabl.py): full 23.3-23.6 us; PACC atomics replaced by plain stores (wrong result, timing only)
+  21.6-21.9; no grid sync 19.4-19.6; no phase B 13.0-13.3. Arrive-only barrier (TSW7_HC3_GS=4) 21.8-22.0, with
+  CK=512/RB=16 20.97-21.12 (CK=1024/RB=8 and CK=512/RB=8 do not compile in the VGPR budget; CK=256/RB=16 25.6).
+  Production kernel with the token mask (wq8/hc3ck_ab.py): keep 8 23.05 -> 21.57 (GS=4) -> 20.45 (GS=4 + 512:16);
+  keep 5 22.5 -> 21.0 -> 19.9; keep 3 20.6 -> 18.9 -> 18.0; outputs equal to GS=0.
+- GPU power settings on the hc3 bench (GPU2): perf level high 26.5-27.0 vs auto 23.3-23.5 (slower); power profile COMPUTE
+  23.4 = boot default 23.4; 3D_FULL_SCREEN 36.9; explicitly re-selecting BOOTUP_DEFAULT left the card at 31.4 until
+  COMPUTE was set again. No lever; GPU2 runs with the COMPUTE profile from here on (same speed as the boot state).
+- MoE masked-token CTAs (wq8/dn_masked.py, down2s, hot): 8 tokens with 3 kept 19.9-20.0 us vs a 3-token grid 17.1-17.4;
+  token-slow order puts the masked CTAs last: 18.1. moe_shared_decode with live-first mapping (wq8/moe_swap_test.py,
+  rotating weights): keep 1 29.5 -> 28.1, keep 3 50.3 -> 48.6, keep 6 79.0 -> 78.5, keep 8 97.0 -> 99.3; outputs equal.
+- DFlash2 _score_edges fused (TSW7_SCORE2, wq8/score2_test.py): bitwise equal to the torch spelling for B=1/2/4, L=7,
+  int32/int64 ids; 23.2-23.8 -> 7.1 us. Walk tail and publish fusions: equal to the torch ops (wq8/walk_tail_test.py,
+  wq8/glue_test.py). First-layer repeat (8 x 2048 bf16, x4): torch 4.7 us hot (11.4 us in the eager profile) -> 3.3 us.
+- Same-card Carnelian (Strata fork) reproduction: see carnelian_same_card.txt.

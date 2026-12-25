@@ -1,7 +1,8 @@
 # Radeon PRO W7900D 单用户解码优化报告
 
 本报告记录单卡 Radeon PRO W7900D（gfx1100）上 Qwen4-35B-A3B（MXFP4）+ DFlash2 投机解码的单用户解码优化：每个解码步从
-10.87 ms 降到 10.00 ms，4K 提示词的解码速度从约 231 提升到 249.4 tok/s。
+10.87 ms 降到 10.00 ms（第一轮），再降到 9.77 ms（第二轮，第 9 节）。4K 提示词的解码速度从约 231 提升到 249.4 tok/s，再到
+257.1 tok/s。
 
 下文所有数字都取自 [`w7900d-data/`](./w7900d-data/README.md) 中的文件。标注“生成”的表格直接复制自
 `tools/w7900d/report/regen.sh` 的输出，该脚本从逐次运行的原始文件重建这些表。微基准数字来自
@@ -48,6 +49,7 @@
 |---|---|---|---|---|
 | 当天起点（W4V 关） | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
 | 最终配置 | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
+| 第二轮最终配置（第 9 节） | 24 | 9.767 (9.67-9.83) | 257.1 (234.3-277.3) | 230.4 |
 
 最终配置汇总了所有用最终开关集的运行：`final2`（3 组 × 3 卡）、`conv_fuse` 的 on 组、`hc3_gs2` 的 off 组，以及
 `dconf_sweep4_partial` 的 0.25 组。
@@ -210,6 +212,8 @@ W4V GEMM 的 epilogue 里做，原来是单独一个 kernel。与 `retained_conv
 | final2（最终配置，+ MoE 配置、CONV_FUSE） | gsm_final2.txt | 289/300 |
 | 最终配置，本分支全新检出，两次 | fresh_clone_check.txt | 287/300、287/300 |
 | 最终配置，测量所用的代码树，与全新检出同一天 | fresh_clone_check.txt | 287/300 |
+| 第二轮：加 hc3、eager 精简和草稿端融合（PUBLISH/REPEAT 之前） | gsm_round2_drafterfuse.txt | 288/300 |
+| 第二轮最终配置 | gsm_round2_final.txt | 288/300 |
 
 287-290 的区间来自与第 5 节相同机制的运行间波动。同一天里，全新检出和测量所用代码树的得分相同。
 
@@ -218,11 +222,12 @@ W4V GEMM 的 epilogue 里做，原来是单独一个 kernel。与 `retained_conv
 
 | 检索检查 | 请求数 | 通过 |
 |---|---|---|
-| 4K 提示词，全部实验 | 450 | 450 |
-| 16K 提示词，全部实验 | 450 | 450 |
+| 4K 提示词，全部实验 | 682 | 682 |
+| 16K 提示词，全部实验 | 682 | 682 |
 
 贪心验证的投机解码中，只改草稿端的优化（DVOCAB、DCONF、TAPCOPY）不会改变输出，只会改变接受率，而接受率已在上面的表里测量。
 验证路径上的 kernel 改动要么逐位一致（HC3_TM 的保留行、QSA_GATE、CONV_FUSE），要么误差比被替换的 kernel 更小（W4V）。
+第二轮的改动在各自的单元检查中逐位一致（第 9 节）。
 
 ## 7. 同卡对比 Strata
 
@@ -284,3 +289,57 @@ IQ3_S 在 16K 需要 `STRATA_PF_F16=0`（一个预填充设置）；用默认设
 
 如果 MoE 和 hc3 两项达到现实估计，步时间约 8.9-9.4 ms，按当前接受率约 265-280 tok/s。要接近 4 ms 的带宽上限，需要每步更多
 token 或换权重格式，而不是继续调 kernel。
+
+## 9. 第二轮
+
+上限研究（第 8 节）把 MoE 和 hc3 排在前面。MoE 方案经测量不成立；hc3、两次回放之间的 eager 工作、DFlash2 草稿端的胶水代码有收益。
+生成（`w7900d-data/levers.md`），A/B 方法同第 3 节（3 张卡交替，n 为每组运行次数）：
+
+| 优化 | 实验 | n | ms/步 off -> on | 变化 ms | 4K tok/s off -> on | 16K tok/s off -> on | 回放间隔 ms off -> on | 结论 |
+|---|---|---|---|---|---|---|---|---|
+| HC3_GS=4 | hc3_gs4 | 6/6 | 9.993 -> 9.885 | -0.108 | 248.8 -> 244.8 | 217.1 -> 224.8 | | 保留 |
+| HC3_CKRB=512:16 | hc3_ckrb_dnswap | 6/6 | 9.928 -> 9.867 | -0.061 | 241.8 -> 259.7 | 228.1 -> 228.9 | | 保留 |
+| MOE_DN_SWAP=0 | hc3_ckrb_dnswap | 6/6 | 9.867 -> 10.057 | +0.190 | 259.7 -> 246.9 | 228.9 -> 225.2 | | 放弃 |
+| PLE_FILL + GDN_COMMIT_SPLIT1 | eager_trim | 6/6 | 9.852 -> 9.843 | -0.009 | 253.1 -> 252.5 | 223.4 -> 234.8 | 0.198 -> 0.183 | 保留 |
+| SCORE2 + WALK_FUSE | drafter_fuse | 6/6 | 9.832 -> 9.790 | -0.042 | 247.3 -> 259.9 | 229.8 -> 237.2 | 0.187 -> 0.188 | 保留 |
+| MOE_LIVEFIRST | moe_livefirst | 6/6 | 9.793 -> 10.328 | +0.535 | 251.2 -> 243.9 | 225.1 -> 217.7 | 0.190 -> 0.187 | 放弃 |
+| PUBLISH_FUSE + REPEAT_FUSE | glue_fuse | 6/6 | 9.808 -> 9.738 | -0.070 | 254.8 -> 257.2 | 233.5 -> 232.7 | 0.190 -> 0.188 | 保留 |
+
+“回放间隔”是两次解码回放之间的中位间隔，即 graph 外的 eager 工作（第二轮起记录），回放时间不包含它。
+
+第二轮最终配置（全部保留项）24 次运行的结果见第 2 节：每步 9.767 ms，4K 257.1 tok/s，16K 230.4 tok/s；GSM 288/300。
+
+### 第二轮各项优化的内容
+
+**TSW7_HC3_GS=4（-0.108 ms）。** hc3 的 phase A 启动 288 个 CTA，但只有 128 个有 phase B 的 tile。原来 288 个都在 grid barrier
+上等待；现在其余 160 个到达计数后直接退出。基准 T=8：每次 23.3 -> 21.9 µs，输出一致。
+
+**TSW7_HC3_CKRB=512:16（-0.061 ms）。** phase A 用 fp32 原子加累加投影的部分和。把原子换成普通 store（结果错误，只用于计时）
+每次省约 1.7 µs，说明原子确实有开销（这张卡上 fp32 原子吞吐约 10-50 G/s，见 `lab-notes.md`）。改成每块 K=512、每个 CTA 16 行后，
+每个输出的累加次数减半，寄存器数不变。带 token 掩码的基准，保留 8 行：每次 21.6 -> 20.5 µs，输出一致。
+
+**TSW7_PLE_FILL、TSW7_GDN_COMMIT_SPLIT1（回放间隔 0.198 -> 0.183 ms）。** 带 Python 调用栈的 profile 显示每步 graph 外约有 33 次
+launch。其中两处是多余的：PLE 刷新时重填两个 block id buffer，实际只需重置 padding 行；GDN 接受轮启动 1050 个基本空转的 program，
+其实 30 个就够（它只为刚结束的请求做 fold）。
+
+**TSW7_SCORE2、TSW7_WALK_FUSE（-0.042 ms）。** DFlash2 的候选打分（`_score_edges`：两次 codebook gather、一次拼接、一次乘法、一次
+einsum、一次加法）合成一个 Triton kernel：23.7 -> 7.1 µs，与 torch 写法逐位一致。walk 的尾部（贪心 slot 修正和草稿采样记录，
+7 个小 torch kernel）合成一次 launch；单卡时候选对不再经过一次 landing 拷贝。
+
+**TSW7_PUBLISH_FUSE、TSW7_REPEAT_FUSE（-0.070 ms）。** `publish_draft_window`（类型转换、scatter、就绪标志）合成一次 launch；
+第一层 hyper-connection 的 `repeat` 改成一次向量化拷贝。两者都逐位一致。
+
+### 第二轮放弃的优化
+
+| 思路 | 测量 | 原因 |
+|---|---|---|
+| 把 MoE down 投影融进 gate_up kernel，用 fp32 原子累加 | 460 个 CTA 往 3 行里各加 2048 个值要 101.8 µs（`lab-notes.md`） | 原子开销比整个 MoE 还大 |
+| MoE grid 顺序：down2s 改 token 慢轴（`MOE_DN_SWAP=0`）、live token 优先（`MOE_LIVEFIRST`） | 基准：被掩码的 CTA 每次约 2-3 µs；模型内 +0.190 和 +0.535 ms | 模型内两者都破坏了 L2/MALL 局部性 |
+| GPU 性能档位 high / 电源 profile | hc3 基准：high 26.5-27.0 对 23.3-23.5 µs；COMPUTE 与开机默认相同 | 无收益 |
+
+### 第二轮之后的剩余空间
+
+- 两次回放之间的 eager 工作每步仍约 0.18 ms。要藏掉它，需要让下一轮的元数据刷新在第二条 stream 上与草稿尾部重叠，就像 NVIDIA 上
+  Eagle MTP 的解码 graph 已经做的那样。
+- MoE：kernel 只到 gather 读下限的约 60%（冷缓存：gate_up + down 70.7 µs，下限 41.9 µs）。目前不用原子的重构都没有收益。
+- graph 内采样和验证附近还有一些小 torch kernel，每个几 µs 外加一次派发。

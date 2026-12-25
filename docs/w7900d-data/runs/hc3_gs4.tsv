@@ -1,0 +1,13 @@
+run	arm	gpu	replay_first_ms	replay_all_ms	dec4k	dec16k	med4k	med16k	raw_acc	retrieval
+hcgsfour-off1-g1	off	1	9.99	9.99,10.65,10.97,10.95	234.2,316.1	235.9,235.2	275.1	235.5		pass,pass|pass,pass
+hcgsfour-off1-g3	off	3	9.94	9.94,10.80,10.57,10.88,10.96	207.0,285.8	219.5,252.6	246.4	236.0		pass,pass|pass,pass
+hcgsfour-off2-g2	off	2	10.04	10.04,10.08,10.74,11.13,10.68,19.58	227.0,270.0	210.9,128.4	248.5	169.7		pass,pass|pass,pass
+hcgsfour-off3-g2	off	2	10.02	10.02,10.04,10.76,10.80,10.89,10.70	231.0,235.2	211.5,222.3	233.1	216.9		pass,pass|pass,pass
+hcgsfour-off4-g1	off	1	9.95	9.95,9.99,10.37,10.31,10.94,11.05	216.0,252.0	254.3,200.9	234.0	227.6		pass,pass|pass,pass
+hcgsfour-off4-g3	off	3	10.02	10.02,9.97,10.73,10.94,10.87,10.72	221.3,289.6	217.1,216.1	255.4	216.6		pass,pass|pass,pass
+hcgsfour-on1-g2	on	2	9.90	9.90,10.53,10.82,10.67,10.73	227.0,250.1	229.8,208.9	238.5	219.3		pass,pass|pass,pass
+hcgsfour-on2-g1	on	1	9.89	9.89,9.91,10.48,10.24,10.98,10.65	228.2,283.3	235.9,231.0	255.8	233.4		pass,pass|pass,pass
+hcgsfour-on2-g3	on	3	9.88	9.88,10.49,10.64,10.70,10.63	242.3,252.6	232.5,219.9	247.5	226.2		pass,pass|pass,pass
+hcgsfour-on3-g1	on	1	9.93	9.93,9.87,10.48,10.21,10.64,10.52	235.8,234.6	232.9,213.6	235.2	223.3		pass,pass|pass,pass
+hcgsfour-on3-g3	on	3	9.82	9.82,10.58,10.59,10.89,10.56	232.2,240.9	229.2,224.2	236.6	226.7		pass,pass|pass,pass
+hcgsfour-on4-g2	on	2	9.89	9.89,10.57,10.90,10.47,10.54	234.1,276.3	213.3,226.7	255.2	220.0		pass,pass|pass,pass

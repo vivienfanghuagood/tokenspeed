@@ -76,6 +76,50 @@ LEVERS = [
     ),
     ("CONV_FUSE: GDN conv in the in_proj epilogue", "conv_fuse", "off", "on", "kept"),
     ("HC3_GS=2: grouped grid barrier in hc3", "hc3_gs2", "off", "on", "dropped"),
+    # round 2
+    (
+        "HC3_GS=4: hc3 CTAs without a phase-B tile arrive and exit",
+        "hc3_gs4",
+        "off",
+        "on",
+        "kept",
+    ),
+    (
+        "HC3_CKRB=512:16: half the hc3 phase-A atomics",
+        "hc3_ckrb_dnswap",
+        "a",
+        "b",
+        "kept",
+    ),
+    ("MOE_DN_SWAP=0: token-slow down2s grid", "hc3_ckrb_dnswap", "b", "c", "dropped"),
+    (
+        "PLE_FILL + GDN_COMMIT_SPLIT1: eager work between replays",
+        "eager_trim",
+        "a",
+        "b",
+        "kept",
+    ),
+    (
+        "SCORE2 + WALK_FUSE: DFlash2 selector and walk tail",
+        "drafter_fuse",
+        "a",
+        "b",
+        "kept",
+    ),
+    (
+        "MOE_LIVEFIRST: live tokens' MoE CTAs first",
+        "moe_livefirst",
+        "a",
+        "b",
+        "dropped",
+    ),
+    (
+        "PUBLISH_FUSE + REPEAT_FUSE: draft publish, first-layer repeat",
+        "glue_fuse",
+        "a",
+        "b",
+        "kept",
+    ),
 ]
 
 
@@ -83,23 +127,31 @@ def arm_means(rows, arm):
     rs = [r for r in rows if r["arm"] == arm]
 
     def m(key, p):
-        xs = [float(r[key]) for r in rs if r[key]]
+        xs = [float(r[key]) for r in rs if r.get(key)]
         return f"{st.mean(xs):.{p}f}" if xs else ""
 
-    return len(rs), m("replay_first_ms", 3), m("med4k", 1), m("med16k", 1)
+    return (
+        len(rs),
+        m("replay_first_ms", 3),
+        m("med4k", 1),
+        m("med16k", 1),
+        m("between_ms", 3),
+    )
 
 
 print(
-    "| lever | experiment | runs/arm | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on | verdict |"
+    "| lever | experiment | runs/arm | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on |"
+    " between-replay ms off -> on | verdict |"
 )
-print("|---|---|---|---|---|---|---|---|")
+print("|---|---|---|---|---|---|---|---|---|")
 for label, exp, base, lever, verdict in LEVERS:
     rows = list(
         csv.DictReader((Path(sys.argv[1]) / f"{exp}.tsv").open(), delimiter="\t")
     )
-    n0, ms0, a0, b0 = arm_means(rows, base)
-    n1, ms1, a1, b1 = arm_means(rows, lever)
+    n0, ms0, a0, b0, g0 = arm_means(rows, base)
+    n1, ms1, a1, b1, g1 = arm_means(rows, lever)
+    gap = f"{g0} -> {g1}" if g0 and g1 else ""
     delta = f"{float(ms1) - float(ms0):+.3f}" if ms0 and ms1 else ""
     print(
-        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {verdict} |"
+        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {gap} | {verdict} |"
     )
