@@ -48,7 +48,7 @@ for p in sys.argv[1:]:
                 src, _c = _re.subn(r'(?m)^(\\s*(?:global_load|buffer_load)[^\\n;]*?)\\s*(;[^\\n]*)?$', _add, src)
                 if not globals().get('_tsw7_dlc_logged'):
                     globals()['_tsw7_dlc_logged'] = True
-                    print(f'tsw7 dlc: mode {os.environ["TSW7_DLC"]} re={_rx} (pid {os.getpid()})', file=sys.stderr)
+                    import sys as _sys; print(f'tsw7 dlc: mode {os.environ["TSW7_DLC"]} re={_rx} (pid {os.getpid()})', file=_sys.stderr)
 """
         + a,
     )

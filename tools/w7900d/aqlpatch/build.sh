@@ -23,6 +23,10 @@
 set -eu
 ROCM=${1:-${ROCM_PATH:-/opt/rocm}}
 cd "$(dirname "$0")"
-hipcc -O2 -shared -fPIC -std=c++17 -I"$ROCM/include" aqlpatch.cpp -o libaqlpatch.so \
-  -L"$ROCM/lib" -lhsa-runtime64 -lrocprofiler-sdk -ldl
+# hsa_api_trace.h includes "inc/hsa_ext_image.h"; ROCm installs that header as include/hsa/hsa_ext_image.h, so point an
+# `inc` directory at include/hsa. The library is plain host code loaded by rocprofiler-sdk; no device code.
+shim=$(mktemp -d)
+trap 'rm -rf "$shim"' EXIT
+ln -s "$ROCM/include/hsa" "$shim/inc"
+g++ -O2 -shared -fPIC -std=c++17 -D__HIP_PLATFORM_AMD__ -I"$ROCM/include" -I"$shim" aqlpatch.cpp -o libaqlpatch.so
 echo "built $(pwd)/libaqlpatch.so"
