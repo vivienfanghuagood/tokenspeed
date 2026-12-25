@@ -1,4 +1,4 @@
-| experiment | arm | runs | replay ms (4K) | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) |
+| experiment | arm | runs | replay ms | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) |
 |---|---|---|---|---|---|---|
 | conv_fuse | off | 6 | 10.097 | 245.7 | 227.2 |  |
 | conv_fuse | on | 6 | 10.012 | 247.0 | 227.7 |  |
@@ -24,6 +24,8 @@
 | final2 | a | 3 | 9.990 | 232.4 | 228.5 |  |
 | final2 | b | 3 | 9.997 | 257.3 | 223.7 |  |
 | final2 | c | 3 | 10.027 | 253.1 | 225.6 |  |
+| fresh_vs_measured | fresh | 9 | 10.438 | 249.3 | 227.0 |  |
+| fresh_vs_measured | meas | 6 | 9.975 | 251.7 | 224.5 |  |
 | hc3_gs2 | off | 6 | 9.987 | 255.4 | 230.0 |  |
 | hc3_gs2 | on | 6 | 10.085 | 257.2 | 232.1 |  |
 | hc_tm+dvocab+tapcopy | off | 6 | 10.867 | 241.4 | 209.7 | 1.74 |
@@ -48,12 +50,12 @@
 | w4v_allm | off | 6 | 10.862 | 231.1 | 208.8 | 1.77 |
 | w4v_allm | on | 6 | 11.100 | 229.5 | 212.2 | 1.76 |
 
-| pooled set | runs | replay ms (4K) (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
+| pooled set | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
 |---|---|---|---|---|
 | final_config | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
 | start_of_day(W4V off) | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 450 | 450 |
-| 16K prompts, all experiments | 450 | 450 |
+| 4K prompts, all experiments | 480 | 480 |
+| 16K prompts, all experiments | 480 | 480 |

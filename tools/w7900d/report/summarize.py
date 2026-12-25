@@ -22,7 +22,8 @@
 
 usage: summarize.py RUNS_DIR
 
-replay = mean of each run's first TSW7_STEP replay_gpu value (ms per decode step on the 4K prompts);
+replay = mean of each run's first TSW7_STEP replay_gpu value (ms per decode step over the first 100 decode
+steps of the run: the client's warm-up requests and the start of the first prompt);
 4K / 16K = mean over runs of the client-side median decode tok/s of that run (2 requests per run);
 accepted drafts/step = mean of the TSW7_DCONF raw_acc value: accepted drafts per verify step before the
 confidence cut (only runs with TSW7_DCONF_STATS=1).
@@ -40,7 +41,7 @@ def mean(xs):
 
 
 print(
-    "| experiment | arm | runs | replay ms (4K) | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) |"
+    "| experiment | arm | runs | replay ms | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) |"
 )
 print("|---|---|---|---|---|---|---|")
 for f in sorted(Path(sys.argv[1]).glob("*.tsv")):
@@ -62,7 +63,7 @@ args = sys.argv[2:]
 if args and args[0] == "--pool":
     print()
     print(
-        "| pooled set | runs | replay ms (4K) (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |"
+        "| pooled set | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |"
     )
     print("|---|---|---|---|---|")
     for spec in args[1:]:

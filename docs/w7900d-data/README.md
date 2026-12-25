@@ -11,7 +11,9 @@ derived tables: `summary.md` (per-arm means, pooled final set, retrieval check),
   (`tools/w7900d/bench/client_sweep.py --reps 2`, greedy, 256 output tokens). It records the client-side decode
   tok/s per request (`dec4k`, `dec16k`) and the per-run median (`med4k`, `med16k`).
 - `replay_first_ms` is the first `TSW7_STEP` line of the server log. It is the mean GPU time of one decode-graph
-  replay over the first 100 decode steps, which fall on the 4K prompts.
+  replay over the first 100 decode steps of the run. Those steps fall on the client's warm-up requests
+  (short prompts) and the start of the first prompt, so `replay_first_ms` is the step time of the configuration at
+  short context, and it is the same window in every run.
 - A/B ("ABBA"): each of 3 GPUs runs off, on, on, off (or a rotated order of 3-4 arms), so every arm runs on every GPU.
   The table means are over those runs.
 - These experiments ran with `TSW7_DCONF_STATS=1` (acceptance statistics), which adds a few small torch kernels per
@@ -40,6 +42,7 @@ derived tables: `summary.md` (per-arm means, pooled final set, retrieval check),
 | conv_fuse | off / on | TSW7_CONV_FUSE |
 | final2 | a / b / c | final best set incl. CONV_FUSE, 3 runs per GPU |
 | hc3_gs2 | off / on | TSW7_HC3_GS=2 (rejected; its off arm is the final best set) |
+| fresh_vs_measured | fresh / meas | final set from a fresh checkout of this branch vs the tree the other experiments ran on |
 
 ## Other files
 

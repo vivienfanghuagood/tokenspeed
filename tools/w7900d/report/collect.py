@@ -26,7 +26,8 @@ An experiment directory holds one `<run>.out` per server run (client_sweep stdou
 `n4096 r0: ... decode 245.3 ...`, `MEDIAN n4096 ...`, and optionally the `TSW7_DCONF ...` line; `ret=` is the
 retrieval check of each request) and optionally a
 `summary.txt` / `summary2.txt` whose lines start with the run name followed by the TSW7_STEP replay_gpu values (ms per
-decode step, one per 100 steps; the first value belongs to the 4K prompts).
+decode step, one per 100 steps; the first value covers the client's warm-up requests
+and the start of the first prompt).
 """
 
 import re

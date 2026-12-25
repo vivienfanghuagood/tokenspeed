@@ -1,0 +1,16 @@
+run	arm	gpu	replay_first_ms	replay_all_ms	dec4k	dec16k	med4k	med16k	raw_acc	retrieval
+fab-fresh1-g1	fresh	1	13.86	13.86,10.01,11.17,15.87,10.90	243.3,142.7	239.1,230.9	193.0	235.0		pass,pass|pass,pass
+fab-fresh1-g3	fresh	3	9.97	9.97,10.00,10.73,11.02,10.94	240.8,251.3	241.5,221.8	246.0	231.7		pass,pass|pass,pass
+fab-fresh2-g2	fresh	2	10.07	10.07,10.02,9.93,10.67,10.52,11.08,10.88	226.1,273.3	240.8,226.6	249.7	233.7		pass,pass|pass,pass
+fab-fresh3-g2	fresh	2	10.08	10.08,9.99,10.54,10.31,11.11,10.93	222.6,274.8	238.5,218.5	248.7	228.5		pass,pass|pass,pass
+fab-fresh3-g3	fresh	3	10.02	10.02,10.60,10.75,10.79	239.5,284.0	228.7,227.3	261.8	228.0		pass,pass|pass,pass
+fab-fresh4-g1	fresh	1	9.95	9.95,9.98,10.72,11.25,10.72	238.9,275.0	224.8,214.0	256.9	219.4		pass,pass|pass,pass
+fab-fresh5-g1	fresh	1	10.02	10.02,10.64,11.04,10.84	239.9,296.1	238.9,204.2	268.0	221.6		pass,pass|pass,pass
+fab-fresh5-g2	fresh	2	10.02	10.02,10.11,10.67,11.23,10.81	228.3,296.2	217.3,221.8	262.2	219.5		pass,pass|pass,pass
+fab-fresh5-g3	fresh	3	9.95	9.95,9.98,10.71,10.61,10.85,10.82	240.1,275.2	231.6,219.3	257.6	225.5		pass,pass|pass,pass
+fab-meas1-g2	meas	2	9.98	9.98,10.61,10.75,10.73	238.9,270.5	217.7,233.7	254.7	225.7		pass,pass|pass,pass
+fab-meas2-g1	meas	1	9.96	9.96,10.71,10.80,10.83,10.65	242.1,245.9	227.8,204.7	244.0	216.3		pass,pass|pass,pass
+fab-meas2-g3	meas	3	9.94	9.94,10.63,10.58,10.92,10.79	234.4,264.6	231.5,206.6	249.5	219.1		pass,pass|pass,pass
+fab-meas3-g1	meas	1	10.00	10.00,10.04,9.99,10.69,10.75,10.70	254.9,267.3	221.5,236.5	261.1	229.0		pass,pass|pass,pass
+fab-meas4-g2	meas	2	10.00	10.00,10.67,10.60,10.77,10.92	209.9,290.3	217.4,226.3	250.1	221.8		pass,pass|pass,pass
+fab-meas4-g3	meas	3	9.97	9.97,10.54,10.68,10.81,10.99	223.9,277.7	234.9,235.7	250.8	235.3		pass,pass|pass,pass

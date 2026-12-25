@@ -22,13 +22,17 @@ Chinese version: [w7900d-optimization-report.zh.md](./w7900d-optimization-report
 | serving | `tools/w7900d/serve.sh` with `tools/w7900d/flags_best.env`; decode runs as one HIP graph per step |
 | workload | Strata's frozen English prompts (v2) at 4096 and 16384 tokens, greedy, thinking off, 256 output tokens |
 | decode tok/s | client side: (completion tokens - 1) / (last chunk time - first chunk time), per request |
-| step time | `TSW7_STEP replay_gpu`: mean GPU time of one decode-graph replay over 100 steps (first 100 = 4K prompts) |
+| step time | `TSW7_STEP replay_gpu`: mean GPU time of one decode-graph replay over 100 steps; the reported value is the first 100 steps of a run (client warm-up requests, short context) |
 
 All work in this branch is behind `TSW7_*` environment switches that are off by default. The full list of the
 switches used in the measurements is in `tools/w7900d/flags_best.env`. How to run
 the setup from a checkout is in `tools/w7900d/README.md`.
 A run from a fresh checkout of this branch is logged in
-`w7900d-data/fresh_clone_check.txt` (4K replay 9.98 ms, 4K / 16K decode 234.2 / 223.5 tok/s, all retrieval checks pass).
+`w7900d-data/fresh_clone_check.txt` (replay 9.98 ms, 4K / 16K decode 234.2 / 223.5 tok/s, all retrieval checks pass).
+The fresh checkout was then compared with the tree the measurements ran on, alternating on 3 GPUs
+(`runs/fresh_vs_measured.tsv`, generated `summary.md`): fresh checkout 9 runs, 4K 249.3 / 16K 227.0 tok/s; measured tree
+6 runs, 251.7 / 224.5. The replay means are 10.438 and 9.975 ms; one fresh run read 13.86 ms in its first window
+while the servers on the other GPUs were starting, and the other eight read 9.95-10.08 ms.
 
 ### Measurement method
 
@@ -46,7 +50,7 @@ A run from a fresh checkout of this branch is logged in
 
 Generated (`w7900d-data/summary.md`, pooled rows):
 
-| configuration | runs | replay ms (4K) (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
+| configuration | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
 |---|---|---|---|---|
 | start of day (W4V off) | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
 | final configuration | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
@@ -93,7 +97,7 @@ The ten largest kernels:
 
 ## 3. Kept levers
 
-Generated (`w7900d-data/levers.md`). "ms/step" is the replay time on the 4K prompts. "n" is runs per arm.
+Generated (`w7900d-data/levers.md`). "ms/step" is the replay time over the first 100 decode steps of each run. "n" is runs per arm.
 
 | lever | experiment | n | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on |
 |---|---|---|---|---|---|---|
