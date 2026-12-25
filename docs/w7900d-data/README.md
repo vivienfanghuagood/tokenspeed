@@ -50,6 +50,8 @@ derived tables: `summary.md` (per-arm means, pooled final set, retrieval check),
 | moe_livefirst | a / b | b = + TSW7_MOE_LIVEFIRST (rejected) |
 | glue_fuse | a / b | b = + TSW7_PUBLISH_FUSE + TSW7_REPEAT_FUSE |
 | final_round2 | f | round-2 final flag set, 8 runs per GPU |
+| dconv_fuse | a / b | round 3: b = + TSW7_DCONV_FUSE (no change) |
+| draft_overlap | a / b / c | b = + TSW7_DCONV_FUSE + TSW7_GLUE2, c = b + TSW7_HIP_OVERLAP + TSW7_DFLASH_OVERLAP (step period recorded from here on) |
 
 ## Other files
 

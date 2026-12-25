@@ -380,3 +380,25 @@ and the first layer's hyper-connection `repeat` is one vectorized copy. Both bit
 - MoE: the kernels reach about 60% of the gather-read floor (cold: gate_up + down 70.7 µs vs 41.9 µs). No
   restructure without atomics has helped so far.
 - Small torch kernels remain in the graph around sampling and verification, each a few µs plus a dispatch.
+
+## 10. Round 3
+
+Generated (`w7900d-data/levers.md`). From this round the per-run step period (replay start to replay start, eager
+work included) is recorded, because with the stream overlap the replay end event fires at the draft release point.
+
+| lever | experiment | n | ms/step off -> on | 4K tok/s off -> on | 16K tok/s off -> on | step period ms off -> on | verdict |
+|---|---|---|---|---|---|---|---|
+| DCONV_FUSE | dconv_fuse | 6/6 | 9.757 -> 9.757 | 249.3 -> 264.6 | 227.8 -> 234.4 | | no change |
+| DCONV_FUSE + GLUE2 | draft_overlap | 6/6 | 9.743 -> 9.803 | 253.9 -> 250.6 | 236.0 -> 232.5 | 9.880 -> 9.873 | no change |
+| DFLASH_OVERLAP | draft_overlap | 6/6 | 9.803 -> 9.492 | 250.6 -> 238.3 | 232.5 -> 228.9 | 9.873 -> 10.142 | slower |
+
+- **TSW7_DCONV_FUSE** folds each drafter sublayer's second grouped conv into the residual add + RMSNorm that follows
+  it (10 fewer launches per step, verified in a profile; bitwise equal). The step time did not move.
+- **TSW7_GLUE2** turns two two-op tails of the drafter into one launch each. No measurable change.
+- **TSW7_DFLASH_OVERLAP** (with TSW7_HIP_OVERLAP) reuses the runtime's draft-tail overlap: the decode graph releases the
+  forward stream after the draft forward, and the commit and next-round refresh run on it while the candidate
+  selection, walk and publish finish on the round stream. It is correct (GSM 290/300), but the draft tail is only
+  about 0.25 ms, so at most the 0.18 ms of eager work can hide behind it, and the cross-stream hand-off made the
+  step period 0.27 ms longer. Dropped.
+
+None of the three landed, so the round-2 final set and its 24-run number (section 2) stay the reference.

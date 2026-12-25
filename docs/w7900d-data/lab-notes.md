@@ -150,3 +150,14 @@ Microbenchmark-only numbers in the report come from these entries; scripts named
   int32/int64 ids; 23.2-23.8 -> 7.1 us. Walk tail and publish fusions: equal to the torch ops (wq8/walk_tail_test.py,
   wq8/glue_test.py). First-layer repeat (8 x 2048 bf16, x4): torch 4.7 us hot (11.4 us in the eager profile) -> 3.3 us.
 - Same-card Carnelian (Strata fork) reproduction: see carnelian_same_card.txt.
+
+## Round 3
+- TSW7_DCONV_FUSE (drafter finish conv folded into the next residual + RMSNorm, wq8/dconv_test.py): bitwise equal to
+  dflash2_grouped_conv + rmsnorm; 6.6 -> 3.8 us hot. In the model (torch profile, 20 steps) grouped conv 20.7 -> 10.5
+  launches per step, rmsnorm 12.5 -> 2.35, fused kernel 10.5: the fusion is active.
+- TSW7_GLUE2 (anchor cast + clamp, accepted-length clone + clamp as one launch each): equal to the torch ops
+  (wq8/glue2_test.py).
+- TSW7_DFLASH_OVERLAP (with TSW7_HIP_OVERLAP): the decode graph releases the forward stream after the draft forward;
+  server log "Draft graph overlap on"; GSM 290/300 with it on. In the A/B the replay up to the release point is
+  9.49 ms vs 9.74 ms for the whole graph, so the draft tail is about 0.25 ms: at most min(0.25, eager 0.18) ms could be
+  hidden, and the step period grew by 0.27 ms instead (cross-stream hand-off and settle cost on this stack).

@@ -343,3 +343,23 @@ einsum、一次加法）合成一个 Triton kernel：23.7 -> 7.1 µs，与 torch
   Eagle MTP 的解码 graph 已经做的那样。
 - MoE：kernel 只到 gather 读下限的约 60%（冷缓存：gate_up + down 70.7 µs，下限 41.9 µs）。目前不用原子的重构都没有收益。
 - graph 内采样和验证附近还有一些小 torch kernel，每个几 µs 外加一次派发。
+
+## 10. 第三轮
+
+生成（`w7900d-data/levers.md`）。从这一轮起每次运行还记录步周期（相邻两次回放开始之间的时间，含 eager 工作），因为开启 stream 重叠后，
+回放结束事件在草稿释放点触发。
+
+| 优化 | 实验 | n | ms/步 off -> on | 4K tok/s off -> on | 16K tok/s off -> on | 步周期 ms off -> on | 结论 |
+|---|---|---|---|---|---|---|---|
+| DCONV_FUSE | dconv_fuse | 6/6 | 9.757 -> 9.757 | 249.3 -> 264.6 | 227.8 -> 234.4 | | 无变化 |
+| DCONV_FUSE + GLUE2 | draft_overlap | 6/6 | 9.743 -> 9.803 | 253.9 -> 250.6 | 236.0 -> 232.5 | 9.880 -> 9.873 | 无变化 |
+| DFLASH_OVERLAP | draft_overlap | 6/6 | 9.803 -> 9.492 | 250.6 -> 238.3 | 232.5 -> 228.9 | 9.873 -> 10.142 | 变慢 |
+
+- **TSW7_DCONV_FUSE**：把草稿模型每个子层的第二次 grouped conv 融进其后的残差加 + RMSNorm（每步少 10 次 launch，profile 已确认；
+  逐位一致）。步时间没有变化。
+- **TSW7_GLUE2**：草稿端两处两步小操作各合成一次 launch。没有可测的变化。
+- **TSW7_DFLASH_OVERLAP**（配合 TSW7_HIP_OVERLAP）：复用运行时已有的草稿尾部重叠机制，解码 graph 在草稿前向之后释放执行 stream，
+  commit 和下一轮刷新在执行 stream 上进行，同时候选选择、walk、publish 在 round stream 上完成。结果正确（GSM 290/300），但草稿尾部只有约
+  0.25 ms，最多能藏住 0.18 ms 的 eager 工作，而跨 stream 交接反而让步周期变长 0.27 ms。放弃。
+
+三项都没有收益，参考结果仍是第二轮最终配置及其 24 次运行数字（第 2 节）。
