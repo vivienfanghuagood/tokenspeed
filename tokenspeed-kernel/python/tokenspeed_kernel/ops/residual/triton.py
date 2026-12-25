@@ -303,6 +303,140 @@ def triton_hyperconnection_mix(
     """GEMM plus Triton-epilogue path for general decode and prefill shapes."""
     # Model loading aligns BF16/FP16 GEMM output widths; discard only the
     # extra output columns, preserving the GEMM's aligned row stride.
+    import os as _os
+
+    if (
+        _os.environ.get("TSW7_HC_DECODE") == "1"
+        and normalized.shape[0] <= 16
+        and normalized.dtype == torch.bfloat16
+    ):
+        from tokenspeed_kernel.ops.gemm import mm as _mm
+        from tokenspeed_kernel_amd.ops.gfx120x.gemm.bf16_decode import (
+            launch_gluon_mm_bf16_decode_gfx120x as _decode16,
+        )
+
+        _decode = lambda a, w: (
+            _mm(a, w)
+            if getattr(w, "_tsw7_w8", None) is not None or a.shape[0] > 4
+            else _decode16(a, w)
+        )
+        projected = _decode(normalized.contiguous(), projection_weight)[
+            :, :projection_rows
+        ]
+        _uw8 = getattr(up_weight, "_tsw7_w8", None)
+        if (
+            _os.environ.get("TSW7_HC_FUSE") == "1"
+            and _uw8 is not None
+            and _uw8[2] == 32
+            and lowrank == 256
+            and hc_count == 4
+            and hidden_size % 16 == 0
+            and up_weight.shape[0] == hc_count * hidden_size
+        ):
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm.hc_mix_decode import (
+                hc_mix as _hc_mix,
+            )
+
+            if _os.environ.get("TSW7_HC_LOG"):
+                _key = (
+                    tuple(projected.shape),
+                    projected.stride(),
+                    tuple(normalized.shape),
+                    normalized.stride(),
+                    normalized.dtype,
+                    projected.dtype,
+                    tuple(_uw8[0].shape),
+                    _uw8[0].stride(),
+                    float(projection_scale),
+                )
+                _seen = globals().setdefault("_TSW7_HC_SEEN", set())
+                if _key not in _seen:
+                    _seen.add(_key)
+                    import sys as _sys
+
+                    print(
+                        "TSW7_HC",
+                        _key,
+                        torch.cuda.is_current_stream_capturing(),
+                        file=_sys.stderr,
+                        flush=True,
+                    )
+                    if not torch.cuda.is_current_stream_capturing():
+                        _e0, _e1 = torch.cuda.Event(
+                            enable_timing=True
+                        ), torch.cuda.Event(enable_timing=True)
+                        for _ in range(5):
+                            _hc_mix(
+                                projected,
+                                projection_scale,
+                                _uw8[0],
+                                _uw8[1],
+                                normalized,
+                                lowrank,
+                                hc_count,
+                                hidden_size,
+                            )
+                        _e0.record()
+                        for _ in range(50):
+                            _hc_mix(
+                                projected,
+                                projection_scale,
+                                _uw8[0],
+                                _uw8[1],
+                                normalized,
+                                lowrank,
+                                hc_count,
+                                hidden_size,
+                            )
+                        _e1.record()
+                        torch.cuda.synchronize()
+                        _g = torch.cuda.CUDAGraph()
+                        with torch.cuda.graph(_g):
+                            for _ in range(50):
+                                _hc_mix(
+                                    projected,
+                                    projection_scale,
+                                    _uw8[0],
+                                    _uw8[1],
+                                    normalized,
+                                    lowrank,
+                                    hc_count,
+                                    hidden_size,
+                                )
+                        _g.replay()
+                        torch.cuda.synchronize()
+                        _e2, _e3 = torch.cuda.Event(
+                            enable_timing=True
+                        ), torch.cuda.Event(enable_timing=True)
+                        _e2.record()
+                        _g.replay()
+                        _e3.record()
+                        torch.cuda.synchronize()
+                        print(
+                            "TSW7_HC_TIME eager",
+                            round(_e0.elapsed_time(_e1) / 50 * 1e3, 1),
+                            "us/call; graph",
+                            round(_e2.elapsed_time(_e3) / 50 * 1e3, 1),
+                            "us/call",
+                            file=_sys.stderr,
+                            flush=True,
+                        )
+
+            return _hc_mix(
+                projected,
+                projection_scale,
+                _uw8[0],
+                _uw8[1],
+                normalized,
+                lowrank,
+                hc_count,
+                hidden_size,
+            )
+        activated, inject = _launch_projection_epilogue(
+            projected, lowrank, hc_count, projection_scale
+        )
+        gate = _decode(activated.contiguous(), up_weight)
+        return _launch_mix_epilogue(gate, normalized, hc_count, hidden_size), inject
     projected = F.linear(normalized, projection_weight)[:, :projection_rows]
     activated, inject = _launch_projection_epilogue(
         projected, lowrank, hc_count, projection_scale

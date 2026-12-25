@@ -362,6 +362,9 @@ class GatedResidualSimple(nn.Module):
         self, block_output: torch.Tensor, residuals: _ResidualState, ctx: ForwardContext
     ) -> tuple[torch.Tensor, _ResidualState]:
         """Inject the preceding output and mix this sublayer's input."""
+        out = self._tsw7_hc3(block_output, residuals)
+        if out is not None:
+            return out
         if (
             self.prefill_projection is not None
             and ctx.forward_mode.is_extend_or_mixed()
@@ -384,6 +387,77 @@ class GatedResidualSimple(nn.Module):
                 return mixed, _PrefillResidual(combined, gate, inject_logits)
         combined, normalized = self.combine_norm(block_output, residuals)
         return self.mix(combined, normalized=normalized)
+
+    def _tsw7_hc3(self, block_output, residuals):
+        # EXPERIMENT (TSW7_HC3=1): combine + norm + projection + mix in one launch (gemm/hc3_decode.py) for decode
+        # rows <= 8 with W8 projection/up copies. Residual tuple carries normalized=None (unused on one GPU).
+        import os as _os
+
+        if _os.environ.get("TSW7_HC3") != "1" or isinstance(
+            residuals, _PrefillResidual
+        ):
+            return None
+        hyper_input, _, inject_logits = residuals
+        pw = getattr(self.mix_inject_proj.weight, "_tsw7_w8", None)
+        uw = getattr(self.input_mix_weight_up.weight, "_tsw7_w8", None)
+        rows = block_output.shape[0]
+        if (
+            pw is None
+            or uw is None
+            or pw[2] != 32
+            or uw[2] != 32
+            or not 1 <= rows <= 8
+            or self.hc_count != 4
+            or self.hc_lowrank != 256
+            or block_output.dtype != torch.bfloat16
+            or hyper_input.shape[0] != rows
+            or inject_logits is None
+            or pw[0].shape[0] != 264
+        ):
+            return None
+        from tokenspeed_kernel_amd.ops.gfx120x.gemm.hc3_decode import hc3 as _hc3
+
+        _tm = _tsw7_hc_tmask(rows)
+        mixed, combined, inject = _hc3(
+            block_output.contiguous(),
+            hyper_input.contiguous(),
+            inject_logits.contiguous(),
+            self.hc_norm.weight,
+            self.hc_norm.variance_epsilon,
+            pw[0],
+            pw[1],
+            uw[0],
+            uw[1],
+            self._projection_scale,
+            self.hc_lowrank,
+            self.hc_count,
+            self.hidden_size,
+            fast=True,
+            blate=True,
+            dp=True,
+            tm=_tm,
+            outs=self._tsw7_hc_outs(rows, hyper_input) if _tm is not None else None,
+        )
+        return mixed.to(self.config.params_dtype), (combined, None, inject)
+
+    def _tsw7_hc_outs(self, rows, like):
+        b = getattr(self, "_tsw7_hc_bufs", None)
+        if b is None or b[1].shape[0] != rows or b[1].device != like.device:
+            b = (
+                torch.zeros(
+                    (rows, self.hidden_size), dtype=like.dtype, device=like.device
+                ),
+                torch.zeros(
+                    (rows, self.hc_count * self.hidden_size),
+                    dtype=like.dtype,
+                    device=like.device,
+                ),
+                torch.zeros(
+                    (rows, self.hc_count), dtype=like.dtype, device=like.device
+                ),
+            )
+            self._tsw7_hc_bufs = b
+        return b
 
     def combine(self, block_output: torch.Tensor, residuals) -> torch.Tensor:
         """Inject one sublayer output back into every residual branch."""
@@ -462,3 +536,16 @@ __all__ = [
     "HyperConnectionConfig",
     "prepare_gated_residual_prefill_weights",
 ]
+
+
+def _tsw7_hc_tmask(rows):
+    # EXPERIMENT (TSW7_HC3_TM=1): hc3 skips rows past the kept prefix of the TSW7_DCONF token mask.
+    import os as _os
+
+    if _os.environ.get("TSW7_HC3_TM") != "1" or rows != 8:
+        return None
+    try:
+        from tokenspeed.runtime import tsw7_dconf as _dc
+    except ImportError:
+        return None
+    return _dc.token_mask(rows) if _dc.THR > 0.0 else None
