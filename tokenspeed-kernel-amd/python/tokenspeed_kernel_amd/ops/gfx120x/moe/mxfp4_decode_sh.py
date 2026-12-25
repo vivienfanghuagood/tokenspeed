@@ -168,6 +168,7 @@ def moe_gu2s_kernel(
     IS=None,
     TM=None,
     HAS_TM: gl.constexpr = False,
+    LF: gl.constexpr = False,
 ):
     # QI: each CTA computes NSUB = 32 / ROWS row blocks (one A8 group of 32 Inter values) and writes Inter already
     # quantized (quantize_a8 layout: Inter = words [NR + T, I/4] int32, IS = exponents [NR + T, I/32] uint8).
@@ -187,9 +188,23 @@ def moe_gu2s_kernel(
     # SWAP: route is the fast grid axis, so the routes that share an expert run close together (L2 reuse).
     route = gl.program_id(0) if SWAP else gl.program_id(1)
     rb = gl.program_id(1) if SWAP else gl.program_id(0)
+    if LF:
+        # TSW7_MOE_LIVEFIRST (SWAP + token mask, kept tokens are a prefix): the first live-route x row-block CTAs, in
+        # dispatch order, take the live routes (route-fast as with SWAP); the masked tokens' CTAs come last and exit.
+        nt = gl.num_programs(0) - NR
+        kt = gl.load(TM)
+        for _i in gl.static_range(1, 8):
+            kt += gl.load(TM + gl.minimum(_i, nt - 1)) * (_i < nt)
+        nl = kt * (TOP_K + 1)
+        lin = gl.program_id(0) + gl.program_id(1) * gl.num_programs(0)
+        if lin >= nl * gl.num_programs(1):
+            return
+        li = lin % nl
+        rb = lin // nl
+        route = gl.where(li < kt * TOP_K, li, NR + li - kt * TOP_K)
     shared = route >= NR
     token = gl.where(shared, route - NR, route // TOP_K)
-    if HAS_TM:
+    if HAS_TM and not LF:
         # TSW7_DCONF: tokens past the draft-confidence window are never accepted; skip their routes.
         if gl.load(TM + token) == 0:
             return
@@ -319,6 +334,7 @@ def moe_down2s_kernel(
     PN: gl.constexpr = False,
     TM=None,
     HAS_TM: gl.constexpr = False,
+    LF: gl.constexpr = False,
 ):
     NW: gl.constexpr = gl.num_warps()
     G: gl.constexpr = I // 32
@@ -335,6 +351,19 @@ def moe_down2s_kernel(
     RL: gl.constexpr = gl.SliceLayout(1, gl.SliceLayout(2, SL))  # [K]
     token = gl.program_id(0) if SWAP else gl.program_id(1)
     r0 = (gl.program_id(1) if SWAP else gl.program_id(0)) * ROWS
+    if LF:
+        # TSW7_MOE_LIVEFIRST: live tokens' CTAs first in dispatch order (token-fast), masked tokens' zero rows last.
+        nt = gl.num_programs(0)
+        kt = gl.load(TM)
+        for _i in gl.static_range(1, 8):
+            kt += gl.load(TM + gl.minimum(_i, nt - 1)) * (_i < nt)
+        nrb = gl.num_programs(1)
+        lin = gl.program_id(0) + gl.program_id(1) * nt
+        live_n = kt * nrb
+        j = gl.maximum(lin - live_n, 0)
+        nm = gl.maximum(nt - kt, 1)
+        token = gl.where(lin < live_n, lin % kt, kt + j % nm)
+        r0 = gl.where(lin < live_n, lin // kt, j // nm) * ROWS
     if HAS_TM:
         if gl.load(TM + token) == 0:
             ZL: gl.constexpr = gl.BlockedLayout([1], [32], [NW], [0])
@@ -442,6 +471,15 @@ def moe_shared_decode(
     t, h = x.shape
     top_k = ids.shape[1]
     e, two_i, _ = w13.shape
+    # TSW7_MOE_GU_SWAP / TSW7_MOE_DN_SWAP (default: swap): grid order per kernel. With the token mask, the token-slow
+    # order (0) dispatches the masked tokens' CTAs last, after the live ones (down2s bench, 3 of 8 kept: 20.0 -> 18.1 us).
+    import os as _os0
+
+    gu_swap = bool(int(_os0.environ.get("TSW7_MOE_GU_SWAP", int(swap))))
+    dn_swap = bool(int(_os0.environ.get("TSW7_MOE_DN_SWAP", int(swap))))
+    lf = _os0.environ.get("TSW7_MOE_LIVEFIRST") == "1" and tmask is not None and t <= 8
+    gu_lf = lf and gu_swap
+    dn_lf = lf and dn_swap
     i = two_i // 2
     nr = t * top_k
     ids = ids.to(torch.int32).contiguous()
@@ -459,7 +497,7 @@ def moe_shared_decode(
         iw = torch.empty((nr + t, i // 4), dtype=torch.int32, device=x.device)
         isc = torch.empty((nr + t, i // 32), dtype=torch.uint8, device=x.device)
         nb = i // 32
-        moe_gu2s_kernel[(nr + t, nb) if swap else (nb, nr + t)](
+        moe_gu2s_kernel[(nr + t, nb) if gu_swap else (nb, nr + t)](
             xw,
             xs,
             w,
@@ -485,17 +523,18 @@ def moe_shared_decode(
             s13.stride(1),
             qr,
             qw,
-            swap,
+            gu_swap,
             pn,
             True,
             isc,
             tmask,
             tmask is not None,
+            gu_lf,
             num_warps=qn,
         )
     else:
         inter = torch.empty((nr + t, i), dtype=torch.bfloat16, device=x.device)
-        moe_gu2s_kernel[(nr + t, i // rows) if swap else (i // rows, nr + t)](
+        moe_gu2s_kernel[(nr + t, i // rows) if gu_swap else (i // rows, nr + t)](
             xw,
             xs,
             w,
@@ -521,12 +560,13 @@ def moe_shared_decode(
             s13.stride(1),
             rows,
             wr,
-            swap,
+            gu_swap,
             pn,
             False,
             None,
             tmask,
             tmask is not None,
+            False,
             num_warps=4,
         )
         iw, isc = quantize_rows(inter)
@@ -537,7 +577,7 @@ def moe_shared_decode(
     dr, dtg, dnw = (
         int(v) for v in _os2.environ.get("TSW7_DN_CFG", "8:16:4").split(":")
     )
-    moe_down2s_kernel[(t, h // dr) if swap else (h // dr, t)](
+    moe_down2s_kernel[(t, h // dr) if dn_swap else (h // dr, t)](
         iw,
         isc,
         w2w,
@@ -562,10 +602,11 @@ def moe_shared_decode(
         out.stride(0),
         dr,
         dtg,
-        swap,
+        dn_swap,
         pn,
         tmask,
         tmask is not None,
+        dn_lf,
         num_warps=dnw,
     )
     return out
