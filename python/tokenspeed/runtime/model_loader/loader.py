@@ -143,6 +143,24 @@ def run_post_load_hooks(model: nn.Module, target_device: torch.device) -> None:
         if process_method is not None:
             with device_loading_context(module, target_device):
                 module.process_weights_after_loading(module)
+    import os as _os
+
+    if _os.environ.get("TSW7_DENSE_W8"):
+        # EXPERIMENT: TSW7_DRAFT_DENSE=w8|bf16 keeps the second model loaded (the spec drafter) off W4 / off both.
+        _n = globals()["_TSW7_ATTACH_CALLS"] = (
+            globals().get("_TSW7_ATTACH_CALLS", 0) + 1
+        )
+        _dd = _os.environ.get("TSW7_DRAFT_DENSE", "") if _n > 1 else ""
+        logger.warning(f"TSW7 attach #{_n} {type(model).__name__} draft_dense={_dd!r}")
+        if _dd != "bf16":
+            _w4 = _os.environ.get("TSW7_DENSE_W4")
+            if _dd == "w8":
+                _os.environ.pop("TSW7_DENSE_W4", None)
+            try:
+                _tsw7_attach_w8(model, int(_os.environ["TSW7_DENSE_W8"]))
+            finally:
+                if _w4 is not None:
+                    _os.environ["TSW7_DENSE_W4"] = _w4
 
 
 from tokenspeed.runtime.utils.startup_timing import startup_phase
@@ -1286,3 +1304,79 @@ def get_model_loader(load_config: LoadConfig) -> BaseModelLoader:
         return RunaiModelStreamerLoader(load_config)
 
     return DefaultModelLoader(load_config)
+
+
+def _tsw7_attach_w8(model, group):
+    """EXPERIMENT: attach weight-only INT8 copies (per-``group`` FP16 scales) for decode GEMVs."""
+    import re as _re
+
+    from tokenspeed_kernel_amd.ops.gfx120x.gemm.w8_decode import quantize as _q
+
+    skip = _re.compile(
+        r"(embed|experts|visual|\.mlp\.gate\.weight$|shared_expert_gate|norm|mtp)"
+    )
+    total, count = 0, 0
+    for name, p in model.named_parameters():
+        if (
+            p.dim() != 2
+            or p.dtype != torch.bfloat16
+            or skip.search(name)
+            or not p.is_cuda
+        ):
+            continue
+        if p.shape[1] % 256 or p.shape[0] < 8:
+            logger.warning(f"TSW7_W8 skip {name} {tuple(p.shape)}")
+            continue
+        q, sc = _q(p.data.contiguous(), group)
+        p._tsw7_w8 = (q, sc, group)
+        if (
+            os.environ.get("TSW7_DENSE_W4") == "1"
+            and (
+                "lm_head" not in name
+                or os.environ.get("TSW7_W4_LMHEAD") in ("1", "draft")
+            )
+            and p.shape[0] >= 640
+        ):
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm.w4a8_decode import (
+                quantize4 as _q4,
+            )
+
+            p._tsw7_w4 = _q4(p.data.contiguous())
+            if os.environ.get("TSW7_W4V") == "1":
+                # EXPERIMENT: VOPD bf16-activation W4 kernel for M=8 verify on the shapes where it wins.
+                from tokenspeed_kernel_amd.ops.gfx120x.gemm.w4v_decode import (
+                    prepare as _w4vp,
+                )
+
+                _pv = _w4vp(*p._tsw7_w4)
+                if _pv is not None:
+                    p._tsw7_w4v = _pv
+                    globals()["_TSW7_W4_BYTES"] = (
+                        globals().get("_TSW7_W4_BYTES", 0)
+                        + _pv[0].numel() * 4
+                        + _pv[1].numel() * 4
+                    )
+            if "lm_head" in name and os.environ.get("TSW7_W4_LMHEAD") == "draft":
+                # EXPERIMENT: 4-bit head only for the DFlash draft's logits (7/14 rows); verify keeps W8.
+                p._tsw7_w4_rows = (7, 14)
+            if (
+                os.environ.get("TSW7_MOE_SH") == "1"
+                and "shared_expert." in name
+                and ("gate_up_proj" in name or "down_proj" in name)
+            ):
+                from tokenspeed_kernel_amd.ops.gfx120x.moe.mxfp4_decode_sh import (
+                    repack_q4_mx as _rq,
+                )
+
+                p._tsw7_w4mx = _rq(*p._tsw7_w4)
+            total4 = (
+                globals().get("_TSW7_W4_BYTES", 0)
+                + p._tsw7_w4[0].numel()
+                + p._tsw7_w4[1].numel() * 4
+            )
+            globals()["_TSW7_W4_BYTES"] = total4
+        total += q.numel() + sc.numel() * 2
+        count += 1
+    logger.warning(
+        f"TSW7_DENSE_W8={group}: {count} weights, {total / 2**30:.3f} GiB INT8 copies; W4 copies {globals().get('_TSW7_W4_BYTES', 0) / 2**30:.3f} GiB total"
+    )

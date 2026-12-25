@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -1022,6 +1023,110 @@ def mm(
             gfx950 decode MXFP8 GEMM reads it at the row counts it has
             preshuffled configs for; other kernels ignore it.
     """
+    _w8 = getattr(B, "_tsw7_w8", None)
+    if os.environ.get("TSW7_GEMM_LOG") and A.dim() == 2 and A.shape[0] <= 16:
+        import sys as _sys
+
+        _cnt = globals().setdefault("_TSW7_GEMM_SEEN", {})
+        _key = (
+            tuple(B.shape),
+            A.shape[0],
+            _w8 is not None,
+            str(B.dtype),
+            torch.cuda.is_current_stream_capturing(),
+        )
+        _cnt[_key] = _cnt.get(_key, 0) + 1
+        if sum(_cnt.values()) % 5000 == 0 or _cnt[_key] == 1:
+            print(
+                "TSW7_GEMM",
+                sorted(_cnt.items()) if sum(_cnt.values()) % 5000 == 0 else _key,
+                file=_sys.stderr,
+                flush=True,
+            )
+    if (
+        _w8 is not None
+        and A_scales is None
+        and bias is None
+        and A.dim() == 2
+        and 1 <= A.shape[0] <= 16
+        and A.dtype == torch.bfloat16
+        and (out is None or out.is_contiguous())
+    ):
+        _w4 = getattr(B, "_tsw7_w4", None)
+        _w4_rows = getattr(B, "_tsw7_w4_rows", None)
+        if _w4 is not None and (_w4_rows is None or A.shape[0] in _w4_rows):
+            _w4v = getattr(B, "_tsw7_w4v", None)
+            if _w4v is not None and (
+                A.shape[0] == 8
+                or (A.shape[0] < 8 and os.environ.get("TSW7_W4V_ALLM") == "1")
+            ):
+                from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4a8_decode as _w4a8
+                from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4v_decode as _w4vd
+
+                _cv = _w4vd.PENDING_CONV.get("cv") if A.shape[0] == 8 else None
+                if _cv is not None and (
+                    _cv["channels"] > _w4v[4]
+                    or _cv["channels"] % 64
+                    or _w4v[3] not in (0, 1)
+                ):
+                    _cv = None
+                if _cv is not None:
+                    _w4vd.PENDING_CONV["used"] = True
+                    _w4vd.PENDING_CONV.pop("cv", None)
+                return _w4vd.w4v_decode(
+                    A,
+                    _w4v,
+                    out=out,
+                    tmask=_w4a8._tsw7_tmask(8) if A.shape[0] == 8 else None,
+                    conv=_cv,
+                )
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4a8_decode as _w4a8
+
+            if _w4a8.w4a8_supported(A.shape[0], _w4[0].shape[0], A.shape[1]):
+                return _w4a8.w4a8_decode(A, _w4[0], _w4[1], out=out)
+        if os.environ.get("TSW7_W8A8") == "1":
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm import w8a8_decode as _w8a8
+
+            if _w8[2] == 32 and _w8a8.w8a8_supported(
+                A.shape[0], _w8[0].shape[0], A.shape[1]
+            ):
+                return _w8a8.w8a8_decode(A, _w8[0], _w8[1], out=out)
+        from tokenspeed_kernel_amd.ops.gfx120x.gemm.w8_decode import (
+            w8_decode as _w8_decode,
+        )
+
+        return _w8_decode(
+            A.contiguous(),
+            _w8[0],
+            _w8[1],
+            _w8[2],
+            block_n=8,
+            num_warps=8,
+            vec=8,
+            out=out,
+            mp=8,
+        )
+    if (
+        _w8 is None
+        and os.environ.get("TSW7_BF16M") == "1"
+        and alpha is None
+        and quant in (None, "none")
+        and A_scales is None
+        and bias is None
+        and A.dim() == 2
+        and B.dim() == 2
+        and 1 <= A.shape[0] <= 16
+        and A.dtype == torch.bfloat16
+        and B.dtype == torch.bfloat16
+        and B.is_contiguous()
+        and A.is_cuda
+        and (out is None or out.is_contiguous())
+        and (out_dtype is None or out_dtype == torch.bfloat16)
+    ):
+        from tokenspeed_kernel_amd.ops.gfx120x.gemm import bf16m_decode as _bf16m
+
+        if _bf16m.bf16m_supported(A.shape[0], B.shape[0], A.shape[1]):
+            return _bf16m.bf16m_decode(A, B, out=out)
     if plan is not None and prepacked_scales:
         raise ValueError("A GEMM plan cannot use prepacked online quantization")
     if (
