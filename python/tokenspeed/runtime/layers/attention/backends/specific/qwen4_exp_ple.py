@@ -71,6 +71,9 @@ if TYPE_CHECKING:
     from tokenspeed.runtime.layers.attention.kv_cache.base import CachePool
 
 
+_TSW7_PLE_FILL = __import__("os").environ.get("TSW7_PLE_FILL") == "1"
+
+
 @dataclass
 class PLEForwardMetadata:
     """PLE's block ids and query shape; no recurrent-attention metadata."""
@@ -98,6 +101,8 @@ class Qwen4ExpPLEBackend(AttentionBackend):
     def __init__(self, config: AttnConfig, spec: SoftmaxAttnConfig) -> None:
         super().__init__(config, spec)
         self.forward_metadata: PLEForwardMetadata | None = None
+        # TSW7_PLE_FILL: decode views whose output_blocks may hold pages (written by a non-verify refresh).
+        self._tsw7_ple_out_dirty: set[int] = set()
         self._context_field_id: str | None = None
         self._conv_field_ids: tuple[str, ...] = ()
         self._ple_verify_scratch: dict[str, torch.Tensor] = {}
@@ -297,8 +302,20 @@ class Qwen4ExpPLEBackend(AttentionBackend):
         if not self._conv_field_ids:
             return
         metadata = self._decode_view(bs)
-        metadata.input_blocks.fill_(-1)
-        metadata.output_blocks.fill_(-1)
+        if _TSW7_PLE_FILL:
+            # Rows [0, actual_bs) of input_blocks are rewritten below; verify never writes output_blocks, so they stay
+            # -1 from the last fill unless a non-verify refresh wrote them.
+            if actual_bs < bs:
+                metadata.input_blocks[actual_bs:].fill_(-1)
+            if (
+                not (actual_bs and metadata.verify_width is not None)
+                or bs in self._tsw7_ple_out_dirty
+            ):
+                metadata.output_blocks.fill_(-1)
+                self._tsw7_ple_out_dirty.discard(bs)
+        else:
+            metadata.input_blocks.fill_(-1)
+            metadata.output_blocks.fill_(-1)
         if actual_bs:
             rows = self._block_rows(block_tables)
             if metadata.verify_width is not None:
@@ -318,6 +335,7 @@ class Qwen4ExpPLEBackend(AttentionBackend):
                 )
                 metadata.input_blocks[:actual_bs].copy_(input_blocks)
                 metadata.output_blocks[:actual_bs].copy_(output_blocks)
+                self._tsw7_ple_out_dirty.add(bs)
         self.forward_metadata = metadata
 
     def preallocate_verify_workspace(self, max_bs: int, draft_token_num: int) -> int:

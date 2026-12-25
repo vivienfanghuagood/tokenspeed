@@ -37,6 +37,10 @@ expensive here).
 
 from __future__ import annotations
 
+import os as _tsw7_os
+
+_TSW7_COMMIT_SPLIT1 = _tsw7_os.environ.get("TSW7_GDN_COMMIT_SPLIT1") == "1"
+
 import torch
 from tokenspeed_kernel._triton import gl, gluon, libdevice, tl, triton
 from tokenspeed_kernel.ops.attention.gdn import (
@@ -1667,6 +1671,10 @@ def triton_gdn_retained_round(
     layers, slot_count, capacity, _ = records.shape
     tiles, budget, config = _retained_fold_tiles(geometry, state_dtype, capacity)
     splits = min(tiles, triton.cdiv(budget, layers * batch))
+    if accepted is not None and _TSW7_COMMIT_SPLIT1:
+        # TSW7_GDN_COMMIT_SPLIT1: the acceptance round folds only requests that ended this step, so one program per
+        # (row, layer) walks the fold tiles itself instead of launching layers * batch * splits mostly-empty programs.
+        splits = 1
     gdn_retained_round_kernel[(batch, layers, splits)](
         records,
         ring,
