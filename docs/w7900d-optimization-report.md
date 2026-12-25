@@ -1,0 +1,292 @@
+# Single-user decode on a Radeon PRO W7900D: optimization report
+
+This report covers the step-time work that took single-user decode of Qwen4-35B-A3B (MXFP4) with DFlash2 speculative
+decoding on one Radeon PRO W7900D (gfx1100) from 10.87 ms to 10.00 ms per decode step. The 4K-prompt decode speed
+went from about 231 to 249.4 tok/s.
+
+Every number below is taken from a file in [`w7900d-data/`](./w7900d-data/README.md). The tables marked
+"generated" are copied from the output of `tools/w7900d/report/regen.sh`, which rebuilds them from the raw per-run
+files. Microbenchmark numbers come from [`w7900d-data/lab-notes.md`](./w7900d-data/lab-notes.md), which transcribes
+the benchmark output at the time of each run.
+
+Chinese version: [w7900d-optimization-report.zh.md](./w7900d-optimization-report.zh.md).
+
+## 1. Setup
+
+| item | value |
+|---|---|
+| GPU | one Radeon PRO W7900D (gfx1100, RDNA3, 48 GB), TP1, batch 1 |
+| software | ROCm 7.2.1, torch 2.14.1+rocm7.2, upstream commit 65ce34fba plus this branch |
+| target model | `amd/Qwen4-35B-A3B-Quark-MXFP4` |
+| speculative decoding | DFlash2 drafter (5 layers, block size 8, selector rank 256, top-k 16), 8-token verify window |
+| serving | `tools/w7900d/serve.sh` with `tools/w7900d/flags_best.env`; decode runs as one HIP graph per step |
+| workload | Strata's frozen English prompts (v2) at 4096 and 16384 tokens, greedy, thinking off, 256 output tokens |
+| decode tok/s | client side: (completion tokens - 1) / (last chunk time - first chunk time), per request |
+| step time | `TSW7_STEP replay_gpu`: mean GPU time of one decode-graph replay over 100 steps (first 100 = 4K prompts) |
+
+All work in this branch is behind `TSW7_*` environment switches that are off by default. The full list of the
+switches used in the measurements is in [`tools/w7900d/flags_best.env`](../tools/w7900d/flags_best.env). How to run
+the setup from a checkout is in [`tools/w7900d/README.md`](../tools/w7900d/README.md).
+
+### Measurement method
+
+- One server process per run. Each run sends the 4K prompt twice and the 16K prompt twice. A run's 4K or 16K
+  number is the median of its two requests.
+- A/B comparisons use three GPUs. Each GPU runs the arms in alternating order (off, on, on, off, or a rotation for
+  3-4 arms), so each arm runs on each GPU. "n" is the number of server runs per arm. Each run is a separate
+  process; there is no cross-process comparison on a single GPU.
+- **Decisions use step time (replay ms), not 4K tok/s.** The 4K tok/s of a single run varies by about ±15% with the
+  configuration unchanged (section 5). The 16K number and the acceptance count are secondary checks.
+- The experiments before `production_nostats` ran with `TSW7_DCONF_STATS=1` (acceptance statistics). It adds a few
+  small kernels per step, so absolute numbers in those files are slightly lower. Compare arms within one file only.
+
+## 2. Result
+
+Generated (`w7900d-data/summary.md`, pooled rows):
+
+| configuration | runs | replay ms (4K) (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
+|---|---|---|---|---|
+| start of day (W4V off) | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
+| final configuration | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
+
+The final pool contains every run of the final flag set: `final2` (3 arms × 3 GPUs), the "on" arm of `conv_fuse`,
+the "off" arm of `hc3_gs2` and the 0.25 arm of `dconf_sweep4_partial`.
+
+The step-time baseline for the levers in section 3 is 10.867 ms. That is the "off" arm of the `hc_tm+dvocab+tapcopy`
+experiment, with W4V already on. The day started at 10.980 ms (`w4v` "off" arm).
+
+### Step breakdown before and after
+
+Generated (`w7900d-data/kernel_breakdown.md`). These are torch-profiler kernel totals over one decode window of
+30 steps on the 4K prompt. "Before" is the state with W4V on (about 10.87 ms per replay). "After" is the final set.
+The profiler adds per-kernel overhead, so the busy time per step reads 6-8% above the replay time.
+
+| group | before ms/step | after ms/step | after share of busy |
+|---|---|---|---|
+| MoE (router, gate_up, down) | 3.70 | 3.65 | 34% |
+| dense W4/W8 GEMV (projections, LM head) | 3.11 | 3.00 | 28% |
+| hyper-connection (hc3) | 2.00 | 1.85 | 17% |
+| GDN linear attention (verify, conv, gated norm) | 0.83 | 0.64 | 6% |
+| QSA sparse attention + indexer + drafter attention | 0.99 | 0.99 | 9% |
+| everything else (sampling, drafter glue, copies, small ops) | 0.87 | 0.68 | 6% |
+| **all kernels (GPU busy)** | 11.51 | 10.82 | |
+
+The ten largest kernels:
+
+| kernel | before | after | calls/step (after) |
+|---|---|---|---|
+| w4v_kernel | 2.33 | 2.44 | 93 |
+| moe_gu2s_kernel | 2.04 | 2.02 | 40 |
+| hc3_kernel | 2.00 | 1.85 | 78 |
+| moe_down2s_kernel | 1.26 | 1.22 | 40 |
+| w4a8f_kernel | 0.64 | 0.42 | 21 |
+| _triton_qsa_sparse_attention_kernel | 0.53 | 0.53 | 10 |
+| _gdn_verify_kernel | 0.49 | 0.49 | 30 |
+| route_kernel | 0.40 | 0.41 | 40 |
+| retained_conv1d_update_kernel | 0.18 | - | - |
+| _sel3_kernel | 0.17 | 0.17 | 10 |
+
+`w4v_kernel` grows because it absorbed the 10K-shape GEMMs (from `w4a8f`) and the GDN conv (from
+`retained_conv1d_update`). The "everything else" group shrinks mostly from the fused draft-confidence kernels.
+
+## 3. Kept levers
+
+Generated (`w7900d-data/levers.md`). "ms/step" is the replay time on the 4K prompts. "n" is runs per arm.
+
+| lever | experiment | n | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on |
+|---|---|---|---|---|---|---|
+| W4V | w4v | 6/6 | 10.980 -> 10.860 | -0.120 | 231.0 -> 223.0 | 207.4 -> 209.4 |
+| W4V_10K | w4v_10k | 6/6 | 10.868 -> 10.850 | -0.018 | 228.6 -> 240.6 | 206.6 -> 210.1 |
+| HC3_TM + DVOCAB + TAPCOPY | hc_tm+dvocab+tapcopy | 6/6 | 10.867 -> 10.360 | -0.507 | 241.4 -> 224.8 | 209.7 -> 218.2 |
+| DCONF_FUSED | dconf_fused | 6/6 | 10.298 -> 10.172 | -0.126 | 249.5 -> 244.5 | 218.8 -> 226.2 |
+| QSA_GATE | qsa_gate | 6/6 | 10.145 -> 10.137 | -0.008 | 246.9 -> 250.5 | 220.6 -> 225.5 |
+| QI_CFG / DN_CFG | moe_cfg | 6/6 | 10.137 -> 10.113 | -0.024 | 251.5 -> 246.1 | 221.9 -> 234.1 |
+| CONV_FUSE | conv_fuse | 6/6 | 10.097 -> 10.012 | -0.085 | 245.7 -> 247.0 | 227.2 -> 227.7 |
+
+The 4K tok/s column moves in both directions for levers that only shorten the step (for example W4V). That is the run-to-run spread of section 5, not an effect of the lever.
+
+The step-time deltas from 10.867 ms add up to -0.750 ms. Removing `TSW7_DCONF_STATS` accounts for most of the rest:
+the `hc_tm+dvocab+tapcopy` "on" arm (with statistics) measured 10.360 ms and `production_nostats` measured
+10.263 / 10.287 ms. Those two are different experiments, so that difference is not an A/B result.
+
+### What each lever does
+
+**TSW7_W4V: W4 GEMV with bf16 activations in scalar registers (-0.120 ms).** At M=8 (the verify window) the
+existing W4A8 GEMV is limited by `v_dot4` throughput, not memory. A microbenchmark of gfx1100 instruction rates
+showed that WMMA only pays off from M=16, and that the VOPD instruction `v_dual_dot2acc_f32_bf16` runs at full
+dual rate only when both halves read the same scalar register. The new kernel keeps the 8 activation rows in SGPRs,
+gives each lane two weight rows so that both VOPD halves share the activation, and dequantizes Q4 to bf16 with one
+`v_and_or` per pair. It also has a 4-token path that is used when the draft-confidence cut keeps 4 or fewer rows.
+Kernel times for the same process, production kernel -> W4V, in µs (8 / 4 kept rows): 12352×2048 28.7/25.3 ->
+24.8/24.6, 2048×4096 16.7/13.8 -> 13.6/12.9, LM head 478.6/444.6 -> 436.7/434.1. Shapes with N ≤ 4096 at K=2048 stay
+on the old kernel because they have too few CTAs. Relative error is 2-3e-3, against 5-6e-3 for W4A8, because W4V
+does not quantize the activations to int8.
+
+**TSW7_W4V_10K (-0.018 ms).** This routes the two 10240×2048 / 2048×10240 GEMMs (one call each per step) to W4V:
+24.1 -> 20.9 µs and 42.7 -> 24.5 µs.
+
+**TSW7_HC3_TM, TSW7_DVOCAB=131072, TSW7_TAPCOPY (-0.507 ms together).** These were measured as one batch. The two
+large parts were also measured on their own (`hc_tm_vs_dvocab`, n=4): HC3_TM alone -0.265 ms and the first DVOCAB
+alone -0.291 ms.
+
+- *HC3_TM.* The draft-confidence cut (`TSW7_DCONF`) marks which of the 8 verify rows are worth computing. The fused
+  hyper-connection kernel `hc3` now reads the kept-row count with scalar loads (a vector load raised the register
+  count from 238 to 245 and lost an occupancy step) and skips the masked rows in both of its phases. Bench: 23.1 ->
+  22.7 µs with 8 rows kept, 20.3 µs with 3 kept. Kept rows are bitwise identical. The masked rows used to stay
+  uninitialized, and NaN × 0 in later WMMA tiles corrupted the output. The outputs are now persistent zero-initialized
+  buffers, one per mixer.
+- *DVOCAB.* The DFlash2 drafter scores candidate tokens against the shared LM head. DVOCAB restricts the draft
+  candidates to the first 131072 vocabulary rows. Of the token ids in the English prompts, 0% are ≥ 96K; in Chinese text, 3%
+  are ≥ 128K. The verify step still uses the full vocabulary, so the output is unchanged; only a
+  draft for a rare token is lost. The candidates must stay sorted (the first version did not sort them and lost
+  4.5% tokens per step), so DVOCAB reuses the sorted shard top-k merge.
+- *TAPCOPY.* The target layers' hidden-state taps are written straight into the drafter's input block instead of
+  through a clone. On its own it is within noise (-0.005 ms, n=6) and bitwise identical; it was kept in the batch
+  because it removes copies.
+
+**TSW7_DCONF=0.25 (threshold re-tune).** With masked rows now cheaper, the confidence threshold was swept again
+(generated `summary.md`, 4K / 16K decode tok/s; n=4 per arm, sweep 4 n=3-4):
+
+| sweep | thresholds | 4K | 16K |
+|---|---|---|---|
+| dconf_sweep1 (before HC3_TM/DVOCAB) | 0.2 / 0.3 / 0.4 | 214.4 / 233.2 / 223.2 | 209.9 / 219.3 / 206.0 |
+| dconf_sweep2 | 0.25 / 0.3 / 0.35 | 241.7 / 237.1 / 237.5 | 220.9 / 215.7 / 212.5 |
+| dconf_sweep3 | 0.15 / 0.2 / 0.25 | 236.0 / 240.9 / 247.1 | 215.6 / 218.3 / 217.2 |
+| dconf_sweep4_partial | 0.22 / 0.25 / 0.28 | 249.8 / 247.4 / 249.2 | 227.9 / 231.0 / 226.4 |
+
+The curve is flat between 0.22 and 0.28; 0.25 was kept. A higher threshold shortens the step (sweep 2: 10.422 /
+10.348 / 10.242 ms for 0.25 / 0.3 / 0.35) but keeps fewer tokens.
+
+**TSW7_DCONF_FUSED (-0.126 ms, now default on).** The draft-confidence bookkeeping (write the confidences, build
+the row mask, clamp the accepted count) ran as a chain of small torch ops. It is now three Triton kernels.
+
+**TSW7_QSA_GATE (-0.008 ms).** The attention output gate is applied inside the QSA merge kernel instead of as a
+separate elementwise kernel. The result is bitwise identical. The gain is small but it removes graph nodes (see
+section 8).
+
+**TSW7_QI_CFG=16:8:8, TSW7_DN_CFG=8:8:4 (-0.024 ms).** These re-tune the launch shapes of the two MoE kernels.
+Earlier tuning used synthetic, balanced routing; this time the benchmark replayed routing recorded from real
+requests. gate_up 36.1 -> 34.5-35.5 µs, down 23.2 -> 21.9 µs.
+
+**TSW7_CONV_FUSE (-0.085 ms).** For the GDN (linear-attention) layers, the causal conv (width 4) + SiLU and the
+conv-state ring update now run in the epilogue of the `in_proj` W4V GEMM. Before, they ran as a separate kernel.
+The unit test against `retained_conv1d_update` is bitwise identical (outputs and ring state), including the seed
+and ring heads and partial windows. Bench: in_proj + conv 26.7 µs -> 23.3 µs fused.
+
+## 4. Dropped levers
+
+A/B measured, generated (`w7900d-data/levers.md`):
+
+| lever | experiment | n | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on | reason |
+|---|---|---|---|---|---|---|---|
+| W4V_ALLM: also the M<8 draft GEMMs | w4v_allm | 6/6 | 10.862 -> 11.100 | +0.238 | 231.1 -> 229.5 | 208.8 -> 212.2 | slower |
+| MOE_QI=0: separate activation quant | moe_qi | 6/6 | 10.840 -> 11.040 | +0.200 | 222.5 -> 223.0 | 213.9 -> 208.2 | slower in the model (a cold microbenchmark had ranked it faster) |
+| draft-vocab remap to 40192 ids | dvocab_remap40k | 6/6 | 10.358 -> 10.195 | -0.163 | 224.8 -> 224.9 | 212.8 -> 207.8 | shorter step but fewer accepted drafts (raw_acc 1.74 -> 1.70 per step, `summary.md`); no tok/s gain |
+| HC3_GS=2: grouped grid barrier in hc3 | hc3_gs2 | 6/6 | 9.987 -> 10.085 | +0.098 | 255.4 -> 257.2 | 230.0 -> 232.1 | slower step; the 4K/16K differences are within noise |
+
+Microbenchmark only, never reached an end-to-end test (`w7900d-data/lab-notes.md`):
+
+| idea | measurement | reason |
+|---|---|---|
+| fp16 dequant + WMMA for the W4 GEMV | WMMA 16×16×16 only matches dot4 at M=8 | no gain at the verify width |
+| MoE expert deduplication (one CTA per expert loops over its tokens) | 80.6 µs without dedup vs 65.6 production; dedup adds nothing | duplicate expert reads are already L2 hits |
+| MoE padding of the expert stride; MoE config sweeps on synthetic routing | flat | not the limit |
+| MALL (Infinity Cache) prefetch of the next GEMM's weights | 12352×2048 29.2 -> 29.4 µs, 9216 23.2 -> 23.2 | no effect |
+| fused DFlash2 selector (`TSW7_SCORE`) | 23 -> 8 µs, 1e-3 difference | acceptance collapsed in the model (1.02 accepted per step) |
+| gated RMSNorm fused into the GDN verify kernel | 17.3 µs vs 16.1 µs for verify + separate norm | slower |
+| `out_proj` K-split partial sums | 2048×4096 13.9 -> 12.8 µs | about 0.03 ms per step, latency-bound |
+| hc3 phase-B chunk split onto idle CTAs | 243 VGPRs | loses occupancy; kept 5-8 vs 3 rows costs only about 2 µs |
+| W4V for the M=7 draft head | 230-232 µs vs 232 µs | no change |
+| W4V depth-4 prefetch | no gain | reverted |
+| fp8 (e4m3) KV cache | QSA attention 53.5 -> 108.7 µs | gfx1100 has no fp8 convert; needs an in-kernel bit-twiddle first |
+
+## 5. Run-to-run variance
+
+The 24 final-configuration runs span 207.7-279.7 tok/s at 4K. Their step time spans only 9.93-10.05 ms (generated
+`summary.md`). The step is stable to about ±0.6%. The spread comes from the number of tokens each step accepts.
+
+Decoding is greedy, and the drafter is greedy too. Some reductions use fp32 atomics (the split-K projection in hc3
+and the MoE accumulation), so their summation order differs from run to run. Now and then this flips one
+near-tied token. From that point the two runs generate different text, and draft acceptance depends on the text.
+A single 256-token request therefore samples one trajectory out of many. Two consequences:
+
+- One run says little. The final number is a mean over 24 runs on 3 GPUs.
+- Per-lever decisions use the replay step time, which this noise does not affect. The 16K tok/s and the
+  accepted-drafts count (where `TSW7_DCONF_STATS` was on) are cross-checks for levers that change drafting.
+
+## 6. Accuracy gates
+
+**GSM8K** (first 300 test problems, greedy, thinking off), files `w7900d-data/gsm_<config>.txt`:
+
+| configuration | file | correct |
+|---|---|---|
+| after W4V | gsm_w4v.txt | 289/300 |
+| W4V + 10K shapes | gsm_w4v_10k.txt | 288/300 |
+| + HC3_TM + DVOCAB + TAPCOPY | gsm_hc_tm+dvocab+tapcopy.txt | 290/300 |
+| final1 (+ DCONF_FUSED, QSA_GATE) | gsm_final1.txt | 290/300 |
+| final2 (final set, + MoE cfg, CONV_FUSE) | gsm_final2.txt | 289/300 |
+
+The band 288-290 is the run-to-run spread of the same mechanism as section 5.
+
+**Long-context retrieval.** Each benchmark prompt plants three reference numbers in the context, and the request
+asks for them before the code task. Generated (`summary.md`), over all A/B runs in this report:
+
+| retrieval check | requests | pass |
+|---|---|---|
+| 4K prompts, all experiments | 450 | 450 |
+| 16K prompts, all experiments | 450 | 450 |
+
+Speculative decoding with a greedy verify cannot change the output for a draft-side change (DVOCAB, DCONF,
+TAPCOPY). Those levers can only change acceptance, which the tables above measure. The kernel changes in the
+verify path are bitwise identical (HC3_TM on kept rows, QSA_GATE, CONV_FUSE) or have a lower error than the kernel
+they replace (W4V).
+
+## 7. Comparison with Strata on the same card
+
+Generated (`w7900d-data/other_engines.md`). Same W7900D and the same frozen prompts. These engines report a
+server-side `predicted_per_second` per request, which excludes streaming overhead. Our client-side number is
+stricter.
+
+| engine | prompt | requests | decode tok/s mean (min-max) |
+|---|---|---|---|
+| Strata (commit b972053c4) | 4K | 3 | 204.1 (196.4-214.1) |
+| Strata (commit b972053c4) | 16K | 3 | 206.9 (200.3-214.2) |
+| Crimson | 4K | 3 | 211.0 (208.4-213.7) |
+| Crimson | 16K | 3 | 218.5 (209.3-228.2) |
+| tokenspeed, this branch | 4K | 24 runs | 249.4 (207.7-279.7) |
+| tokenspeed, this branch | 16K | 24 runs | 228.0 |
+
+## 8. Remaining headroom and next candidates
+
+**Memory roofline.** A step reads about 3.2 GB of weights and state. At about 850 GB/s that is 3.7-4.0 ms, against
+10.0 ms measured. Achieved vs roofline per item (`lab-notes.md`, "Ceiling study"):
+
+| item | achieved | roofline | ratio |
+|---|---|---|---|
+| MoE layer (real routing, 17.6 distinct experts, 31 MB) | ~75 µs | ~37 µs | 49% |
+| GDN `in_proj` | 25 µs | 18.6 µs | 74% |
+| GDN `out_proj` | 16 µs | 6.2 µs | 39% |
+| LM head | 428 µs | 374 µs | 87% |
+| hc3 | 24 µs | 5 µs | 21% |
+
+**Dispatch.** A profiled step has 672 kernels, with 2.56 ms in gaps of under 30 µs. The command-processor floor is
+about 2.3 µs per graph node. Every fusion that removes a node is worth about 2.3 µs, whatever the category.
+
+**Decode monokernel (one persistent kernel per layer, as on gfx950) does not transfer to gfx1100.** In a
+microbenchmark with 96 CTAs and 32 stages, a graph node costs 2.17-2.28 µs per stage. A persistent kernel that hands
+off through a cross-CTA mailbox with acquire-atomic polling costs 23.3 µs per stage. Polling with volatile loads and
+a full grid barrier both hung. On this GPU an in-kernel handoff costs more than a graph launch.
+
+Candidates, with estimates. At unchanged acceptance, tok/s scales as 10.0 / (10.0 - saved ms):
+
+| candidate | basis | estimate (ms/step) |
+|---|---|---|
+| MoE kernel restructure | 40 layers × (75 - 37) µs is the gap to roofline; a gather-read floor of the routed experts is 50 µs per layer; the in-model number is ~81 µs per layer under the profiler | up to ~1.5 theoretical; realistic 0.3-0.6 |
+| hc3 rewrite that removes serial latency (persistent phase A, per-token ready counters instead of a grid barrier) | realistic floor 12-14 µs per call vs about 24 µs, 78 calls | 0.3-0.5 |
+| node-count reduction (more epilogue fusion of small kernels) | about 2.3 µs per node removed, about 670 kernels per step | 0.1-0.3 |
+| `out_proj` | 39% of roofline, but latency-bound: K-split gains only 1.1 µs per call | about 0.03 |
+| draft acceptance | 1.74-1.75 accepted drafts per step (raw_acc) in the latest runs that recorded it, so about 2.7 tokens per step; each +0.1 accepted is about +4% tok/s | open: needs a diagnosis of where drafts are rejected |
+
+If the MoE and hc3 items reach their realistic estimates, the step would be about 8.9-9.4 ms, or about 265-280 tok/s
+at the current acceptance. Getting closer to the 4 ms roofline needs more tokens per step or a different weight
+format, not more kernel tuning.

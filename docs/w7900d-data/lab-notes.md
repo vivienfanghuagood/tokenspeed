@@ -1,0 +1,127 @@
+# Lab notes, transcribed from benchmark stdout at the time of each run
+
+Microbenchmark-only numbers in the report come from these entries; scripts named wq8/*.py are the bench scripts that produced them (not part of this branch). End-to-end numbers come from runs/*.tsv instead.
+
+## W4 at M=8 is dot4-bound; token-count path; VOPD prototype
+- Throughput microbench (wq8/valu_rate.py, gfx1100, relative): fma/add/dot2_f16 1x, v_dot4_i32_iu8 ~1.85x the cost
+  (half rate: int8 dot4 = fp16 dot2 = ~2 MAC/lane/clk), v_dot8_iu4 quarter rate, WMMA f16/bf16/iu8 16x16x16 ~30x
+  (=128 MAC/clk/SIMD, so 2x dot4 only at M=16; equal at M=8), WMMA iu4 2x that. VOPD v_dual_dot2acc_f32_bf16/f16:
+  ~1.6x dot2 rate with VGPR srcs, ~2x when both halves read the SAME SGPR src0 (two different SGPRs: no gain).
+  => fp16-dequant + WMMA rewrite is dead at M=8.
+- Dense W4A8 at M=8 is VALU-bound on the dot4s (hot-cache 26.1 us ~= cold 28.0 for 12352x2048; loads-only 22.0;
+  no-dot 14; halving LDS reads / chained dot4 / no scale epilogue each <=1 us).
+- TSW7_W4_TM=1 (w4a8_decode.py): with the TSW7_DCONF token mask, an M=8 request
+  block whose kept-token count is <= 4 runs a 4-row path (rows 4-7 written as zeros). Kept rows bitwise identical.
+  Bench t<=4 vs t=8: 12352x2048 28.0 -> 25.2, 2048x4096 16.7 -> 13.7, LM head 462 -> 449; t>4 +0.1-0.3 us.
+  E2E ABBA x3 GPUs 4K: off 11.12-11.19 -> on 10.90-10.99 ms/step; GSM 289/300. Adopted (flags_best).
+
+## w4v: VOPD bf16-activation W4 GEMV
+- Q4_1 weights x bf16 activations: lane = row, 2 rows/lane (A/B) so both VOPD halves share one SGPR activation
+  (v_dual_dot2acc_f32_bf16, full dual rate only with a shared SGPR src0); activations s_load'ed into SGPRs in the asm;
+  dequant bf16(128+q) with one v_and_or per pair; m-term via per-lane activation partial sums + DPP/permlanex16.
+- Repacked at load (prepare(): repack + step-major relayout for split<=4); extra copy only for routed shapes.
+- Token-count path: top-level branch on sum(tokmask) <= 4 runs a 4-token asm (in-loop branch cost +1.5 us at t=8).
+- Same-process bench vs w4a8f (M=8, prodT8/prodT4 -> w4vT8/w4vT4): 12352x2048 28.7/25.3 -> 24.8/24.6; 9216 22.5/20.8
+  -> 18.6/18.7; 2048x4096 16.7/13.8 -> 13.6/12.9; 2048x6144 20.1/18.5 -> 18.0/15.8; head 478.6/444.6 -> 436.7/434.1.
+  Loses on N<=4096 at K=2048 (only N/64 CTAs; 2048x2048 9.1 vs 8.3T4) -> those stay on w4a8f.
+  M=7 (draft): head 505 -> 431, 12288x2048 30.2 -> 23.4. Rel err 2-3e-3 (w4a8 5-6e-3: no int8 activation quant).
+- E2E ABBA x3 GPUs (M=8 only): 4K 10.94-11.04 -> 10.82-10.92 ms/step (-0.11). TSW7_W4V_ALLM=1 (M<8) ABBA pending.
+- TSW7_W4V_ALLM=1 (route M<8 too) ABBA x3: 4K off 10.84-10.91 vs on 10.82-10.92 -> no gain (draft head/drafter GEMMs
+  apparently do not reach this dispatch at M=7); M=8 only. TSW7_W4V=1 added to flags_best.
+- GSM with TSW7_W4V=1: 289/300 (= before). 10240x2048 (s4 L1, 24.1 -> 20.9) and 2048x10240 (s16, was W8 path 42.7 -> 24.5),
+  1 call/step each: ABBA 4K mean 10.87 -> 10.85 (noise-level, as expected ~20 us); GSM 288/300. Kept (TSW7_W4V_10K default 1).
+- GEMM census per verify step (M=8): 2048x4096 x40, 12352x2048 x30, 9216/640/512x2048 x10, 2048x2048/2048x6144/2560x2048/
+  12288x2048 x5 (drafter gate_up/down = 12288x2048 / 2048x6144), 10240x2048, 2048x10240, head x1 each; head also M=7 (draft).
+- TS profile after w4v (16K, us/call minus 2.85 mark): MoE experts 70 x40 (2.8 ms), HC ~27 x80 (2.1 ms), GDN core 30.7 x30,
+  GDN in_proj 26.3 x30 (was 31-34), out_proj 17.7 x30, QSA attn 60 x10, indexer 41 x10, router+pre-experts 11.2 x40,
+  layer< -> D.begin (head+sampling) 605, drafter ~140/layer x5.
+
+## MoE vs read floor
+- POOL=48 (24.5 distinct, 41 MB unique): quant 6.5 + gu2s(QI) 50.3 + down2s 29.8 (prod 82) vs plain read of the
+  unique bytes 54 us. KEEP=8 (36 distinct): 127 vs 77. Config sweeps (rows/wr/warps both kernels) flat; expert-stride
+  padding (channel camping) no effect; VALU ablation only -2 us at 24.5 distinct (-12 at 8 distinct).
+- gu2s at 8 distinct (13 MB unique) still 40 us; per-CTA timeline: ~200 CTAs resident, 10 us/CTA for 64 KB, requested
+  bytes ~820 GB/s incl. duplicate routes and the shared expert per token -> request-throughput bound.
+- Dedup (wq8/moe_gud.py: leader route per expert loops its tokens, bitwise identical): QI version 79 (spills when all
+  4 tiles are hoisted: 160-185), non-QI 66-67 vs gu2s 55-65 -> serial token work loses even at 8 distinct. Dropped.
+- MOE_QI=0 (non-QI + separate quant, faster in moe_roof at POOL=48) ABBA x3: 4K 10.78-10.91 (QI=1) vs 11.00-11.09 (QI=0) -> keep QI=1.
+- Bench trap (gdn_bench.timeit): the FIRST variant timed in a process runs slow (head 491 vs 435 for identical code,
+  w4v_d.py MOD=w4v_decode_d2). Put a throwaway variant first or alternate twice. w4v depth-4 prefetch: no gain (reverted).
+- Dedup follow-up: double-buffered tiles 82-85; same kernel structure WITHOUT dedup 80.6 vs gu2s 65.6 -> dedup buys
+  nothing (duplicate expert reads are already L2 hits); the earlier "duplicate-request bound" reading was wrong and
+  the ~1 ms MoE estimate does not hold. MoE line paused.
+- TSW7_TAPCOPY=1 (tap written straight into the DFlash tap block, no clone): ABBA x3 4K 10.822 -> 10.817 (noise, expected ~35 us), greedy same. Left off; batch with other small bitwise changes.
+- In-situ (prof-qi0 vs prof-w4v): QI=0 gu2s 49.3 + quantize_a8 3.5 + down2s 32.1 vs QI=1 gu2s 51.0 + down2s 31.4 ->
+  QI=0 +2.5 us/layer, matches the ABBA. Cold bench (moe_roof) mis-ranks MoE variants vs in-situ; gather-read floor of
+  the routed experts (w13+w2, 16 KB/256-thread CTAs) = 50 us at KEEP=4 POOL=48 (contiguous 54), CTA chunk 64 KB = 68.
+  Next MoE step needs a bench driven by recorded real routing.
+
+## HC rewrite: data for the rewrite decision
+- In situ 25.5 us/call x 78 = 2.0 ms/step (prof-w4v). Bench 23.3 = phase A (combine + split-K 264x8192 W8A8 proj,
+  incl. launch) ~12.8 + grid sync/tail 4.9 + phase B (256->8192 up W8A8 + mix) ~10.5. Strata ~22.5 us/call.
+- Floors: weights 2.1 + 2.0 MB = 5.7 us at 760 GB/s; P (256/token) must be complete before any up-GEMM column ->
+  one global dependency is inherent (kernel boundary 3.4 us or grid barrier ~2-5 us); each phase has >= 1 exposed
+  DRAM round trip (~2-3 us). Realistic floor ~12-14 us/call -> theoretical 0.8-0.9 ms/step, realistic 0.3-0.5.
+- Already tried: up-weight prefetch before the barrier (in), GS=2 barrier (-0.5 us bench, E2E worse), PRE LDS preload,
+  hc_fused/hc_mix split-K, device row count (deadlocked: zero occupancy slack), every load ablation 1.4-2.3 us.
+- A rewrite must remove serial latency, not bytes: e.g. phase A as 96 persistent CTAs with all PQ loads in flight +
+  wave-level reduce, phase B CTAs spinning on a per-token ready counter instead of a full grid barrier.
+- DCONF re-sweep after W4_TM/W4V (3 GPUs x 4 runs, mean decode tok/s 4K/16K): P=0.2 214/210, 0.3 233/219, 0.4 223/206 -> keep 0.3.
+
+## Toward 250 tok/s
+- Per-node dispatch: profiled step 672 kernels, 2.56 ms of <30 us gaps (3.8 us/boundary under the profiler; CP packet
+  floor 2.3 us). Fusion / fewer nodes is a lever across every category. gfx950 monokernel (7.9K lines, wave64 MFMA/FP4)
+  is not portable as-is.
+- TSW7_DVOCAB=N (dflash2 draft candidates from the first N vocab rows of the shared head; lossless): the head runs
+  through candidate_topk (VocabParallelTopK) and the processor's logit_scale is 1.0 -> first two versions never ran.
+  English prompts 0% ids >= 96K, Chinese 47% >= 96K / 3% >= 128K / 0 >= 160K -> N=131072. Active now (rows=7, W4).
+- TSW7_HC3_TM=1: hc3 reads the kept count with scalar loads (238 VGPRs; vector load = 245 -> guard falls back),
+  T := kept for both phases. Bench 23.1 -> 22.7 (8 kept) / 20.3 (3 kept), kept rows bitwise. Uninitialised masked
+  rows broke decode (NaN x 0 in GDN WMMA tiles -> token 248319): now persistent zero-initialised per-mixer outputs.
+- TSW7_SCORE (fused DFlash2 selector _score_edges, 23 -> 8 us bench, 1e-3 diff) collapses acceptance in situ (raw acc
+  1.02) -> reverted, not debugged.
+- --kv-cache-dtype fp8_e4m3 runs on gfx1100 but QSA attention 53.5 -> 108.7 us (software fp8 convert). Needs an
+  in-kernel bit-twiddle e4m3->bf16 to pay off.
+- TSW7_GDN_NORM (gated RMSNorm fused into the Gluon GDN verify via SS atomics + last-arriver per head): correct (1 ulp from SS order) but 17.3 vs 16.1 us for verify + separate norm kernel -> dropped.
+- ABBA x3 base vs TSW7_HC3_TM=1 + TSW7_DVOCAB=131072 (sorted merge) + TSW7_TAPCOPY=1: 4K 10.867 -> 10.360 ms/step,
+  tok/step 2.509 -> 2.485 (noise), 16K decode 209.7 -> 218.2. Adopted into flags_best. (Unsorted candidates had cost
+  4.5% tok/step: the walk/DCONF depend on sorted lanes.)
+- Draft vocab remap(40192 ids = first 32768 + top-16384 by frequency over english/code
+  prompts, gsm8k, repo python, Chinese md): held-out coverage code 99.1%, zh 99.1% (prefix-131072: zh 95.7%).
+- GSM with HC3_TM + DVOCAB=131072 + TAPCOPY: 290/300.
+- MALL prefetch re-check (wq8/mallpf.py: flush, rd_kernel over the next GEMM's packed weights, then w4v): 12352x2048
+  29.2 -> 29.4, 2048x4096 19.1 -> 19.0, 9216 23.2 -> 23.2 (with or without dlc on w4v) -> no effect; dropped for good.
+- TS (4K, current flags): experts 59.1 x40, HC ~1.9 ms, GDN core 30 x30, in_proj 26.4 x30, out_proj 17.5 x30,
+  router 11.4 x40, QSA attn 51 x10, indexer 32 x10, T:layer< -> D.begin 597 (head + verify glue).
+- Draft-vocab remap (40192 ids): ms 10.358 -> 10.195 but tok/step 2.479 -> 2.332 (-6%) -> rejected; keep prefix 131072.
+- DCONF retune after HC3_TM/DVOCAB (4 runs each, 4K/16K decode): 0.25 241.7/220.9, 0.3 237.1/215.7, 0.35 237.5/212.5 -> 0.25 adopted.
+- DCONF 0.15/0.2/0.25 (4 runs each): 4K 236.0/241.0/247.1, 16K 215.6/218.3/217.2 -> keep 0.25.
+- w4v out_proj K-split partial sums (no atomics): 2048x4096 s16k1 13.9 -> s8k4 12.8 us only -> not pursued (latency-bound, not CU-bound).
+- Production flags (no DCONF_STATS), 3 GPUs x 2: 4K decode mean 249.5 (246.9 250.0 246.1 239.9 268.4 245.9), 16K 218.9, replay 10.28 ms.
+- TSW7_DCONF_FUSED (default 1; write_conf/prepare/clamp as 3 Triton kernels): ABBA x3 4K 10.298 -> 10.172 ms, 16K 218.8 -> 226.2 tok/s (4K decode noise 228-264). Adopted.
+- TSW7_QSA_GATE=1 (output gate in the QSA merge, bitwise): ABBA x3 ms 10.145 -> 10.137; 4K 247.0 -> 250.5, 16K 220.6 -> 225.5 (noise). Adopted.
+- FINAL flags (HC3_TM, DVOCAB 131072, TAPCOPY, QSA_GATE, DCONF 0.25 fused), 3 GPUs x 3 runs: 4K mean 247.0 (225-277), 16K 225.6, replay 10.13 ms; GSM 290/300.
+- hc3 phase-B chunk split onto idle CTAs: 243 VGPRs -> guard off; kept 5-8 vs 3 costs only ~2 us -> dropped.
+- Draft head M=7 131072 rows: w4a8f 230-232 = w4v 232 us -> no change.
+- MoE config re-sweep with recorded real routing (moe_roof REAL): gu2s QI 16:8:8 34.5-35.5 vs 8:4:4 36.1; down2s
+  8:8:4 (TG 8) 21.9 vs 8:16:4 23.2 -> TSW7_DN_CFG knob added (mxfp4_decode_sh launcher); E2E ABBA pending.
+- Draft sampler already treats top_k=1 as greedy (draft.py) -> no acceptance lever there.
+- MoE cfg ABBA x3: ms 10.137 -> 10.113, 16K 221.9 -> 234.1, 4K 251.5 -> 246.1 (4K noise). Adopted (QI_CFG 16:8:8, DN_CFG 8:8:4).
+- TSW7_CONV_FUSE=1: GDN verify retained conv (width 4 + SiLU, ring/seed semantics of retained_conv1d_update) in the
+  in_proj w4v epilogue (reduced sums re-read from LDS; raw rows -> slot ring; q/k/v channels overwritten in place);
+  backend tsw7_conv_ctx() hands the ring/state tensors to the layer before in_proj; _verify_conv_from_ring returns
+  the in-place rows. Unit test vs retained_conv1d_update: bitwise (outputs + ring) for seed/ring heads and partial
+  windows. Bench in_proj 22.4 -> 23.3 fused vs 26.7 GEMM + conv kernel. E2E ABBA pending.
+- TSW7_CONV_FUSE ABBA x3: 4K 10.097 -> 10.012 ms; decode 4K 245.7 -> 247.0, 16K 227.1 -> 227.7 (noise). Adopted.
+- FINAL2 (+CONV_FUSE), 3x3 runs: replay 10.00 ms, 4K mean 247.6 (208-278), 16K 225.9; GSM 289/300. 4K per-run spread is chaotic (fp-atomic nondeterminism -> different draft trajectories).
+- HC3_GS=2 re-test: ms 9.987 -> 10.085 (worse); not adopted. Baseline arm 4K 255.4 / 16K 230.0 (n=6).
+- DCONF 0.22/0.25/0.28 (3 runs each, interrupted at 9/12): 4K 249.8/247.4/249.2, 16K 227.9/231.0/226.4 -> keep 0.25. Pooled final-config 4K mean 249.6 (n=24).
+
+## Ceiling study
+- Step memory roofline: ~3.2 GB of weights/state per step / ~850 GB/s = ~3.7-4.0 ms vs 10.0 ms measured.
+  Per item (achieved vs roofline): MoE layer ~75 vs ~37 us (49%, real routing 17.6 distinct experts, 31 MB),
+  in_proj 25 vs 18.6 (74%), out_proj 16 vs 6.2 (39%), LM head 428 vs 374 (87%), hc3 24 vs 5 (21%).
+- In-kernel handoff microbench (wq8/handoff.py, 96 CTAs, 32 stages): graph node 2.17-2.28 us/stage; persistent
+  kernel 1:1 cross-CTA mailbox with acquire-atomic polling 23.3 us/stage; volatile-load polling and a full grid
+  barrier did not finish (hang). hc3's tuned grid barrier ~4.9 us incl. tail.
+  => On gfx1100 the monokernel's launch removal does not transfer: a handoff costs >= a graph node.

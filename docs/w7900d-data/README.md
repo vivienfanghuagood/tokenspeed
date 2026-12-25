@@ -1,0 +1,57 @@
+# Measurement data for `docs/w7900d-optimization-report.md`
+
+Every end-to-end number in the report is computed from these files. `tools/w7900d/report/regen.sh` rebuilds the
+derived tables: `summary.md` (per-arm means, pooled final set, retrieval check), `levers.md` (per-lever A/B deltas),
+`kernel_breakdown.md` (per-step kernel time before/after) and `other_engines.md`. Collect a new experiment with
+`tools/w7900d/report/collect.py <dir> runs/<name>.tsv`.
+
+## Method
+
+- One server per run. Each run serves the English prompts at 4096 and 16384 tokens twice
+  (`tools/w7900d/bench/client_sweep.py --reps 2`, greedy, 256 output tokens). It records the client-side decode
+  tok/s per request (`dec4k`, `dec16k`) and the per-run median (`med4k`, `med16k`).
+- `replay_first_ms` is the first `TSW7_STEP` line of the server log. It is the mean GPU time of one decode-graph
+  replay over the first 100 decode steps, which fall on the 4K prompts.
+- A/B ("ABBA"): each of 3 GPUs runs off, on, on, off (or a rotated order of 3-4 arms), so every arm runs on every GPU.
+  The table means are over those runs.
+- These experiments ran with `TSW7_DCONF_STATS=1` (acceptance statistics), which adds a few small torch kernels per
+  step, so their absolute numbers are slightly lower than those of the later files: w4v, w4v_allm, w4v_10k, moe_qi,
+  tapcopy, dconf_sweep1-3, hc_tm_vs_dvocab, hc_tm+dvocab+tapcopy, dvocab_remap40k. Compare arms within a file.
+
+## Experiments (`runs/*.tsv`)
+
+| file | arms | what changes |
+|---|---|---|
+| w4v | off / on | TSW7_W4V (VOPD W4 GEMV for M=8 verify shapes) |
+| w4v_allm | off / on | on = also route M<8 (draft) shapes to W4V |
+| w4v_10k | off / on | on = also route 10240x2048 / 2048x10240 |
+| moe_qi | off / on | **on = TSW7_MOE_QI=0** (non-QI gate_up + separate quant); off = production QI=1 |
+| tapcopy | off / on | TSW7_TAPCOPY |
+| dconf_sweep1 | 0.2 / 0.3 / 0.4 | TSW7_DCONF threshold, before the HC/draft-vocab changes |
+| hc_tm_vs_dvocab | base / dv / hc | TSW7_DVOCAB=131072 (first version: unsorted candidates) vs TSW7_HC3_TM, separately |
+| hc_tm+dvocab+tapcopy | off / on | on = HC3_TM + DVOCAB=131072 (sorted merge) + TAPCOPY |
+| dvocab_remap40k | off / on | on = 40192-id frequency-ranked draft vocabulary (rejected) |
+| dconf_sweep2 / 3 / 4_partial | thresholds | DCONF re-tunes after the HC/draft-vocab changes (sweep 4 stopped at 10/12 runs) |
+| production_nostats | a / b | best flag set without DCONF_STATS (2 runs per GPU) |
+| dconf_fused | off / on | TSW7_DCONF_FUSED (on is the default) |
+| qsa_gate | off / on | TSW7_QSA_GATE |
+| final1 | a / b / c | best set incl. QSA_GATE, 3 runs per GPU |
+| moe_cfg | off / on | TSW7_QI_CFG=16:8:8 + TSW7_DN_CFG=8:8:4 |
+| conv_fuse | off / on | TSW7_CONV_FUSE |
+| final2 | a / b / c | final best set incl. CONV_FUSE, 3 runs per GPU |
+| hc3_gs2 | off / on | TSW7_HC3_GS=2 (rejected; its off arm is the final best set) |
+
+## Other files
+
+- `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
+  `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set).
+- Retrieval: every benchmark request checks that the answer lists all three reference numbers planted
+  in the prompt (`ret=` in
+  `client_sweep.py`); the per-run results are the `retrieval` column of `runs/*.tsv`.
+- `kernel_profile_before.txt` / `kernel_profile_after.txt`: torch-profiler kernel totals over the decode window
+  (about 30 steps, 4K prompt) before the step-time work described in the report (W4V already on) and with the final set. The profiler adds
+  per-kernel overhead, so busy time per step reads ~8% above the replay time.
+- `stage_profile_ts.txt`: in-graph timestamp profile (TSW7_TS; each interval includes ~2.85 us of marker overhead).
+- `other_engines_same_card.tsv`: Strata (commit b972053c4) and Crimson on the same W7900D with the same frozen
+  prompts (server-side `predicted_per_second`).
+- `lab-notes.md`: transcribed microbenchmark results behind the "dropped" levers and the ceiling estimates.

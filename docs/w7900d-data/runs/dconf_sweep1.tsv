@@ -1,0 +1,13 @@
+run	arm	gpu	replay_first_ms	replay_all_ms	dec4k	dec16k	med4k	med16k	raw_acc	retrieval
+dc0.2-1-g2	0.2	2			233.0,225.5	213.2,230.9	229.2	222.1	1.80	pass,pass|pass,pass
+dc0.2-2-g1	0.2	1			130.3,216.1	208.0,204.6	173.2	206.3	1.78	pass,pass|pass,pass
+dc0.2-3-g3	0.2	3			214.7,255.9	205.1,196.7	235.3	200.9	1.69	pass,pass|pass,pass
+dc0.2-4-g2	0.2	2			208.3,231.6	200.1,220.7	220.0	210.4	1.78	pass,pass|pass,pass
+dc0.3-1-g1	0.3	1			219.0,257.3	224.1,196.5	238.1	210.3	1.81	pass,pass|pass,pass
+dc0.3-2-g3	0.3	3			218.6,239.5	239.1,225.5	229.0	232.3	1.87	pass,pass|pass,pass
+dc0.3-3-g2	0.3	2			215.5,221.1	227.3,208.7	218.3	218.0	1.76	pass,pass|pass,pass
+dc0.3-4-g1	0.3	1			207.9,287.2	219.6,213.8	247.5	216.7	1.74	pass,pass|pass,pass
+dc0.4-1-g3	0.4	3			200.5,269.8	216.1,208.4	235.2	212.3	1.77	pass,pass|pass,pass
+dc0.4-2-g2	0.4	2			197.4,254.3	204.6,200.4	225.8	202.5	1.78	pass,pass|pass,pass
+dc0.4-3-g1	0.4	1			197.2,248.4	218.1,200.9	222.8	209.5	1.75	pass,pass|pass,pass
+dc0.4-4-g3	0.4	3			201.2,216.7	197.2,202.3	208.9	199.8	1.71	pass,pass|pass,pass

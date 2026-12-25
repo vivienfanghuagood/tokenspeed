@@ -1,0 +1,105 @@
+# Copyright (c) 2026 LightSeek Foundation
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+"""Per-lever A/B deltas (kept and dropped levers) from docs/w7900d-data/runs/*.tsv as a markdown table.
+
+usage: bridge.py RUNS_DIR
+
+Each row compares two arms of one experiment file; both arms ran on the same 3 GPUs in alternating order.
+"""
+
+import csv
+import statistics as st
+import sys
+from pathlib import Path
+
+# (lever, experiment file, baseline arm, lever arm, verdict)
+LEVERS = [
+    ("W4V: VOPD W4 GEMV for M=8 verify GEMMs", "w4v", "off", "on", "kept"),
+    ("W4V_10K: also the 10240x2048 / 2048x10240 GEMMs", "w4v_10k", "off", "on", "kept"),
+    ("W4V_ALLM: also M<8 (draft) GEMMs", "w4v_allm", "off", "on", "dropped"),
+    (
+        "MOE_QI=0: non-fused gate_up + separate activation quant",
+        "moe_qi",
+        "off",
+        "on",
+        "dropped",
+    ),
+    ("TAPCOPY alone", "tapcopy", "off", "on", "kept (bitwise, batched)"),
+    (
+        "DVOCAB alone (first version, unsorted candidates)",
+        "hc_tm_vs_dvocab",
+        "base",
+        "dv",
+        "superseded",
+    ),
+    ("HC3_TM alone", "hc_tm_vs_dvocab", "base", "hc", "superseded"),
+    (
+        "HC3_TM + DVOCAB (sorted merge) + TAPCOPY",
+        "hc_tm+dvocab+tapcopy",
+        "off",
+        "on",
+        "kept",
+    ),
+    ("Draft-vocab remap to 40192 ids", "dvocab_remap40k", "off", "on", "dropped"),
+    (
+        "DCONF_FUSED: confidence bookkeeping in 3 Triton kernels",
+        "dconf_fused",
+        "off",
+        "on",
+        "kept",
+    ),
+    ("QSA_GATE: output gate in the QSA merge kernel", "qsa_gate", "off", "on", "kept"),
+    (
+        "QI_CFG / DN_CFG: MoE launch shapes from real routing",
+        "moe_cfg",
+        "off",
+        "on",
+        "kept",
+    ),
+    ("CONV_FUSE: GDN conv in the in_proj epilogue", "conv_fuse", "off", "on", "kept"),
+    ("HC3_GS=2: grouped grid barrier in hc3", "hc3_gs2", "off", "on", "dropped"),
+]
+
+
+def arm_means(rows, arm):
+    rs = [r for r in rows if r["arm"] == arm]
+
+    def m(key, p):
+        xs = [float(r[key]) for r in rs if r[key]]
+        return f"{st.mean(xs):.{p}f}" if xs else ""
+
+    return len(rs), m("replay_first_ms", 3), m("med4k", 1), m("med16k", 1)
+
+
+print(
+    "| lever | experiment | runs/arm | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on | verdict |"
+)
+print("|---|---|---|---|---|---|---|---|")
+for label, exp, base, lever, verdict in LEVERS:
+    rows = list(
+        csv.DictReader((Path(sys.argv[1]) / f"{exp}.tsv").open(), delimiter="\t")
+    )
+    n0, ms0, a0, b0 = arm_means(rows, base)
+    n1, ms1, a1, b1 = arm_means(rows, lever)
+    delta = f"{float(ms1) - float(ms0):+.3f}" if ms0 and ms1 else ""
+    print(
+        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {verdict} |"
+    )

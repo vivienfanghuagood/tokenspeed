@@ -1,0 +1,31 @@
+== decode window: kernels 20312 gpu_busy_ms 345.2 span_ms 532.9
+    70.00 ms  20.3% n=  2800 avg=    25.0us  w4v_kernel.kd
+    61.26 ms  17.7% n=  1200 avg=    51.0us  moe_gu2s_kernel.kd
+    59.94 ms  17.4% n=  2340 avg=    25.6us  hc3_kernel.kd
+    37.72 ms  10.9% n=  1200 avg=    31.4us  moe_down2s_kernel.kd
+    19.08 ms   5.5% n=   641 avg=    29.8us  w4a8f_kernel.kd
+    15.96 ms   4.6% n=   300 avg=    53.2us  _triton_qsa_sparse_attention_kernel.kd
+    14.74 ms   4.3% n=   900 avg=    16.4us  _gdn_verify_kernel.kd
+    12.09 ms   3.5% n=  1200 avg=    10.1us  route_kernel.kd
+     5.55 ms   1.6% n=   900 avg=     6.2us  retained_conv1d_update_kernel.kd
+     4.99 ms   1.4% n=   300 avg=    16.6us  _sel3_kernel.kd
+     4.74 ms   1.4% n=   900 avg=     5.3us  _rmsnorm_gated_rows_kernel.kd
+     4.13 ms   1.2% n=   431 avg=     9.6us  w8a8f_kernel.kd
+     3.46 ms   1.0% n=   155 avg=    22.3us  _dattn_kernel.kd
+     2.14 ms   0.6% n=   277 avg=     7.7us  void at::native::elementwise_kernel_manual_unroll<, 8, at::native::gpu_kernel_impl_nocast<
+     1.72 ms   0.5% n=   300 avg=     5.7us  _qwen4_exp_qsa_compress_and_store_kernel.kd
+     1.68 ms   0.5% n=   300 avg=     5.6us  _qwen4_exp_qsa_score_blocks_kernel.kd
+     1.61 ms   0.5% n=   578 avg=     2.8us  __amd_rocclr_copyBuffer.kd
+     1.58 ms   0.5% n=   620 avg=     2.6us  _grouped_conv_kernel.kd
+     1.50 ms   0.4% n=   460 avg=     3.3us  _gqa_prologue_kernel.kd
+     1.34 ms   0.4% n=    90 avg=    14.9us  hc_mix_kernel.kd
+     1.25 ms   0.4% n=    60 avg=    20.8us  gdn_retained_round_kernel.kd
+     1.18 ms   0.3% n=   377 avg=     3.1us  _rmsnorm_kernel.kd
+     1.16 ms   0.3% n=   300 avg=     3.9us  _triton_qsa_sparse_attention_merge_kernel.kd
+     1.11 ms   0.3% n=   245 avg=     4.5us  void at::native::elementwise_kernel_manual_unroll<, 4, at::native::gpu_kernel_impl<at::nat
+     1.03 ms   0.3% n=     5 avg=   205.4us  Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT96x96x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM
+     0.79 ms   0.2% n=    31 avg=    25.4us  _vocab_shard_topk_kernel.kd
+     0.75 ms   0.2% n=   300 avg=     2.5us  _qwen4_exp_qsa_selected_slots_kernel.kd
+     0.73 ms   0.2% n=   300 avg=     2.4us  _sigmoid_mul_kernel.kd
+     0.53 ms   0.2% n=    30 avg=    17.7us  bf16m_kernel.kd
+     0.52 ms   0.2% n=   124 avg=     4.2us  void at::native::index_elementwise_kernel<, 4, at::native::gpu_index_kernel<at::native::in

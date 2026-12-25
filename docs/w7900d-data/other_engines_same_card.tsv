@@ -1,0 +1,13 @@
+engine	prompt	rep	decode_tok_s	drafts	accepted	source
+strata_b972053c4	4096	0	214.1	248	159	server timings.predicted_per_second
+strata_b972053c4	4096	1	196.4	252	144	server timings.predicted_per_second
+strata_b972053c4	4096	2	201.7	236	148	server timings.predicted_per_second
+strata_b972053c4	16384	0	200.3	234	146	server timings.predicted_per_second
+strata_b972053c4	16384	1	206.1	246	152	server timings.predicted_per_second
+strata_b972053c4	16384	2	214.2	237	155	server timings.predicted_per_second
+crimson	4096	0	210.8	212	132	server timings.predicted_per_second
+crimson	4096	1	213.7	207	133	server timings.predicted_per_second
+crimson	4096	2	208.4	219	131	server timings.predicted_per_second
+crimson	16384	0	228.2	190	142	server timings.predicted_per_second
+crimson	16384	1	209.3	207	131	server timings.predicted_per_second
+crimson	16384	2	217.9	198	136	server timings.predicted_per_second
