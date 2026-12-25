@@ -247,6 +247,11 @@ def retained_conv1d_update(
     and the output follows the query boundaries.
     """
     T = draft_token_num
+    import os as _os
+
+    if _os.environ.get("TSW7_CONV_BC"):
+        block_c = int(_os.environ["TSW7_CONV_BC"])
+        num_warps = max(1, min(num_warps, block_c // 128))
     C = qkv_raw.shape[-1]
     total = qkv_raw.shape[0]
     width = conv_w.shape[-1]

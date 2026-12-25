@@ -968,6 +968,30 @@ def _launch_gdn_tree_verify_chunked(
     retained: GdnRetainedReplay | None,
     compile_only: bool,
 ) -> torch.Tensor:
+    import os as _os
+
+    if _os.environ.get("TSW7_GDN_GLUON") == "1":
+        from tokenspeed_kernel_amd.ops.gfx120x.attention import gdn_verify_decode as _gv
+
+        if _gv.supported(
+            q, k, v, initial_state, retained, tree_ancestors, use_qk_l2norm
+        ):
+            return _gv.gdn_tree_verify(
+                q,
+                k,
+                v,
+                A_log=A_log,
+                a=a,
+                dt_bias=dt_bias,
+                b=b,
+                initial_state=initial_state,
+                initial_state_indices=initial_state_indices,
+                scale=scale,
+                use_qk_l2norm=use_qk_l2norm,
+                tree_ancestors=tree_ancestors,
+                replay_payload=replay_payload,
+                retained=retained,
+            )
     enable_pdl = pdl_enabled()
     B, T, H, K = q.shape
     HV, V = v.shape[2], v.shape[3]
@@ -1016,6 +1040,10 @@ def _launch_gdn_tree_verify_chunked(
         BV = min(value_tile, _TREE_VERIFY_BF16_STATE_BV)
         if BV >= 32 and triton.cdiv(V, BV) * B * HV <= current_platform().sm_count:
             BV //= 2
+    import os as _os
+
+    if _os.environ.get("TSW7_GDN_BV"):
+        BV = int(_os.environ["TSW7_GDN_BV"])
     arguments = dict(
         A_log=A_log,
         a=a,

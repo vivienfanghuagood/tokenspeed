@@ -611,6 +611,50 @@ class GdnAttnBackend(CapacityPrefillBackend):
     def _prefill_state_dtype(self, cache_dtype: torch.dtype) -> torch.dtype:
         return torch.float32 if self._history_capacity is not None else cache_dtype
 
+    def tsw7_conv_ctx(
+        self, layer_id, seq_len, forward_mode, conv_weights, bias, activation
+    ):
+        # EXPERIMENT (TSW7_CONV_FUSE=1): the tensors _verify_conv_from_ring would hand the retained conv, for a
+        # one-request 8-row target verify, so the in_proj GEMM can run the conv in its epilogue.
+        history = self._retained_history
+        if (
+            history is None
+            or self.tree_verify is not None
+            or not self.deferred_state_commit
+            or not forward_mode.is_decode_or_idle()
+            or seq_len != 8
+            or self.speculative_num_draft_tokens != 8
+        ):
+            return None
+        md = self.forward_metadata
+        qsl = md.query_start_loc
+        if qsl is None or qsl.numel() < 2 or activation not in ("silu", "swish", None):
+            return None
+        try:
+            state_in, state_out, conv_comp, _ = self.layer_state(layer_id)
+        except Exception:
+            return None
+        layer = self._state_layer_ids().index(layer_id)
+        if (
+            conv_weights.dim() != 2
+            or conv_weights.shape[1] != 4
+            or not conv_weights.is_contiguous()
+        ):
+            return None
+        return dict(
+            ring=history.ring[layer],
+            conv_state=conv_comp,
+            weights=conv_weights,
+            bias=bias,
+            qsl=qsl[:2],
+            read=state_in[:1],
+            live=state_out[:1],
+            slots=history.decode_slots[:1],
+            heads=history.heads[:1],
+            channels=int(conv_weights.shape[0]),
+            silu=activation is not None,
+        )
+
     def _verify_conv_from_ring(
         self,
         mixed_qkv,
@@ -628,6 +672,11 @@ class GdnAttnBackend(CapacityPrefillBackend):
         history = self._retained_history
         if history is None:
             return None
+        from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4v_decode as _w4vd
+
+        if _w4vd.CONV_DONE.pop(layer_id, False):
+            # TSW7_CONV_FUSE: the in_proj w4v epilogue already convolved these channels in place and filled the ring.
+            return mixed_qkv
         layer = self._state_layer_ids().index(layer_id)
         return gdn_retained_conv_update(
             mixed_qkv,

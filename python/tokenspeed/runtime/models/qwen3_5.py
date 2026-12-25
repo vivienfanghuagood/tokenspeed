@@ -606,9 +606,33 @@ class Qwen3_5GatedDeltaNet(nn.Module):
     ):
         seq_len, _ = hidden_states.shape
 
+        _cvm = None
+        if __import__("os").environ.get("TSW7_CONV_FUSE") == "1":
+            _be = getattr(ctx.attn_backend, "linear_attn_backend", ctx.attn_backend)
+            _fn = getattr(_be, "tsw7_conv_ctx", None)
+            if _fn is not None:
+                _cv = _fn(
+                    self.layer_id,
+                    seq_len,
+                    ctx.forward_mode,
+                    self.conv_weights,
+                    self.conv1d.bias,
+                    self.activation,
+                )
+                if _cv is not None:
+                    from tokenspeed_kernel_amd.ops.gfx120x.gemm import (
+                        w4v_decode as _cvm,
+                    )
+
+                    _cvm.PENDING_CONV.clear()
+                    _cvm.PENDING_CONV["cv"] = _cv
         projected_states_qkvz, projected_states_ba = self._forward_input_proj(
             hidden_states, hidden_fp8
         )
+        if _cvm is not None:
+            if _cvm.PENDING_CONV.pop("used", False):
+                _cvm.CONV_DONE[self.layer_id] = True
+            _cvm.PENDING_CONV.clear()
 
         if self.num_v_heads % self.num_k_heads == 0 and not getattr(
             self, "requires_qkvz_reordering", False
@@ -1072,9 +1096,20 @@ class Qwen3_5AttentionDecoderLayer(Qwen3_5DecoderLayer):
         **kwargs,
     ) -> torch.Tensor:
         """Attention with the optional output gate; draft subclasses override."""
+        _qt = None
+        if gate is not None and __import__("os").environ.get("TSW7_QSA_GATE") == "1":
+            from tokenspeed_kernel.ops.attention.qsa import triton as _qt
+
+            _qt.TSW7_PENDING_GATE.clear()
+            _qt.TSW7_PENDING_GATE["g"] = gate
         attn_output = self.attn(q, k, v, positions, ctx, **kwargs)
         if gate is not None:
-            sigmoid_mul(attn_output, gate)
+            _done = False
+            if _qt is not None:
+                _done = _qt.TSW7_PENDING_GATE.pop("done", False)
+                _qt.TSW7_PENDING_GATE.clear()
+            if not _done:
+                sigmoid_mul(attn_output, gate)
         return attn_output
 
     def _should_fuse_output_quant(self, gate: torch.Tensor | None) -> bool:
