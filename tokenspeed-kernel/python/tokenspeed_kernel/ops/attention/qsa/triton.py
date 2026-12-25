@@ -2444,10 +2444,29 @@ def _triton_qsa_sparse_attention_kernel(
     SPLIT: tl.constexpr,
     KV_FP4: tl.constexpr,
     INLINE_FP4_SCALES: tl.constexpr,
+    TM=None,
+    HAS_TM: tl.constexpr = False,
 ):
     row = tl.program_id(0)
     kv_head = tl.program_id(1)
     split = tl.program_id(2)
+    if HAS_TM:
+        # TSW7_DCONF: rows past the draft-confidence window are never accepted; the merge writes them as zeros.
+        if tl.load(TM + row) == 0:
+            if not SPLIT:
+                heads0 = tl.arange(0, GROUP_PAD)
+                dv0 = tl.arange(0, VALUE_DIM)
+                tl.store(
+                    output
+                    + row.to(tl.int64) * stride_o_n
+                    + (kv_head * GROUP + heads0)[:, None] * stride_o_h
+                    + dv0[None, :],
+                    tl.zeros([GROUP_PAD, VALUE_DIM], tl.float32).to(
+                        output.dtype.element_ty
+                    ),
+                    mask=(heads0 < GROUP)[:, None],
+                )
+            return
 
     heads = tl.arange(0, GROUP_PAD)
     head_mask = heads < GROUP
@@ -2567,10 +2586,23 @@ def _triton_qsa_sparse_attention_merge_kernel(
     stride_o_h,
     NUM_HEADS: tl.constexpr,
     VALUE_DIM: tl.constexpr,
+    TM=None,
+    HAS_TM: tl.constexpr = False,
+    GATE=None,
+    gs_n=0,
+    gs_h=0,
+    HAS_GATE: tl.constexpr = False,
 ):
     row = tl.program_id(0)
     head = tl.program_id(1)
     dv = tl.arange(0, VALUE_DIM)
+    if HAS_TM:
+        if tl.load(TM + row) == 0:
+            tl.store(
+                output + row * stride_o_n + head * stride_o_h + dv,
+                tl.zeros([VALUE_DIM], tl.float32).to(output.dtype.element_ty),
+            )
+            return
     base = (row * NUM_HEADS + head) * num_splits
     lse_max = float("-inf")
     for split in range(num_splits):
@@ -2584,6 +2616,10 @@ def _triton_qsa_sparse_attention_merge_kernel(
         total += weight
         acc += weight * tl.load(partial_out + (base + split) * VALUE_DIM + dv)
     acc = acc / tl.where(total > 0, total, 1.0)
+    if HAS_GATE:
+        # TSW7_QSA_GATE: the attention output gate (x *= sigmoid(gate)) on the rounded output, as sigmoid_mul does.
+        g = tl.load(GATE + row * gs_n + head * gs_h + dv).to(tl.float32)
+        acc = acc.to(output.dtype.element_ty).to(tl.float32) * tl.sigmoid(g)
     tl.store(
         output + row * stride_o_n + head * stride_o_h + dv,
         acc.to(output.dtype.element_ty),
@@ -2651,11 +2687,18 @@ def triton_qsa_sparse_attention(
     group = num_heads // num_kv_heads
     output = q.new_empty((rows, num_heads, value_dim))
 
+    import os as _os
+
+    _bn = int(_os.environ.get("TSW7_QSA_BN", _SPARSE_BLOCK_N))
+    _tp = int(_os.environ.get("TSW7_QSA_TP", _SPARSE_TARGET_PROGRAMS))
+    _ms = int(_os.environ.get("TSW7_QSA_MS", _SPARSE_MAX_SPLITS))
+    _nw = int(_os.environ.get("TSW7_QSA_NW", 4))
+    _ns = int(_os.environ.get("TSW7_QSA_NS", 1))
     programs = rows * num_kv_heads
-    max_splits = min(_SPARSE_MAX_SPLITS, triton.cdiv(width, _SPARSE_BLOCK_N))
-    num_splits = max(1, min(max_splits, triton.cdiv(_SPARSE_TARGET_PROGRAMS, programs)))
-    split_len = triton.cdiv(triton.cdiv(width, num_splits), _SPARSE_BLOCK_N)
-    split_len *= _SPARSE_BLOCK_N
+    max_splits = min(_ms, triton.cdiv(width, _bn))
+    num_splits = max(1, min(max_splits, triton.cdiv(_tp, programs)))
+    split_len = triton.cdiv(triton.cdiv(width, num_splits), _bn)
+    split_len *= _bn
     num_splits = triton.cdiv(width, split_len)
     use_split = num_splits > 1
     if use_split:
@@ -2669,6 +2712,29 @@ def triton_qsa_sparse_attention(
         )
     else:
         partial_out = partial_lse = output
+    import os as _os
+
+    if _os.environ.get("TSW7_QSA_LOG"):
+        _seen = globals().setdefault("_TSW7_QSA_SEEN", set())
+        _key = (
+            rows,
+            num_heads,
+            num_kv_heads,
+            width,
+            head_dim,
+            value_dim,
+            bool(fp4),
+            num_splits,
+            split_len,
+            str(k_cache.dtype),
+            tuple(k_cache.shape),
+        )
+        if _key not in _seen:
+            _seen.add(_key)
+            import sys as _sys
+
+            print("TSW7_QSA", _key, file=_sys.stderr, flush=True)
+    _tsw7_tm = _tsw7_token_mask(rows)  # TSW7_DCONF
     _triton_qsa_sparse_attention_kernel[(rows, num_kv_heads, num_splits)](
         q,
         k_cache,
@@ -2702,13 +2768,25 @@ def triton_qsa_sparse_attention(
         GROUP_PAD=max(16, triton.next_power_of_2(group)),
         HEAD_DIM=head_dim,
         VALUE_DIM=value_dim,
-        BLOCK_N=_SPARSE_BLOCK_N,
+        BLOCK_N=_bn,
         SPLIT=use_split,
         KV_FP4=fp4,
         INLINE_FP4_SCALES=fp4 and k_scales is None,
-        num_warps=4,
-        num_stages=1,
+        TM=_tsw7_tm,
+        HAS_TM=_tsw7_tm is not None,
+        num_warps=_nw,
+        num_stages=_ns,
     )
+    _tsw7_g = TSW7_PENDING_GATE.pop("g", None)
+    if _tsw7_g is not None and not (
+        use_split
+        and _tsw7_g.dim() == 3
+        and tuple(_tsw7_g.shape) == (rows, num_heads, value_dim)
+        and _tsw7_g.stride(-1) == 1
+    ):
+        _tsw7_g = None
+    if _tsw7_g is not None:
+        TSW7_PENDING_GATE["done"] = True
     if use_split:
         _triton_qsa_sparse_attention_merge_kernel[(rows, num_heads)](
             partial_out,
@@ -2719,6 +2797,12 @@ def triton_qsa_sparse_attention(
             output.stride(1),
             NUM_HEADS=num_heads,
             VALUE_DIM=value_dim,
+            TM=_tsw7_tm,
+            HAS_TM=_tsw7_tm is not None,
+            GATE=_tsw7_g,
+            gs_n=_tsw7_g.stride(0) if _tsw7_g is not None else 0,
+            gs_h=_tsw7_g.stride(1) if _tsw7_g is not None else 0,
+            HAS_GATE=_tsw7_g is not None,
             num_warps=1,
         )
     return output
@@ -3072,3 +3156,14 @@ register_triton_warmup(
         },
     ),
 )
+
+
+def _tsw7_token_mask(rows):
+    try:
+        from tokenspeed.runtime import tsw7_dconf as _dc
+    except ImportError:
+        return None
+    return _dc.token_mask(rows) if _dc.THR > 0.0 else None
+
+
+TSW7_PENDING_GATE: dict = {}

@@ -358,6 +358,29 @@ def decode_attention_fwd_folded(
         lse_out: ``[bs * max_seqlen_q, num_q_heads]`` float32 natural-log
             log-sum-exp output, or ``None``.
     """
+    import os as _os
+
+    if _os.environ.get("TSW7_DATTN") == "1":
+        # EXPERIMENT (TSW7_DATTN=1): single-launch split-K decode attention with in-kernel merge (gfx11).
+        from tokenspeed_kernel.ops.attention.mha._triton import tsw7_dattn as _da
+
+        if (
+            _da.supported(q, k_buffer, sinks, lse_out, logit_cap, window_sink)
+            and v_buffer.shape[-1] == q.shape[-1]
+        ):
+            _da.dattn(
+                q,
+                k_buffer,
+                v_buffer,
+                o,
+                page_table,
+                cache_seqlens,
+                max_seqlen_q,
+                page_size,
+                window_left,
+                sm_scale,
+            )
+            return
     bs = cache_seqlens.shape[0]
     total_q, head_num, lk = q.shape
     lv = v_buffer.shape[-1]

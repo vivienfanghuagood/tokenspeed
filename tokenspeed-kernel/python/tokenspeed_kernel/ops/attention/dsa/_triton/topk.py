@@ -1973,6 +1973,50 @@ def _topk_with_padding(
     if rows == 0 or cols == 0:
         return torch.full((rows, topk), -1, dtype=torch.int32, device=logits.device)
     n_cols_padded = _next_power_of_2(max(cols, topk))
+    import os as _os
+
+    if _os.environ.get("TSW7_TOPK_LOG"):
+        _seen = globals().setdefault("_TSW7_TOPK_SEEN", set())
+        _key = (rows, cols, topk, n_cols_padded)
+        if _key not in _seen:
+            _seen.add(_key)
+            import sys as _sys
+
+            print(
+                "TSW7_DSA_TOPK",
+                _key,
+                "radix" if n_cols_padded >= _RADIX_TOPK_MIN_COLS else "sort",
+                file=_sys.stderr,
+                flush=True,
+            )
+    if (
+        _os.environ.get("TSW7_DSA_SELECT") == "1"
+        and n_cols_padded < _RADIX_TOPK_MIN_COLS
+        and rows <= 64
+        and topk <= 1024
+        and not _is_nvidia
+    ):
+        if _os.environ.get("TSW7_DSA_SEL3") == "1":
+            from tokenspeed_kernel.ops.attention.dsa._triton.topk_select3 import (
+                dsa_topk_select3,
+            )
+
+            _o = dsa_topk_select3(logits, topk, seq_lens=seq_lens)
+            if _o is not None:
+                return _o
+            import sys as _sys
+
+            print(
+                "TSW7_DSA_SEL3 fallback (first call inside graph capture) rows",
+                rows,
+                file=_sys.stderr,
+                flush=True,
+            )
+        from tokenspeed_kernel.ops.attention.dsa._triton.topk_select import (
+            dsa_topk_select,
+        )
+
+        return dsa_topk_select(logits, topk, seq_lens=seq_lens)
     # Unrolled sort cost follows the padded width, including speculative KV padding.
     if n_cols_padded >= _RADIX_TOPK_MIN_COLS:
         return _radix_topk(logits, topk, seq_lens=seq_lens, enable_pdl=enable_pdl)
