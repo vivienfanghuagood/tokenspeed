@@ -40,7 +40,12 @@ def _dot4(a, w):
 
 # TSW7_HC3_GS=2: generation counter on its own cache line (SYNC[32]) and s_sleep 1 in the spin, so waiting CTAs stop
 # hammering the line the arrival atomics hit (-0.6 us/call at T=8, bitwise identical).
+# TSW7_HC3_GS=4: the CTAs past the phase-B tiles (160 of 288) arrive at the barrier and exit instead of waiting
+# (bench T=8: 23.3 -> 21.9 us/call, bitwise identical).
 _GS = int(os.environ.get("TSW7_HC3_GS", "0"))
+# TSW7_HC3_CKRB=512:16: phase-A K chunk x projection rows per CTA. 512:16 halves the PACC atomics (272 CTAs, each
+# projection partial gets 4 adds instead of 8) at the same VGPR count (bench T=8 with GS=4: 21.9 -> 21.0 us/call).
+_CK, _RB = (int(v) for v in os.environ.get("TSW7_HC3_CKRB", "256:32").split(":"))
 
 
 @gluon.jit
@@ -53,6 +58,17 @@ def _sleep(dep):
         is_pure=False,
         pack=1,
     )
+
+
+@gluon.jit
+def _grid_arrive(SYNC, P):
+    # Arrival half of _grid_sync (generation at SYNC[1]): this CTA's stores are in L2 before it counts itself; the last
+    # arriver resets the count and releases the waiting CTAs.
+    gl.barrier()
+    old = gl.atomic_add(SYNC, 1, sem="acq_rel", scope="gpu")
+    if old == P - 1:
+        gl.atomic_xchg(SYNC, 0, sem="relaxed", scope="gpu")
+        gl.atomic_add(SYNC + 1, 1, sem="release", scope="gpu")
 
 
 @gluon.jit
@@ -458,6 +474,10 @@ def hc3_kernel(
     if ABL != 3:
         if (LB & 4) != 0:
             _grid_sync2(SYNC, nprog, g0)
+        elif (GS == 4) & (pid >= ntiles):
+            # TSW7_HC3_GS=4: a CTA without a phase-B tile only arrives; it does not wait for the others.
+            _grid_arrive(SYNC, nprog)
+            return
         else:
             _grid_sync(SYNC, nprog, 32 if GS == 2 else 1, GS == 2)
     if TSE:
@@ -706,8 +726,8 @@ def hc3(
     lowrank,
     hc,
     hidden,
-    ck=256,
-    rb=32,
+    ck=None,
+    rb=None,
     parity=None,
     abl=0,
     fast=False,
@@ -725,6 +745,8 @@ def hc3(
     t = residual.shape[0]
     np_ = proj_q.shape[0]
     assert t <= 8
+    ck = _CK if ck is None else ck
+    rb = _RB if rb is None else rb
     buf, sync, n = _bufs(residual.device, hc, np_)
     par = _PAR[0] if parity is None else parity
     _PAR[0] ^= 1
