@@ -1,0 +1,56 @@
+--- a/tokenspeed_triton/backends/amd/compiler.py
++++ b/tokenspeed_triton/backends/amd/compiler.py
+@@ -943,7 +943,53 @@
+
+     @staticmethod
+     def make_hsaco(src, metadata, options):
++        if os.environ.get('TSW7_SELFINV') == '1' or os.environ.get('TRITON_CACHE_DIR', '').endswith('-selfinv'):  # tsw7: acquire caches in-kernel so the AQL acquire can be dropped
++            import re as _re
++            _n = metadata['name']
++            src, _c = _re.subn(r'(?m)^(' + _re.escape(_n) + r':[^\n]*\n)',
++                               r'\1\tbuffer_gl0_inv\n\tbuffer_gl1_inv\n\ts_dcache_inv\n\ts_waitcnt lgkmcnt(0)\n', src, count=1)
++            assert _c == 1, _n
++            if not globals().get('_tsw7_selfinv_logged'):
++                globals()['_tsw7_selfinv_logged'] = True
++                print(f'tsw7 selfinv: injecting (pid {os.getpid()})', file=sys.stderr)
++        if os.environ.get('TSW7_DLC') in ('1', '2'):  # tsw7: weight streams must not allocate in the MALL (keeps code/state resident)
++            import re as _re
++            _rx = os.environ.get('TSW7_DLC_RE')
++            _rx1 = os.environ.get('TSW7_DLC1_RE')
++            _one = bool(_rx1 and _re.search(_rx1, metadata['name']))
++            if _one or not _rx or _re.search(_rx, metadata['name']):
++                _bits = ' dlc' if (os.environ['TSW7_DLC'] == '1' or _one) else ' slc dlc'
++                def _add(m):
++                    line, cmt = m.group(1), m.group(2) or ''
++                    if ' dlc' in line:
++                        return m.group(0)
++                    if _bits == ' slc dlc' and ' slc' in line:
++                        return line + ' dlc' + cmt
++                    return line + _bits + cmt
++                src, _c = _re.subn(r'(?m)^(\s*(?:global_load|buffer_load' + ('|global_store|buffer_store' if os.environ.get('TSW7_DLC_ST') else '') + r')[^\n;]*?)\s*(;[^\n]*)?$', _add, src)
++                if not globals().get('_tsw7_dlc_logged'):
++                    globals()['_tsw7_dlc_logged'] = True
++                    print(f'tsw7 dlc: mode {os.environ["TSW7_DLC"]} re={_rx} (pid {os.getpid()})', file=sys.stderr)
+         target_features = []
++        if os.environ.get('TSW7_CODEWARM') == '1' and 's_dcache_inv\n\ts_waitcnt lgkmcnt(0)\n' in src:  # tsw7: warm own code
++            import struct as _st
++            _h0 = assemble_amdgcn(src, options.arch, '')
++            _shoff, = _st.unpack_from('<Q', _h0, 0x28); _shes, _shn, _shstr = _st.unpack_from('<HHH', _h0, 0x3A)
++            _sec = [_st.unpack_from('<IIQQQQIIQQ', _h0, _shoff + i * _shes) for i in range(_shn)]
++            _strtab = _h0[_sec[_shstr][4]:_sec[_shstr][4] + _sec[_shstr][5]]
++            _tsz = 0
++            for _sh in _sec:
++                _nm = _strtab[_sh[0]:_strtab.index(b'\0', _sh[0])]
++                if _nm == b'.text':
++                    _tsz = _sh[5]
++            _min = int(os.environ.get('TSW7_CODEWARM_MIN', '1024'))
++            if _tsz >= _min:
++                _nl = min((_tsz + 127) // 128 + 1, 1024)
++                _pro = '\ts_getpc_b64 s[100:101]\n' + ''.join(f'\ts_load_b32 s{102 + (i & 3)}, s[100:101], 0x{i * 128:x}\n' for i in range(_nl))
++                src = src.replace('s_dcache_inv\n\ts_waitcnt lgkmcnt(0)\n', 's_dcache_inv\n' + _pro + '\ts_waitcnt lgkmcnt(0)\n', 1)
++                if not globals().get('_tsw7_cw_logged'):
++                    globals()['_tsw7_cw_logged'] = True
++                    print(f'tsw7 codewarm: {metadata["name"]} text {_tsz} B -> {_nl} loads (pid {os.getpid()})', file=sys.stderr)
+         if knobs.compilation.enable_asan:
+             target_features.append('+xnack')
+         hsaco = assemble_amdgcn(src, options.arch, ','.join(target_features))
