@@ -24,7 +24,8 @@ usage: collect.py EXPERIMENT_DIR OUT.tsv
 
 An experiment directory holds one `<run>.out` per server run (client_sweep stdout: lines
 `n4096 r0: ... decode 245.3 ...`, `MEDIAN n4096 ...`, and optionally the `TSW7_DCONF ...` line; `ret=` is the
-retrieval check of each request) and optionally a
+retrieval check of each request; `out N chunks C` gives the tokens per streamed chunk, i.e. tokens per decode step) and
+optionally a
 `summary.txt` / `summary2.txt` whose lines start with the run name followed by the TSW7_STEP replay_gpu values (ms per
 decode step, one per 100 steps; the first value covers the client's warm-up requests
 and the start of the first prompt).
@@ -70,7 +71,7 @@ if (d / "periods.txt").exists():
             period[parts[0]] = parts[1]
 rows = [
     "run\tarm\tgpu\treplay_first_ms\treplay_all_ms\tdec4k\tdec16k\tmed4k\tmed16k\traw_acc\tretrieval\tbetween_ms"
-    "\tperiod_ms"
+    "\tperiod_ms\ttpc4k\ttpc16k"
 ]
 for f in sorted(d.glob("*.out")):
     run = f.stem
@@ -97,6 +98,12 @@ for f in sorted(d.glob("*.out")):
         ",".join(re.findall(rf"^n{n} r\d+: .*? ret=(\S+)", t, re.M))
         for n in (4096, 16384)
     )
+    # tokens per streamed chunk (= accepted tokens per decode step), summed over the requests of each length
+    tpc = {}
+    for n in (4096, 16384):
+        oc = re.findall(rf"^n{n} r\d+: .*?out (\d+) chunks (\d+)", t, re.M)
+        chunks = sum(int(c) for _, c in oc)
+        tpc[n] = f"{sum(int(o) for o, _ in oc) / chunks:.3f}" if chunks else ""
     rv = replay.get(run, [])
     rows.append(
         "\t".join(
@@ -114,6 +121,8 @@ for f in sorted(d.glob("*.out")):
                 ret,
                 between.get(run, ""),
                 period.get(run, ""),
+                tpc[4096],
+                tpc[16384],
             ]
         )
     )

@@ -1,0 +1,24 @@
+# GSM8K, first 300 test problems, greedy, thinking off (gsm_fast.py); one line per server run, round 4.
+# round-2 final set (base; gsm_round2_final.txt has one more run: 288)
+GSM 289/300 tokens 57163 truncated 0
+GSM 289/300 tokens 57300 truncated 0
+GSM 288/300 tokens 57497 truncated 0
+GSM 289/300 tokens 57364 truncated 0
+# + DCONV_FUSE GLUE2 TAP_HC3 QSA_BN16/NW2 QSA_AS
+GSM 285/300 tokens 59885 truncated 0
+GSM 287/300 tokens 60313 truncated 0
+GSM 289/300 tokens 59008 truncated 0
+# + QSA_BN16/NW2 QSA_AS only
+GSM 289/300 tokens 59662 truncated 0
+# batch rfour: + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS SEL3_SLOTS RMSG_BR
+GSM 286/300 tokens 57250 truncated 0
+GSM 292/300 tokens 56994 truncated 0
+GSM 290/300 tokens 56421 truncated 0
+GSM 290/300 tokens 57298 truncated 0
+GSM 287/300 tokens 56846 truncated 0
+# round-4 final set: + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS SEL3_SLOTS
+GSM 288/300 tokens 57705 truncated 0
+GSM 289/300 tokens 57205 truncated 0
+GSM 289/300 tokens 57334 truncated 0
+GSM 288/300 tokens 57067 truncated 0
+GSM 288/300 tokens 57319 truncated 0

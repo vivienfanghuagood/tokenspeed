@@ -1,0 +1,66 @@
+# Round-4 microbenchmark outputs (W7900D GPU0, graph-replay timing via gdn_bench.timeit, us per call), verbatim.
+
+== QSA selection overlap (200 dumped verify calls, 8 rows x 2051 selected slots, 4K prompt)
+union/rowmean median 1.5845328128811906 union/total 0.19806660161014883
+per-row mean slots 2049.5 union 3247.5
+selection: 4-aligned runs of 4 slots (compressed blocks of 4), ~512 runs per row, plus the in-progress suffix
+
+== qsa_reuse.py: real selections vs every row given row 0's selection (same) vs sorted
+union 3296 real 52.3 same 52.1 sorted 51.6
+union 2507 real 51.4 same 50.6 sorted 50.9
+union 3523 real 51.4 same 51.1 sorted 50.3
+union 2703 real 51.3 same 50.3 sorted 50.5
+union 2994 real 51.2 same 50.4 sorted 50.4
+
+== qsa_cfg.py / qsa_cfg2.py: launch config (BN NW NS TP MS), 8 live rows, two passes
+base (32, 4, 1, 512, 16) 52.8 52.3
+(16, 2, 1, 512, 16) 40.5 39.3 ; (16, 2, 1, 256, 16) 39.3 39.0 ; (16, 2, 1, 1024, 16) 39.5 39.1
+(16, 4, 1, 1024, 16) 42.4 41.9 ; (16, 2, 1, 512, 64) 43.7 42.6 ; (32, 4, 1, 512, 64) 67.6 66.6
+
+== qsa_pf.py (TSW7_QSA_PF software prefetch), DCONF token mask, kept rows 2/3/4/6/8
+live 2: base 38.8 new 35.7 pf 46.8 pf32 40.4 pf16w4 40.4
+live 3: base 40.4 new 36.4 pf 50.2 pf32 43.2 pf16w4 41.6
+live 4: base 42.9 new 37.0 pf 54.8 pf32 45.4 pf16w4 42.5
+live 6: base 46.5 new 38.0 pf 60.8 pf32 49.3 pf16w4 45.3
+live 8: base 51.2 new 39.6 pf 64.8 pf32 52.9 pf16w4 49.2
+
+== qsa_as.py (TSW7_QSA_AS=HI:THR), base = BN32/NW4/MS16, new = BN16/NW2/MS16, ms64 = BN16/NW2/MS64
+live 1: base 37.9 new 35.1 ms64 28.5 as64t4 28.9 as64t5 29.0 as48t5 29.0
+live 2: base 38.5 new 35.6 ms64 29.4 as64t4 29.8 as64t5 29.9 as48t5 29.8
+live 3: base 40.2 new 36.3 ms64 32.0 as64t4 32.7 as64t5 32.6 as48t5 32.6
+live 4: base 42.7 new 36.8 ms64 32.9 as64t4 33.4 as64t5 33.4 as48t5 33.0
+live 5: base 44.5 new 37.6 ms64 43.0 as64t4 38.0 as64t5 43.7 as48t5 43.7
+live 6: base 46.3 new 38.1 ms64 44.9 as64t4 38.9 as64t5 38.4 as48t5 38.4
+live 8: base 51.3 new 39.8 ms64 54.0 as64t4 40.4 as64t5 40.6 as48t5 40.4
+AS outputs bitwise equal to ms64 (kept rows <= THR) or to new (kept rows > THR)
+
+== qsa_ref.py: max relative error per row vs an fp64 reference (masked rows are zeros by design)
+live 8 base  2.1e-03 3.3e-03 2.9e-03 2.8e-03 2.6e-03 2.7e-03 3.5e-03 3.0e-03
+live 8 bn16  2.1e-03 3.7e-03 2.9e-03 2.8e-03 2.8e-03 2.7e-03 2.9e-03 3.0e-03
+live 8 as    2.1e-03 3.3e-03 2.9e-03 2.8e-03 2.6e-03 2.7e-03 3.5e-03 3.0e-03
+live 8 both  2.1e-03 3.7e-03 2.9e-03 2.8e-03 2.8e-03 2.7e-03 2.9e-03 3.0e-03
+
+== sel3slots_test.py (TSW7_SEL3_SLOTS): select3 + separate slot expansion vs fused
+nblk 1024 ps 64: blocks equal True slots equal True ; sep 12.3 fused 10.7
+nblk 4096 ps 64: blocks equal True slots equal True ; sep 15.0 fused 13.5
+nblk 1024 ps 1:  blocks equal True slots equal True ; sep 12.5 fused 10.8
+nblk 777 ps 16:  blocks equal True slots equal True ; sep 12.4 fused 10.7
+
+== rmsg_cfg.py: _rmsnorm_gated_rows_kernel (BLOCK_R, num_warps), T=8, 32 heads x 128; all bitwise equal
+stock 3.13 ; (8,1) 3.14 ; (4,1) 2.70 ; (2,1) 2.50 ; (1,1) 2.43 ; (16,1) 4.02 ; (8,2) 3.03 ; (16,4) 3.05 ; (32,4) 3.20
+
+== earlier round-4 probes (lab log)
+QSA last-arriver merge (TSW7_QSA_LASTMERGE): bitwise equal; 54.7 -> 56.5 us (separate merge launch faster)
+FP8 KV bit-level e4m3 decode (TSW7_FP8KV_FAST): bitwise equal to the emulated convert; 178 us vs bf16 KV 54 us, emulated 108 us
+hc3 with 2 warps (TSW7_HC3_WN=2): over the VGPR budget, falls back; 34 us
+LM head W4 GEMV: 751 GB/s (draft head 712) vs plain read 827/815 GB/s; config sweep within 5 us of the current config
+
+== qsa_as32.py: TSW7_QSA_AS=64:4 on the default tile (BN32/NW4, the adopted configuration); ms64 = 64 max splits
+live 1: base 38.3 ms64 25.0 as64t4 25.6 | as==(ms64,base) (True, False)
+live 2: base 38.7 ms64 28.5 as64t4 29.2 | as==(ms64,base) (True, False)
+live 3: base 40.3 ms64 37.7 as64t4 38.6 | as==(ms64,base) (True, False)
+live 4: base 42.9 ms64 48.3 as64t4 49.2 | as==(ms64,base) (True, False)
+live 5: base 44.7 ms64 57.0 as64t4 45.5 | as==(ms64,base) (False, True)
+live 6: base 46.3 ms64 61.2 as64t4 46.8 | as==(ms64,base) (False, True)
+live 8: base 50.9 ms64 76.8 as64t4 52.1 | as==(ms64,base) (False, True)
+(with BN32, width 2051: default 13 splits of 160 slots; AS high count 33 splits of 64 slots)

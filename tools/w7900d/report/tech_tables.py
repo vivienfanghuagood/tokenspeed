@@ -33,11 +33,14 @@ data = Path(sys.argv[1])
 runs = data / "runs"
 
 
-def arm(file, name):
+def arm(file, name, *more):
+    """Means over the runs of one arm, or of several (file, arm) pairs pooled: arm(f, a, f2, a2, ...)."""
+    pairs = [(file, name)] + list(zip(more[::2], more[1::2]))
     rows = [
         r
-        for r in csv.DictReader((runs / f"{file}.tsv").open(), delimiter="\t")
-        if r["arm"] == name
+        for f, a in pairs
+        for r in csv.DictReader((runs / f"{f}.tsv").open(), delimiter="\t")
+        if r["arm"] == a
     ]
 
     def m(key):
@@ -88,6 +91,7 @@ out += [
 # Same-card comparison.
 stock = arm("baselines", "stock")
 final = arm("final_round2", "f")
+final4 = arm("rfive", "b", "finalfour", "f")
 eng = {}
 for r in csv.DictReader((data / "other_engines_same_card.tsv").open(), delimiter="\t"):
     eng.setdefault((r["engine"], int(r["prompt"])), []).append(float(r["decode_tok_s"]))
@@ -118,6 +122,12 @@ rows = [
         final[2],
         final[3],
         f"{final[0]} runs, client-side",
+    ),
+    (
+        "tokenspeed, this branch (round-4 final set)",
+        final4[2],
+        final4[3],
+        f"{final4[0]} runs, client-side",
     ),
     (
         "Strata b972053c4",

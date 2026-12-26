@@ -296,6 +296,16 @@ def _capture_attention_input(
 
         if p is not None and _tsw7_walk.TAP_PENDING.pop("done", False):
             # hc3 already wrote these rows into the tap block.
+            if (
+                __import__("os").environ.get("TSW7_TAP_CHECK") == "1"
+                and not torch.cuda.is_current_stream_capturing()
+            ):
+                _v = p[0].tsw7_tap_view(p[1], mixed.shape[0])
+                _d = (_v.float() - mixed.float()).abs().amax(dim=1)
+                print(
+                    f"TSW7_TAP_CHECK idx {p[1]} rows {mixed.shape[0]} rowdiff {[round(x, 4) for x in _d.tolist()]}",
+                    flush=True,
+                )
             aux_hidden_states.append(p[0].tsw7_tap_finish(p[1], mixed.shape[0]))
             _TSW7_TAP["done"] = True
             return

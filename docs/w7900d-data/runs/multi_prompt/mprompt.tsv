@@ -1,0 +1,7 @@
+run	arm	gpu	prompts	tokens	chunks	tok_per_chunk	decode_tok_s
+mprompt-a1-g1	a	1	100	17025	3597	4.733	407.9
+mprompt-a1-g3	a	3	100	17197	3604	4.772	410.8
+mprompt-a2-g2	a	2	100	16961	3591	4.723	406.3
+mprompt-b1-g2	b	2	100	17044	3658	4.659	407.5
+mprompt-b2-g1	b	1	100	17094	3668	4.660	407.6
+mprompt-b2-g3	b	3	100	17355	3742	4.638	406.3

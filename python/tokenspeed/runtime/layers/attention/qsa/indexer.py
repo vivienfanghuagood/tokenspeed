@@ -428,6 +428,29 @@ class QSAIndexer(nn.Module):
             _tsw7_s3.pop("args", None)
             _tsw7_done = _tsw7_s3.pop("done", None)
         if _tsw7_done is not None:
+            if (
+                os.environ.get("TSW7_SEL3_CHECK") == "1"
+                and not torch.cuda.is_current_stream_capturing()
+            ):
+                _ref = slots_for_attention(
+                    selected_blocks,
+                    complete_blocks,
+                    logical_positions,
+                    request_indices,
+                    full_page_table,
+                    full_page_size,
+                    self.compress_ratio,
+                    self.token_topk,
+                    enable_pdl=enable_pdl,
+                    defer_slots=False,
+                    expand=qwen4_exp_qsa_selected_slots,
+                )
+                _bad = int((_ref != _tsw7_done).sum())
+                print(
+                    f"TSW7_SEL3_CHECK rows {_ref.shape} mismatches {_bad} sel {tuple(selected_blocks.shape)}"
+                    f" complete {complete_blocks.tolist()[:2]}",
+                    flush=True,
+                )
             return QSASelection(_tsw7_done, selected_blocks, self.compress_ratio)
         selected_slots = slots_for_attention(
             selected_blocks,

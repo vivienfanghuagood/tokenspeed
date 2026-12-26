@@ -162,6 +162,40 @@ Microbenchmark-only numbers in the report come from these entries; scripts named
   9.49 ms vs 9.74 ms for the whole graph, so the draft tail is about 0.25 ms: at most min(0.25, eager 0.18) ms could be
   hidden, and the step period grew by 0.27 ms instead (cross-stream hand-off and settle cost on this stack).
 
+## Round 4 (bench outputs: bench_round4.txt; A/B runs: runs/nop_nodes, tap_hc3, smallfuse, qsacfg, qsasplit, rfour, bisect, rfive;
+multi-prompt: runs/multi_prompt/)
+- Graph node cost in the model (TSW7_NOP_NODES, 60 empty kernels per step): step period 9.887 -> 10.060 ms, ~2.9 us
+  per node. A fusion that removes a launch is worth about that much plus the removed kernel's own tail.
+- Small fusions as one arm (TSW7_DCONV_FUSE + TSW7_GLUE2 + TSW7_TAP_HC3), 12 vs 12 runs: period 9.892 -> 9.847 ms
+  (per-run sd ~0.033 ms), tokens/step unchanged. TAP_HC3 alone (6 vs 6) 9.879 -> 9.865 (noise level).
+- QSA union attention: the 8 verify rows' selections overlap (union = 1.58x one row's 2050 slots), but the kernel is not
+  bound by its gathers: giving every row the same selection leaves it at 51-52 us. Not pursued.
+- QSA launch shape: BN16/NW2 52.3 -> 39.3 us (8 kept rows) and 40.4 -> 36.4 (3 kept). With few kept rows (DCONF mask)
+  only kept rows x 2 KV heads x 16 splits programs run, so more splits help (MS64: 32.0 at 3 kept) and hurt at 8 kept
+  (54.0). TSW7_QSA_AS=HI:THR picks the split count on the device from the kept-row count (with BN16: never slower than
+  either). On the default BN32 tile (adopted) AS=64:4 is 38.7 -> 29.2 us at 2 kept rows, 40.3 -> 38.6 at 3, but
+  42.9 -> 49.2 at exactly 4 and +0.5-1.2 us above 4: a threshold of 3 is the next thing to try.
+  Software prefetch (TSW7_QSA_PF) is slower (36.4 -> 50.2 at 3 kept). Error vs fp64 per row is the same for all
+  variants (2-4e-3, bf16 probabilities).
+- In the model: BN16/NW2 + AS (qsacfg, 12 vs 12) period 9.853 -> 9.725 but 4K tokens/step 2.610 -> 2.447 and decode
+  255.0 -> 235.2 tok/s. Split (qsasplit, 6 per arm): BN16/NW2 alone 9.831 -> 9.738, AS alone -> 9.715.
+- TSW7_SEL3_SLOTS (select3 writes the physical KV slots; bitwise equal in the bench, 0 mismatches over 3380 eager calls in
+  the model): 12.3 -> 10.7 us per select + expand. TSW7_RMSG_BR=1 (gated RMSNorm one row per program): bitwise in the
+  T=8 bench (3.13 -> 2.43 us) but 1-40 differing elements on some model calls (mostly prefill sizes).
+- Batch rfour (smallfuse + AS + SEL3_SLOTS + RMSG_BR, 12 vs 12): period 9.896 -> 9.589, 4K tokens/step 2.607 -> 2.245.
+  Bisect (6 per arm): RMSG_BR 2.258, SEL3_SLOTS 2.797, base 2.720 (4K); 16K unchanged.
+- The 4K "drop" is a different generated text: base answers start "## Audit Reference Numbers", RMSG_BR answers
+  "**Audit Reference Numbers (in order):**" (both correct, retrieval passes). The 4K benchmark is one prompt, so a
+  numerical change that flips the first greedy token moves every run of that arm onto another continuation with a
+  different draftability. Single-prompt tok/s cannot rank configurations that are not bitwise identical.
+- Multi-prompt acceptance (tools/w7900d/bench/multi_prompt.py: 100 GSM questions one at a time, streaming; 3 servers per
+  arm; runs/multi_prompt/): batch b 4.652 vs base 4.743 tokens/step. Per switch (mpflag): base 4.721, AS 4.765,
+  SEL3_SLOTS 4.743, TAP_HC3 4.742, DCONV+GLUE2 4.734, BN16/NW2 4.690, RMSG_BR 4.663 -> RMSG_BR and BN16/NW2 dropped.
+- GSM (300, greedy; gsm_round4.txt): base 289/289/288/289 (+ 288 in round 2); rfour batch 286/292/290/290/287;
+  final set 288/289/289/288/288; smallfuse + BN16/NW2 + AS 285/287/289.
+- Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
+  read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
+
 ## Design notes behind the main kernels (transcribed from the lab log; bench numbers are microbenchmarks)
 - Shapes used throughout: 40 target layers (30 GDN linear attention, 10 QSA sparse attention), each with a 256-expert
   MoE block (top-8 + shared expert, expert intermediate 512) and hyper-connections over 4 residual streams of 2048;

@@ -142,6 +142,53 @@ LEVERS = [
         "c",
         "dropped",
     ),
+    # round 4 (acceptance verdicts from runs/multi_prompt, see multi_prompt.md)
+    ("NOP_NODES: probe, 60 empty graph nodes per step", "nop_nodes", "a", "b", "probe"),
+    ("TAP_HC3: hc3 writes the DFlash tap", "tap_hc3", "a", "b", "kept (in the set)"),
+    (
+        "DCONV_FUSE + GLUE2 + TAP_HC3",
+        "smallfuse",
+        "a",
+        "b",
+        "kept",
+    ),
+    (
+        "QSA BN16/NW2 + AS (on DCONV_FUSE + GLUE2 + TAP_HC3)",
+        "qsacfg",
+        "a",
+        "b",
+        "BN16/NW2 dropped",
+    ),
+    ("QSA BN16/NW2 tile (same base)", "qsasplit", "a", "b", "dropped (acceptance)"),
+    ("QSA_AS=64:4 adaptive splits (same base)", "qsasplit", "a", "c", "kept"),
+    (
+        "batch: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS + RMSG_BR (vs round-2 final)",
+        "rfour",
+        "a",
+        "b",
+        "RMSG_BR dropped",
+    ),
+    (
+        "SEL3_SLOTS (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS)",
+        "bisect",
+        "a",
+        "b",
+        "kept",
+    ),
+    (
+        "RMSG_BR (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS)",
+        "bisect",
+        "a",
+        "c",
+        "dropped (acceptance)",
+    ),
+    (
+        "round-4 final set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final)",
+        "rfive",
+        "a",
+        "b",
+        "kept",
+    ),
 ]
 
 
@@ -159,23 +206,26 @@ def arm_means(rows, arm):
         m("med16k", 1),
         m("between_ms", 3),
         m("period_ms", 3),
+        m("tpc4k", 3),
+        m("tpc16k", 3),
     )
 
 
 print(
     "| lever | experiment | runs/arm | ms/step off -> on | delta ms | 4K tok/s off -> on | 16K tok/s off -> on |"
-    " between-replay ms off -> on | step period ms off -> on | verdict |"
+    " between-replay ms off -> on | step period ms off -> on | tokens/step 4K off -> on | verdict |"
 )
-print("|---|---|---|---|---|---|---|---|---|---|")
+print("|---|---|---|---|---|---|---|---|---|---|---|")
 for label, exp, base, lever, verdict in LEVERS:
     rows = list(
         csv.DictReader((Path(sys.argv[1]) / f"{exp}.tsv").open(), delimiter="\t")
     )
-    n0, ms0, a0, b0, g0, p0 = arm_means(rows, base)
-    n1, ms1, a1, b1, g1, p1 = arm_means(rows, lever)
+    n0, ms0, a0, b0, g0, p0, t0, _ = arm_means(rows, base)
+    n1, ms1, a1, b1, g1, p1, t1, _ = arm_means(rows, lever)
+    tps = f"{t0} -> {t1}" if t0 and t1 else ""
     gap = f"{g0} -> {g1}" if g0 and g1 else ""
     per = f"{p0} -> {p1}" if p0 and p1 else ""
     delta = f"{float(ms1) - float(ms0):+.3f}" if ms0 and ms1 else ""
     print(
-        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {gap} | {per} | {verdict} |"
+        f"| {label} | {exp} | {n0}/{n1} | {ms0} -> {ms1} | {delta} | {a0} -> {a1} | {b0} -> {b1} | {gap} | {per} | {tps} | {verdict} |"
     )

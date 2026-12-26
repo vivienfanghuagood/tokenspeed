@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import functools
+import os
 from collections.abc import Mapping
 from typing import Any
 
@@ -1541,7 +1542,10 @@ def rmsnorm_gated_sigmoid(
     # Below four padded heads the per-token kernel splits a head across waves.
     if current_platform().is_amd and block_h >= 4:
         total_rows = x.shape[0] * num_heads
-        _rmsnorm_gated_rows_kernel[(triton.cdiv(total_rows, block_h // 4),)](
+        # TSW7_RMSG_BR: (token, head) rows per program. Each row stays on one wave with the same lane layout, so any
+        # value gives identical bits; 1 row per program is 0.7 us faster per call on gfx1100 (T=8, 32 x 128).
+        block_r = int(os.environ.get("TSW7_RMSG_BR", 0)) or block_h // 4
+        _rmsnorm_gated_rows_kernel[(triton.cdiv(total_rows, block_r),)](
             x,
             gate,
             weight,
@@ -1551,11 +1555,35 @@ def rmsnorm_gated_sigmoid(
             total_rows,
             num_heads=num_heads,
             head_dim=head_dim,
-            BLOCK_R=block_h // 4,
+            BLOCK_R=block_r,
             ENABLE_PDL=enable_pdl,
             num_warps=1,
             **pdl_kwargs,
         )
+        if (
+            os.environ.get("TSW7_RMSG_CHECK") == "1"
+            and not torch.cuda.is_current_stream_capturing()
+        ):
+            ref = torch.empty_like(out)
+            _rmsnorm_gated_rows_kernel[(triton.cdiv(total_rows, block_h // 4),)](
+                x,
+                gate,
+                weight,
+                ref,
+                eps,
+                gate.stride(0),
+                total_rows,
+                num_heads=num_heads,
+                head_dim=head_dim,
+                BLOCK_R=block_h // 4,
+                ENABLE_PDL=False,
+                num_warps=1,
+            )
+            print(
+                f"TSW7_RMSG_CHECK x {tuple(x.shape)} {tuple(x.stride())} gate {tuple(gate.shape)} {tuple(gate.stride())}"
+                f" heads {num_heads} hd {head_dim} br {block_r} mismatch {int((ref != out).sum())}",
+                flush=True,
+            )
         return out
     _rmsnorm_gated_kernel[(x.shape[0],)](
         x,

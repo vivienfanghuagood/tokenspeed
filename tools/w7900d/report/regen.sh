@@ -24,10 +24,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 data=${1:-$here/../../../docs/w7900d-data}
 python3 "$here/summarize.py" "$data/runs" --pool \
   "final_config=final2:a,final2:b,final2:c,conv_fuse:on,hc3_gs2:off,dconf_sweep4_partial:0.25" \
-  "start_of_day(W4V off)=w4v:off" "round2_final=final_round2:f" >"$data/summary.md"
+  "start_of_day(W4V off)=w4v:off" "round2_final=final_round2:f" "round4_final=rfive:b,finalfour:f" >"$data/summary.md"
 python3 "$here/profile_table.py" "$data/kernel_profile_before.txt" "$data/kernel_profile_after.txt" \
   >"$data/kernel_breakdown.md"
 python3 "$here/bridge.py" "$data/runs" >"$data/levers.md"
+python3 "$here/mp_table.py" "$data/runs/multi_prompt" >"$data/multi_prompt.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
 python3 "$here/tech_tables.py" "$data" >/dev/null
 python3 "$here/figures.py" "$data" >/dev/null
