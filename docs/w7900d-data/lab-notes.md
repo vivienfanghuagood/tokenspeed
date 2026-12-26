@@ -198,12 +198,16 @@ multi-prompt: runs/multi_prompt/)
   AS=64:4 25.6 / 29.3 / 38.4 / 49.6 / 45.2 (the fixed 64-slot splits overfill the GPU at 3-4 kept rows).
   In the model (asii, 12 vs 12 on the round-4 set): period 9.690 -> 9.637 (t 3.6); multi-prompt 6 vs 6 servers
   4.748 -> 4.741 tokens/step, decode 411.7 -> 412.1 tok/s; GSM 289/288/289/290/288 -> replaces AS (round-4 final set).
-- Benchmark composition (4K): r0 (cold prefill) answers the audit prompt; r1 (same prompt, served from the prefix cache)
-  answers "I cannot fulfill the request ..." in every run of this branch's flag sets, while the upstream path and
-  the no-speculation baseline answer it (probably because r1's uncached tail runs through the quantized small-M
-  kernels instead of the prefill GEMMs; not verified). The refusal drafts much
-  better (3.1 vs 2.5 tokens/step), and its continuation moves with numerics: AS vs AS2 r0 240.1 vs 239.4 tok/s,
-  r1 289.9 vs 275.3. The 24-run 4K pools (AS 266.6, AS2 257.4) differ by that request.
+- Benchmark composition (4K): client_sweep sends two different frozen prompts per length (seeds 0 and 1, the `rep`
+  field), neither from the prefix cache (cached_tokens 0, same TTFT). On the seed-1 4K prompt every flag set of this
+  branch since round 1 answers "I cannot fulfill the request ..." (retrieval still passes), while the upstream path
+  and the no-speculation baseline answer it; at 16K both prompts answer like upstream. Probes (best flags minus one
+  switch, probe.sh): DSA_SELECT+SEL3, VTOPK, DATTN+QSA_GATE off still refuse; TOPK_TRITON off answers both 4K prompts
+  like upstream. TOPK_TRITON routes prefill MoE through triton_softmax_topk, which is exact on gfx1100 (smtopk_test:
+  0 wrong expert sets in 4096 rows, weights within 1.2e-7 of a torch reference, deterministic): the refusal is a
+  first-token near-tie on one borderline prompt, not a state or cache bug. The refusal drafts much better (about 3.0
+  vs 2.5 tokens/step), so the 4K numbers average one answer and one refusal; seed-0-only 4K decode: AS 240.1, AS2
+  239.4 tok/s. The wording of the refusal moves with numerics (AS vs AS2 seed 1: 289.9 vs 275.3 tok/s).
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

@@ -51,12 +51,43 @@ while the servers on the other GPUs were starting, and the other eight read 9.95
   multi-prompt check: 100 GSM8K questions sent one at a time (streaming, greedy) to 3 servers per arm
   (`tools/w7900d/bench/multi_prompt.py`, `w7900d-data/multi_prompt.md`). Over 300 trajectories one flipped answer
   no longer decides the result.
+- **Headline on a wide prompt set (from round 4).** The original benchmark has two prompts per length (seeds 0 and 1),
+  and this branch answers the 4K seed-1 prompt with a refusal that drafts much faster (section 11). The headline is
+  now 10 different frozen prompts per length (seeds 0-9; seeds 3-9 frozen with
+  `tools/w7900d/bench/freeze_more_prompts.py`, hashes in `w7900d-data/frozen_prompts_wide.txt`), each sent once per
+  server, 3 servers per configuration, with a refusal count and a first-64-token match against the upstream path
+  (`tools/w7900d/bench/collect_answers.py`, `w7900d-data/answers_wide.md`).
 - The experiments before `production_nostats` ran with `TSW7_DCONF_STATS=1` (acceptance statistics). It adds a few
   small kernels per step, so absolute numbers in those files are slightly lower. Compare arms within one file only.
 
 ## 2. Result
 
-Generated (`w7900d-data/summary.md`, pooled rows):
+**Headline (wide prompt set, round 4).** Generated (`w7900d-data/answers_wide.md`, `runs/answers/wide.tsv`): 10
+different frozen prompts per length (benchmark seeds 0-9), each sent once per server, 3 servers per configuration;
+retrieval check on every answer; "refusals" counts answers that open with a refusal; the last column is the share of
+answers whose first 64 tokens equal the upstream path's answer to the same prompt.
+
+| configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
+|---|---|---|---|---|---|---|---|
+| round-4 final set | 4K | 30 | 234.5 | 2.425 | 3 | 30 | 0/30 |
+| round-4 final set | 16K | 30 | 234.4 | 2.474 | 0 | 30 | 1/30 |
+| round-2 final set | 4K | 30 | 236.6 | 2.493 | 3 | 30 | 0/30 |
+| round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
+| round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
+| round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
+| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+
+The round-4 final set decodes at 234.5 tok/s (4K) and 234.4 tok/s (16K) on this set. All of its refusals are one
+prompt (4K seed 1) on each of the 3 servers; the upstream path refuses none (section 11, "Benchmark composition").
+
+**Superseded: the two-seed pools.** The rows below, and every 4K number in sections 3-10, come from the original
+benchmark of two prompts per length (seeds 0 and 1). Every flag set of this branch answers 4K seed 1 with a refusal
+that drafts much faster than an answer, so those 4K numbers average one answer and one refusal and overstate the 4K
+speed; the 250+ tok/s figures (249.4, 257.1, 266.6) are not valid headlines. Seed 0 alone: 240.1 tok/s (round-4 set
+with QSA_AS), 239.4 (final set). The 16K pools are not affected (both 16K prompts are answered).
+
+Generated (`w7900d-data/summary.md`, pooled rows, two-seed benchmark):
 
 | configuration | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
 |---|---|---|---|---|
@@ -490,12 +521,21 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
 
 ### Benchmark composition
 
-Each run sends the 4K prompt twice. The first request (cold prefill) answers the audit task; the second, served from
-the prefix cache, answers "I cannot fulfill the request ..." in every run of this branch's flag sets (the upstream
-path and the no-speculation baseline answer it; `lab-notes.md`). The refusal drafts much better (about 3.0 against
-2.5 tokens per step), so the run's 4K number is half a refusal, and the refusal's wording moves with small numerical
-changes: QSA_AS against QSA_AS2, the first request decodes at 240.1 against 239.4 tok/s and the second at 289.9
-against 275.3. That second request accounts for the 266.6 -> 257.4 difference between the two round-4 pools.
+The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix
+cache). Every flag set of this branch answers the 4K seed-1 prompt with "I cannot fulfill the request ...", while the
+upstream path and the no-speculation baseline answer it; at 16K both prompts are answered like upstream. The refusal
+drafts much better (about 3.0 against 2.5 tokens per step), so each two-seed 4K number is half a refusal, and the
+refusal's wording moves with small numerical changes (QSA_AS against QSA_AS2: seed 0 decodes at 240.1 against 239.4
+tok/s, seed 1 at 289.9 against 275.3).
+
+Probes with the best flags minus one switch (`bench_round4.txt`): only TSW7_TOPK_TRITON off answers the seed-1 prompt
+like upstream. That switch routes prefill MoE through `triton_softmax_topk`, which is exact on gfx1100 (0 wrong expert
+sets in 4096 rows, weights within 1.2e-7 of a torch reference, deterministic); the default path is a torch top-k with
+the same math. With TOPK_TRITON on, other small numerical changes also flip the prompt back to an answer (the round-2
+leave-one-out arms without the quantized GEMVs, without the MoE kernels and without speculative decoding). The refusal
+is a first-token near-tie on one borderline prompt, not a state or cache bug. Switching TOPK_TRITON off costs about
+7% decode on the wide set (`answers_wide.md`). The headline therefore moves to the wide prompt set (section 2), with a
+refusal gate against the upstream path.
 
 ### Dropped in round 4
 

@@ -74,6 +74,11 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   `mpfinal` (a = round-2 set, b = round-4 set with QSA_AS=64:4), `mpasii` (a = that set, b = with QSA_AS2=192, the
   round-4 final set; 6 servers per arm). Tokens per chunk = accepted tokens per decode step.
 - `bench_round4.txt`: round-4 microbenchmark outputs; `gsm_round4.txt`: round-4 GSM8K runs.
+- `runs/answers/wide.tsv`: the wide prompt set (10 frozen prompts per length, each sent once per server, 3 servers per
+  configuration: u = upstream path, r = round-2 final set, f = round-4 final set, t = f with TSW7_TOPK_TRITON off);
+  one row per request from `tools/w7900d/bench/collect_answers.py` (decode, tokens per step, refusal, retrieval, hash
+  of the first 64 tokens, first characters). `answers_wide.md` is its table; `frozen_prompts_wide.txt` lists the
+  prompt files and hashes.
 - `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
   `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set), `round2_drafterfuse`
   (round 2 before the publish/repeat fusions), `round2_final` (the round-2 final set).

@@ -74,3 +74,17 @@ live 5: base 44.7 as64t4 45.2 p160 45.2 p192 42.7 p224 42.9
 live 6: base 45.9 as64t4 46.8 p160 47.0 p192 46.7 p224 45.6
 live 8: base 51.1 as64t4 51.8 p160 51.3 p192 51.4 p224 51.8
 max |diff| vs base <= 9.8e-04 for every variant (bf16 outputs; split/merge order)
+
+== smtopk_test.py: triton_softmax_topk (TSW7_TOPK_TRITON, prefill MoE routing) vs torch softmax/topk, gfx1100
+tokens 8 torch.bfloat16: rows with wrong expert set 0/8, max weight diff 7.45e-09, repeat equal True
+tokens 200 torch.bfloat16: rows with wrong expert set 0/200, max weight diff 5.96e-08, repeat equal True
+tokens 300 torch.bfloat16: rows with wrong expert set 0/300, max weight diff 1.19e-07, repeat equal True
+tokens 4096 torch.bfloat16: rows with wrong expert set 0/4096, max weight diff 1.19e-07, repeat equal True
+tokens 4096 torch.float32: rows with wrong expert set 0/4096, max weight diff 1.19e-07, repeat equal True
+
+== probe.sh: best flags minus one switch; the two 4K benchmark prompts (seed 0, seed 1), first characters of the answer
+dsasel (DSA_SELECT, DSA_SEL3 off)  r0 '## Audit Reference Numbers (in order):'  r1 'I cannot fulfill the request to write a detailed inventory a'
+vtopk (VTOPK off)                  r0 '## Audit Reference Numbers (in order):'  r1 'I cannot fulfill the request to write a detailed inventory a'
+dattngate (DATTN, QSA_GATE off)    r0 '## Audit Reference Numbers (in order):'  r1 'I cannot fulfill the request to write a detailed inventory a'
+topktri (TOPK_TRITON off)          r0 'Here are the three audit reference numbers found in the reco'  r1 'Here are the three audit reference numbers found in the reco'
+(upstream path, baselines stock: both 'Here are the three audit ref...'; cached_tokens 0 and TTFT 1.61 s for both prompts)

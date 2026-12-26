@@ -1,10 +1,12 @@
-# 250+ tok/s single-user decode of Qwen4-35B-A3B on one Radeon PRO W7900D
+# Single-user decode of Qwen4-35B-A3B at about 235 tok/s on one Radeon PRO W7900D
 
-This report explains how tokenspeed reaches 250+ tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one Radeon
-PRO W7900D (gfx1100, RDNA3): 257.4 tok/s at 4K and 238.9 at 16K for the round-4 final set (24-run means; a round-4
-variant measures 266.6 at 4K, see section 4). It covers the core techniques and what each one contributes. The
-per-technique numbers in section 3 were measured on the round-2 set (257.1 tok/s); section 3.7 adds the round-4
-changes.
+This report explains how tokenspeed reaches about 235 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one
+Radeon PRO W7900D (gfx1100, RDNA3): 234.5 tok/s at 4K and 234.4 tok/s at 16K, averaged over 10 different prompts per
+length and 3 servers (round-4 final set; the upstream path decodes at 61.0). Earlier versions of this report quoted
+250+ tok/s from a two-prompt benchmark in which this branch answers one 4K prompt with a refusal that drafts much
+faster; those 4K figures are superseded (section 4). It covers the core techniques and what each one contributes. The
+per-technique numbers in section 3 were measured on the round-2 set with the two-prompt benchmark; section 3.7 adds
+the round-4 changes.
 
 Every number comes from a file in [`w7900d-data/`](./w7900d-data/README.md). The tables marked "generated" are copied
 from the output of `tools/w7900d/report/regen.sh`, which rebuilds them, and the figures, from the raw files.
@@ -240,7 +242,27 @@ About 600 kernels per step make the command processor and cold code first-order 
 
 ## 4. Results
 
-Generated (`summary.md`, `comparison.md`):
+Headline, generated (`answers_wide.md`, `runs/answers/wide.tsv`): 10 frozen prompts per length, each sent once per
+server, 3 servers per configuration; "refusals" counts answers that open with a refusal; the last column is the share
+of answers whose first 64 tokens equal the upstream path's answer to the same prompt.
+
+| configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
+|---|---|---|---|---|---|---|---|
+| round-4 final set | 4K | 30 | 234.5 | 2.425 | 3 | 30 | 0/30 |
+| round-4 final set | 16K | 30 | 234.4 | 2.474 | 0 | 30 | 1/30 |
+| round-2 final set | 4K | 30 | 236.6 | 2.493 | 3 | 30 | 0/30 |
+| round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
+| round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
+| round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
+| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+
+The refusals of the branch's flag sets are all one 4K prompt (seed 1), on every server; the round-4 final set passes
+the refusal gate against the upstream path with that one borderline prompt (a first-token near-tie, below). A
+30-prompt check is under way.
+
+Two-prompt benchmark (seeds 0 and 1 per length), generated (`summary.md`, `comparison.md`); the 4K column is
+superseded, the 16K column is valid:
 
 | engine | 4K decode tok/s | 16K decode tok/s | measurement |
 |---|---|---|---|
@@ -267,10 +289,13 @@ Generated (`summary.md`, `comparison.md`):
     changes the draft acceptance of the rest of the request.
   - The 24-run spread of the round-4 final set is 241.7-274.8 tok/s at 4K, while its replay time stays within
     9.49-9.63 ms.
-  - Each run sends the 4K prompt twice. The second request is served from the prefix cache and, with this branch's
-    flag sets, answers with a refusal that drafts much better (about 3.0 against 2.5 tokens per step), so half of each
-    4K number comes from that text. Its wording moves with small numerical changes: the two round-4 pools (266.6 and
-    257.4 tok/s at 4K) differ mainly in that request (`lab-notes.md`).
+  - The two-prompt benchmark sends two different frozen prompts per length (seeds 0 and 1). Every flag set of this
+    branch answers the 4K seed-1 prompt with a refusal (the upstream path answers it), and the refusal drafts much
+    better (about 3.0 against 2.5 tokens per step), so half of each two-prompt 4K number comes from that text and its
+    wording moves with small numerical changes (the two round-4 pools, 266.6 and 257.4 tok/s at 4K, differ mainly in
+    that prompt). The switch that flips it is TSW7_TOPK_TRITON (prefill MoE routing through an exact Triton top-k);
+    with it on, other small numerical changes flip it as well, so it is a first-token near-tie, not a cache or state
+    bug (`lab-notes.md`, `bench_round4.txt`).
   - The 4K and 16K numbers come from one prompt each. A change that is not bitwise identical can flip the first
     greedy token and move every run onto another, equally correct continuation with a different acceptance (round 4
     saw 4K tokens per step move by 6-14% this way). Such changes are also checked over 100 GSM8K questions on 3

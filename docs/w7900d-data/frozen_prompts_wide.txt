@@ -1,0 +1,22 @@
+# Frozen benchmark prompts of the wide set (strata_benchmarks prompts/Qwen4-v2/english): file, input tokens, text sha256 prefix.
+# Seeds 0-2 ship with the benchmark; seeds 3-9 were frozen with tools/w7900d/bench/freeze_more_prompts.py.
+4096-r0.json 4096 6e71a9eab16fd01f
+4096-r1.json 4096 3c898adb891a5cdf
+4096-r2.json 4096 632ca4bb50f2cfce
+4096-r3.json 4096 86df07d16ae84b99
+4096-r4.json 4096 a70d29e6bb482c98
+4096-r5.json 4096 2c2ff355005f4376
+4096-r6.json 4096 7d4e1b3c951c6226
+4096-r7.json 4096 015858b48e6c9d78
+4096-r8.json 4096 26233b36fade8971
+4096-r9.json 4096 389ff3328c6b7c8c
+16384-r0.json 16384 327bb311a17c7702
+16384-r1.json 16384 43f8b454ae980b50
+16384-r2.json 16384 5bdec2bd92fe4af8
+16384-r3.json 16384 cf91f7b858158dc4
+16384-r4.json 16384 2c67aaf90806227b
+16384-r5.json 16384 ee594b4cfe7a5d8d
+16384-r6.json 16384 b4ccdf6d15eddd65
+16384-r7.json 16384 256d5061b956c4d5
+16384-r8.json 16384 e6605860b8972edb
+16384-r9.json 16384 6050b91419d5b3aa
