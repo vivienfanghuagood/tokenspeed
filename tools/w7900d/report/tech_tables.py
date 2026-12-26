@@ -91,7 +91,8 @@ out += [
 # Same-card comparison.
 stock = arm("baselines", "stock")
 final = arm("final_round2", "f")
-final4 = arm("rfive", "b", "finalfour", "f")
+final4a = arm("rfive", "b", "finalfour", "f")
+final4 = arm("asii", "b", "finalfive", "f")
 eng = {}
 for r in csv.DictReader((data / "other_engines_same_card.tsv").open(), delimiter="\t"):
     eng.setdefault((r["engine"], int(r["prompt"])), []).append(float(r["decode_tok_s"]))
@@ -124,7 +125,13 @@ rows = [
         f"{final[0]} runs, client-side",
     ),
     (
-        "tokenspeed, this branch (round-4 final set)",
+        "tokenspeed, this branch (round-4 set with QSA_AS=64:4)",
+        final4a[2],
+        final4a[3],
+        f"{final4a[0]} runs, client-side",
+    ),
+    (
+        "tokenspeed, this branch (round-4 final set, QSA_AS2=192)",
         final4[2],
         final4[3],
         f"{final4[0]} runs, client-side",

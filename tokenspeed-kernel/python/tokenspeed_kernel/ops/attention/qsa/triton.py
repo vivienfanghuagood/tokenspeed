@@ -2458,6 +2458,8 @@ def _triton_qsa_sparse_attention_kernel(
     as_thr=0,
     split_len_lo=0,
     ns_lo=0,
+    AS2: tl.constexpr = False,
+    as_p=0,
 ):
     row = tl.program_id(0)
     kv_head = tl.program_id(1)
@@ -2489,6 +2491,20 @@ def _triton_qsa_sparse_attention_kernel(
             if split >= ns_lo:
                 return
             split_len = split_len_lo
+    if AS2:
+        # TSW7_QSA_AS2=P: splits per (row, KV head) from the kept-row count, aiming at about P programs in flight; the
+        # grid carries the largest count and the programs past this step's count exit. The merge uses the same rule.
+        live2 = tl.load(TM).to(tl.int32)
+        for _r in range(1, tl.num_programs(0)):
+            live2 += tl.load(TM + _r).to(tl.int32)
+        want = tl.minimum(
+            tl.maximum(as_p // (tl.maximum(live2, 1) * tl.num_programs(1)), 1),
+            num_splits,
+        )
+        # At least two key blocks per split: one-block splits only move work into the merge.
+        split_len = tl.maximum(tl.cdiv(tl.cdiv(width, want), BLOCK_N), 2) * BLOCK_N
+        if split >= tl.cdiv(width, split_len):
+            return
 
     heads = tl.arange(0, GROUP_PAD)
     head_mask = heads < GROUP
@@ -2754,6 +2770,11 @@ def _triton_qsa_sparse_attention_merge_kernel(
     AS: tl.constexpr = False,
     as_thr=0,
     ns_lo=0,
+    AS2: tl.constexpr = False,
+    as_p=0,
+    width=0,
+    kv_heads=1,
+    BLOCK_N: tl.constexpr = 1,
 ):
     row = tl.program_id(0)
     head = tl.program_id(1)
@@ -2774,6 +2795,16 @@ def _triton_qsa_sparse_attention_merge_kernel(
             live += tl.load(TM + _r).to(tl.int32)
         if live > as_thr:
             used = ns_lo
+    if AS2:
+        live2 = tl.load(TM).to(tl.int32)
+        for _r in range(1, tl.num_programs(0)):
+            live2 += tl.load(TM + _r).to(tl.int32)
+        want = tl.minimum(
+            tl.maximum(as_p // (tl.maximum(live2, 1) * kv_heads), 1), num_splits
+        )
+        used = tl.cdiv(
+            width, tl.maximum(tl.cdiv(tl.cdiv(width, want), BLOCK_N), 2) * BLOCK_N
+        )
     lse_max = float("-inf")
     for split in range(used):
         lse_max = tl.maximum(lse_max, tl.load(partial_lse + base + split))
@@ -2891,6 +2922,26 @@ def triton_qsa_sparse_attention(
         and _os.environ.get("TSW7_QSA_LASTMERGE") != "1"
     )
     split_len_lo, ns_lo, as_thr = split_len, num_splits, 0
+    _as2 = int(_os.environ.get("TSW7_QSA_AS2", 0) or 0)
+    _tsw7_as2 = (
+        _as2 > 0
+        and not _tsw7_as
+        and _tsw7_tm is not None
+        and num_splits > 1
+        and _os.environ.get("TSW7_QSA_LASTMERGE") != "1"
+    )
+    if _tsw7_as2:
+        # Grid for the largest split count (one kept row); the kernel picks this step's count.
+        split_len = (
+            max(
+                triton.cdiv(
+                    triton.cdiv(width, max(_as2 // num_kv_heads, num_splits)), _bn
+                ),
+                2,
+            )
+            * _bn
+        )
+        num_splits = triton.cdiv(width, split_len)
     if _tsw7_as:
         _hi, as_thr = (int(x) for x in _as.split(":"))
         split_len = triton.cdiv(triton.cdiv(width, max(_hi, num_splits)), _bn) * _bn
@@ -3013,6 +3064,8 @@ def triton_qsa_sparse_attention(
         as_thr=as_thr,
         split_len_lo=split_len_lo,
         ns_lo=ns_lo,
+        AS2=_tsw7_as2,
+        as_p=_as2,
         num_warps=_nw,
         num_stages=_ns,
     )
@@ -3047,6 +3100,11 @@ def triton_qsa_sparse_attention(
             AS=_tsw7_as,
             as_thr=as_thr,
             ns_lo=ns_lo,
+            AS2=_tsw7_as2,
+            as_p=_as2,
+            width=width,
+            kv_heads=num_kv_heads,
+            BLOCK_N=_bn,
             num_warps=1,
         )
     return output

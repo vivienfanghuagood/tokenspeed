@@ -1,0 +1,13 @@
+run	arm	gpu	prompts	tokens	chunks	tok_per_chunk	decode_tok_s
+mpasii-a1-g1	a	1	100	17122	3652	4.688	407.0
+mpasii-a1-g3	a	3	100	16896	3534	4.781	413.1
+mpasii-a2-g2	a	2	100	17012	3550	4.792	414.8
+mpasii-b1-g2	b	2	100	17036	3607	4.723	409.8
+mpasii-b2-g1	b	1	100	16813	3552	4.733	411.4
+mpasii-b2-g3	b	3	100	17054	3624	4.706	409.5
+mpasiib-a1-g2	a	2	100	16924	3588	4.717	409.7
+mpasiib-a2-g1	a	1	100	17036	3571	4.771	414.1
+mpasiib-a2-g3	a	3	100	16903	3565	4.741	411.6
+mpasiib-b1-g1	b	1	100	16959	3563	4.760	413.8
+mpasiib-b1-g3	b	3	100	17028	3581	4.755	414.3
+mpasiib-b2-g2	b	2	100	17109	3587	4.770	413.7

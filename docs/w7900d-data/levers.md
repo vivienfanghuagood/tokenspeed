@@ -33,4 +33,5 @@
 | batch: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS + RMSG_BR (vs round-2 final) | rfour | 12/12 | 9.762 -> 9.488 | -0.274 | 250.4 -> 221.7 | 233.8 -> 233.4 | 0.186 -> 0.188 | 9.896 -> 9.589 | 2.607 -> 2.245 | RMSG_BR dropped |
 | SEL3_SLOTS (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS) | bisect | 6/6 | 9.635 -> 9.638 | +0.003 | 268.9 -> 275.4 | 230.6 -> 238.8 | 0.187 -> 0.190 | 9.716 -> 9.694 | 2.720 -> 2.797 | kept |
 | RMSG_BR (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS) | bisect | 6/6 | 9.635 -> 9.588 | -0.047 | 268.9 -> 222.4 | 230.6 -> 236.7 | 0.187 -> 0.187 | 9.716 -> 9.668 | 2.720 -> 2.258 | dropped (acceptance) |
-| round-4 final set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final) | rfive | 12/12 | 9.787 -> 9.596 | -0.191 | 252.8 -> 265.6 | 233.6 -> 235.5 | 0.188 -> 0.187 | 9.893 -> 9.702 | 2.611 -> 2.692 | kept |
+| round-4 set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final) | rfive | 12/12 | 9.787 -> 9.596 | -0.191 | 252.8 -> 265.6 | 233.6 -> 235.5 | 0.188 -> 0.187 | 9.893 -> 9.702 | 2.611 -> 2.692 | kept |
+| QSA_AS2=192 instead of QSA_AS=64:4 (on the round-4 set) | asii | 12/12 | 9.573 -> 9.541 | -0.032 | 261.8 -> 252.4 | 235.1 -> 237.4 | 0.190 -> 0.188 | 9.690 -> 9.637 | 2.668 -> 2.572 | kept (round-4 final set) |

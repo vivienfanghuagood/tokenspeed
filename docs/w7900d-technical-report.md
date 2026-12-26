@@ -1,9 +1,10 @@
 # 250+ tok/s single-user decode of Qwen4-35B-A3B on one Radeon PRO W7900D
 
-This report explains how tokenspeed reaches 266.6 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one Radeon
-PRO W7900D (gfx1100, RDNA3), 24-run mean of the round-4 set. It covers the core techniques and what each one
-contributes. The per-technique numbers in section 3 were measured on the round-2 set (257.1 tok/s); section 3.7 adds
-the round-4 changes.
+This report explains how tokenspeed reaches 250+ tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one Radeon
+PRO W7900D (gfx1100, RDNA3): 257.4 tok/s at 4K and 238.9 at 16K for the round-4 final set (24-run means; a round-4
+variant measures 266.6 at 4K, see section 4). It covers the core techniques and what each one contributes. The
+per-technique numbers in section 3 were measured on the round-2 set (257.1 tok/s); section 3.7 adds the round-4
+changes.
 
 Every number comes from a file in [`w7900d-data/`](./w7900d-data/README.md). The tables marked "generated" are copied
 from the output of `tools/w7900d/report/regen.sh`, which rebuilds them, and the figures, from the raw files.
@@ -224,17 +225,18 @@ About 600 kernels per step make the command processor and cold code first-order 
   - The drafter attention is one launch with K/V prefetch and a last-arriver merge: 31.8 -> 17.3 µs.
   - The attention output gate runs inside the QSA merge kernel.
 
-### 3.7 Round-4 additions (-0.19 ms per step)
+### 3.7 Round-4 additions (-0.24 ms per step)
 
 - **Fewer launches, bitwise equal.** The drafter's finishing conv joins the next residual + RMSNorm and two two-op
   drafter tails become one launch each (`TSW7_DCONV_FUSE`, `TSW7_GLUE2`); hc3 writes the DFlash tap row as a second
   output (`TSW7_TAP_HC3`); the select3 top-k writes the physical KV slots itself (`TSW7_SEL3_SLOTS`).
-- **Sparse attention split count from the kept rows** (`TSW7_QSA_AS=64:4`). After the confidence cut only 2-4 of the
+- **Sparse attention split count from the kept rows** (`TSW7_QSA_AS2=192`). After the confidence cut only 2-4 of the
   8 verify rows usually stay, which leaves 52-78 programs with long serial loops. The kernel now reads the kept-row
-  count and uses 33 splits of 64 slots instead of 13 of 160 when 4 or fewer rows stay: 38.7 -> 29.2 µs at 2 kept
-  rows, 40.3 -> 38.6 at 3 (but slower at exactly 4: 42.9 -> 49.2).
-- A/B against the round-2 set (`runs/rfive.tsv`, 12 vs 12): step period 9.893 -> 9.702 ms. Acceptance over 100 GSM8K
-  questions x 3 servers is unchanged (4.710 vs 4.720 tokens per step, `multi_prompt.md`).
+  count and picks the split count so that about 192 programs run: 38.8 -> 29.1 µs at 2 kept rows, 40.5 -> 34.7 at 3,
+  42.8 -> 37.2 at 4.
+- A/B (`runs/rfive.tsv`, `runs/asii.tsv`, 12 vs 12 each): step period 9.893 -> 9.702 ms for the launch removals plus a
+  first two-level split switch, then 9.690 -> 9.637 ms for the kept-row rule above. Acceptance over 100 GSM8K
+  questions per server is unchanged (4.710 vs 4.720 and 4.748 vs 4.741 tokens per step, `multi_prompt.md`).
 
 ## 4. Results
 
@@ -250,11 +252,11 @@ Generated (`summary.md`, `comparison.md`):
 | Crimson | 211.0 | 218.5 | 3 requests, server-side |
 | Carnelian v2026.12.8 (best mode: iq4xs-mtp) | 163.4 | 156.4 | 3 requests, server-side |
 
-- **Step time.** The round-4 set averages 9.592 ms per replay over 24 runs (9.48-9.69); the round-2 set 9.767 ms
-  (9.67-9.83).
+- **Step time.** The round-4 final set averages 9.549 ms per replay over 24 runs (9.49-9.63); the round-2 set
+  9.767 ms (9.67-9.83).
 - **Accuracy gates.**
-  - GSM8K (first 300 test problems, greedy): 288-289/300 in 5 runs of the round-4 set and 288-289 in 5 runs of the
-    round-2 set (`gsm_round4.txt`, `gsm_round2_final.txt`). The earlier configurations range 287-290 (`gsm_*.txt`).
+  - GSM8K (first 300 test problems, greedy): 288-290/300 in 5 runs of the round-4 final set and 288-289 in 5 runs of
+    the round-2 set (`gsm_round4.txt`, `gsm_round2_final.txt`). The earlier configurations range 287-290 (`gsm_*.txt`).
   - Long-context retrieval: every benchmark request must quote three reference numbers planted in its prompt. All
     810 requests at 4K and all 810 at 16K pass (`summary.md`).
 - **Method.**
@@ -263,7 +265,12 @@ Generated (`summary.md`, `comparison.md`):
   - A/B comparisons alternate arms on 3 GPUs (off, on, on, off). Decisions use the step time, because the 4K tok/s
     of a single run varies by about ±15%. Greedy decoding with fp32 atomics occasionally flips a near-tied token and
     changes the draft acceptance of the rest of the request.
-  - The 24-run spread of the round-4 set is 244.0-288.6 tok/s at 4K, while its replay time stays within 9.48-9.69 ms.
+  - The 24-run spread of the round-4 final set is 241.7-274.8 tok/s at 4K, while its replay time stays within
+    9.49-9.63 ms.
+  - Each run sends the 4K prompt twice. The second request is served from the prefix cache and, with this branch's
+    flag sets, answers with a refusal that drafts much better (about 3.0 against 2.5 tokens per step), so half of each
+    4K number comes from that text. Its wording moves with small numerical changes: the two round-4 pools (266.6 and
+    257.4 tok/s at 4K) differ mainly in that request (`lab-notes.md`).
   - The 4K and 16K numbers come from one prompt each. A change that is not bitwise identical can flip the first
     greedy token and move every run onto another, equally correct continuation with a different acceptance (round 4
     saw 4K tokens per step move by 6-14% this way). Such changes are also checked over 100 GSM8K questions on 3

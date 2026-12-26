@@ -40,7 +40,11 @@ ARMS = {
         "s": "+ QSA_AS=64:4",
         "t": "+ TAP_HC3",
     },
-    "mpfinal": {"a": "round-2 final", "b": "+ round-4 final set"},
+    "mpfinal": {"a": "round-2 final", "b": "+ round-4 set with QSA_AS=64:4"},
+    "mpasii": {
+        "a": "round-4 set with QSA_AS=64:4",
+        "b": "same with QSA_AS2=192 instead",
+    },
 }
 print(
     "| experiment | arm | configuration | servers | tokens/step (each server) | tokens/step mean | decode tok/s mean |"

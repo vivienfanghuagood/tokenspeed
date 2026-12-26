@@ -16,9 +16,15 @@ GSM 292/300 tokens 56994 truncated 0
 GSM 290/300 tokens 56421 truncated 0
 GSM 290/300 tokens 57298 truncated 0
 GSM 287/300 tokens 56846 truncated 0
-# round-4 final set: + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS SEL3_SLOTS
+# round-4 set with QSA_AS=64:4: + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS SEL3_SLOTS
 GSM 288/300 tokens 57705 truncated 0
 GSM 289/300 tokens 57205 truncated 0
 GSM 289/300 tokens 57334 truncated 0
 GSM 288/300 tokens 57067 truncated 0
 GSM 288/300 tokens 57319 truncated 0
+# round-4 final set with QSA_AS2=192 instead of QSA_AS=64:4
+GSM 289/300 tokens 58489 truncated 0
+GSM 288/300 tokens 58395 truncated 0
+GSM 289/300 tokens 57981 truncated 0
+GSM 290/300 tokens 58006 truncated 0
+GSM 288/300 tokens 58033 truncated 0

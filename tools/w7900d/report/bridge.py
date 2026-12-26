@@ -183,11 +183,18 @@ LEVERS = [
         "dropped (acceptance)",
     ),
     (
-        "round-4 final set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final)",
+        "round-4 set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final)",
         "rfive",
         "a",
         "b",
         "kept",
+    ),
+    (
+        "QSA_AS2=192 instead of QSA_AS=64:4 (on the round-4 set)",
+        "asii",
+        "a",
+        "b",
+        "kept (round-4 final set)",
     ),
 ]
 

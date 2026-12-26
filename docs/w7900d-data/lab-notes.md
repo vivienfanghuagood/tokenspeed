@@ -193,6 +193,17 @@ multi-prompt: runs/multi_prompt/)
   SEL3_SLOTS 4.743, TAP_HC3 4.742, DCONV+GLUE2 4.734, BN16/NW2 4.690, RMSG_BR 4.663 -> RMSG_BR and BN16/NW2 dropped.
 - GSM (300, greedy; gsm_round4.txt): base 289/289/288/289 (+ 288 in round 2); rfour batch 286/292/290/290/287;
   final set 288/289/289/288/288; smallfuse + BN16/NW2 + AS 285/287/289.
+- TSW7_QSA_AS2=P (bench_round4.txt): splits per (row, KV head) from the kept-row count so that about P programs run,
+  at least 2 key blocks per split. Default tile, P=192: 25.6 / 29.1 / 34.7 / 37.2 / 42.7 us at 1-5 kept rows vs
+  AS=64:4 25.6 / 29.3 / 38.4 / 49.6 / 45.2 (the fixed 64-slot splits overfill the GPU at 3-4 kept rows).
+  In the model (asii, 12 vs 12 on the round-4 set): period 9.690 -> 9.637 (t 3.6); multi-prompt 6 vs 6 servers
+  4.748 -> 4.741 tokens/step, decode 411.7 -> 412.1 tok/s; GSM 289/288/289/290/288 -> replaces AS (round-4 final set).
+- Benchmark composition (4K): r0 (cold prefill) answers the audit prompt; r1 (same prompt, served from the prefix cache)
+  answers "I cannot fulfill the request ..." in every run of this branch's flag sets, while the upstream path and
+  the no-speculation baseline answer it (probably because r1's uncached tail runs through the quantized small-M
+  kernels instead of the prefill GEMMs; not verified). The refusal drafts much
+  better (3.1 vs 2.5 tokens/step), and its continuation moves with numerics: AS vs AS2 r0 240.1 vs 239.4 tok/s,
+  r1 289.9 vs 275.3. The 24-run 4K pools (AS 266.6, AS2 257.4) differ by that request.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

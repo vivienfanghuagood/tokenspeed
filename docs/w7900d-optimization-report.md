@@ -63,7 +63,8 @@ Generated (`w7900d-data/summary.md`, pooled rows):
 | start of day (W4V off) | 6 | 10.980 (10.95-11.04) | 231.0 (220.3-246.3) | 207.4 |
 | final configuration | 24 | 10.001 (9.93-10.05) | 249.4 (207.7-279.7) | 228.0 |
 | round-2 final configuration (section 9) | 24 | 9.767 (9.67-9.83) | 257.1 (234.3-277.3) | 230.4 |
-| round-4 final configuration (section 11) | 24 | 9.592 (9.48-9.69) | 266.6 (244.0-288.6) | 236.8 |
+| round-4 set with QSA_AS=64:4 (section 11) | 24 | 9.592 (9.48-9.69) | 266.6 (244.0-288.6) | 236.8 |
+| round-4 final configuration (section 11) | 24 | 9.549 (9.49-9.63) | 257.4 (241.7-274.8) | 238.9 |
 
 The final pool contains every run of the final flag set: `final2` (3 arms × 3 GPUs), the "on" arm of `conv_fuse`,
 the "off" arm of `hc3_gs2` and the 0.25 arm of `dconf_sweep4_partial`.
@@ -245,7 +246,8 @@ A single 256-token request therefore samples one trajectory out of many. Two con
 | final set, the tree used for the measurements, same day as the fresh-checkout runs | fresh_clone_check.txt | 287/300 |
 | round 2: + hc3, eager-trim and drafter fusions (before PUBLISH/REPEAT) | gsm_round2_drafterfuse.txt | 288/300 |
 | round-2 final set | gsm_round2_final.txt | 288/300 |
-| round-4 final set (5 runs) | gsm_round4.txt | 288, 289, 289, 288, 288 /300 |
+| round-4 set with QSA_AS=64:4 (5 runs) | gsm_round4.txt | 288, 289, 289, 288, 288 /300 |
+| round-4 final set (5 runs) | gsm_round4.txt | 289, 288, 289, 290, 288 /300 |
 
 The band 287-290 is the run-to-run spread of the same mechanism as section 5. The fresh checkout and the
 measured tree score the same on the same day.
@@ -417,14 +419,21 @@ None of the three landed, so the round-2 final set and its 24-run number (sectio
 
 Goal: beyond 257 tok/s. Candidates were MoE efficiency, the serial latency in hc3 and out_proj, and the kernel count.
 The same rules apply (ABBA, n >= 6, GSM8K and retrieval gates), plus from this round the multi-prompt acceptance check
-of section 1.
+of section 1: a change that is not bitwise identical is kept on its step period and on unchanged multi-prompt
+acceptance, and the single-prompt 4K/16K numbers are reported next to it.
 
-Result (generated, `w7900d-data/summary.md`, pooled rows; `rfive` arm b + `finalfour`):
+Result (generated, `w7900d-data/summary.md`, pooled rows; `round4_as` = `rfive` arm b + `finalfour`, `round4_final` =
+`asii` arm b + `finalfive`):
 
 | pooled set | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
 |---|---|---|---|---|
 | round2_final | 24 | 9.767 (9.67-9.83) | 257.1 (234.3-277.3) | 230.4 |
-| round4_final | 24 | 9.592 (9.48-9.69) | 266.6 (244.0-288.6) | 236.8 |
+| round4_as | 24 | 9.592 (9.48-9.69) | 266.6 (244.0-288.6) | 236.8 |
+| round4_final | 24 | 9.549 (9.49-9.63) | 257.4 (241.7-274.8) | 238.9 |
+
+The round-4 final set has the shortest step (9.549 ms replay against 9.767 in round 2, -2.2%) and the best 16K
+number. Its 4K number is lower than that of the QSA_AS variant because of the benchmark's second 4K request (see
+"Benchmark composition" below), not because of a slower step or lower acceptance.
 
 Levers (generated, `w7900d-data/levers.md`):
 
@@ -439,14 +448,17 @@ Levers (generated, `w7900d-data/levers.md`):
 | batch: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS + RMSG_BR (vs round-2 final) | rfour | 12/12 | 9.762 -> 9.488 | -0.274 | 250.4 -> 221.7 | 233.8 -> 233.4 | 0.186 -> 0.188 | 9.896 -> 9.589 | 2.607 -> 2.245 | RMSG_BR dropped |
 | SEL3_SLOTS (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS) | bisect | 6/6 | 9.635 -> 9.638 | +0.003 | 268.9 -> 275.4 | 230.6 -> 238.8 | 0.187 -> 0.190 | 9.716 -> 9.694 | 2.720 -> 2.797 | kept |
 | RMSG_BR (on DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS) | bisect | 6/6 | 9.635 -> 9.588 | -0.047 | 268.9 -> 222.4 | 230.6 -> 236.7 | 0.187 -> 0.187 | 9.716 -> 9.668 | 2.720 -> 2.258 | dropped (acceptance) |
-| round-4 final set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final) | rfive | 12/12 | 9.787 -> 9.596 | -0.191 | 252.8 -> 265.6 | 233.6 -> 235.5 | 0.188 -> 0.187 | 9.893 -> 9.702 | 2.611 -> 2.692 | kept |
+| round-4 set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final) | rfive | 12/12 | 9.787 -> 9.596 | -0.191 | 252.8 -> 265.6 | 233.6 -> 235.5 | 0.188 -> 0.187 | 9.893 -> 9.702 | 2.611 -> 2.692 | kept |
+| QSA_AS2=192 instead of QSA_AS=64:4 (on the round-4 set) | asii | 12/12 | 9.573 -> 9.541 | -0.032 | 261.8 -> 252.4 | 235.1 -> 237.4 | 0.190 -> 0.188 | 9.690 -> 9.637 | 2.668 -> 2.572 | kept (round-4 final set) |
 
 Multi-prompt acceptance (generated, `w7900d-data/multi_prompt.md`; 100 GSM8K questions per server, one at a time):
 
 | experiment | arm | configuration | servers | tokens/step (each server) | tokens/step mean | decode tok/s mean |
 |---|---|---|---|---|---|---|
+| mpasii | a | round-4 set with QSA_AS=64:4 | 6 | 4.688, 4.781, 4.792, 4.717, 4.771, 4.741 | 4.748 | 411.7 |
+| mpasii | b | same with QSA_AS2=192 instead | 6 | 4.723, 4.733, 4.706, 4.760, 4.755, 4.770 | 4.741 | 412.1 |
 | mpfinal | a | round-2 final | 3 | 4.742, 4.686, 4.703 | 4.710 | 405.5 |
-| mpfinal | b | + round-4 final set | 3 | 4.702, 4.731, 4.728 | 4.720 | 409.2 |
+| mpfinal | b | + round-4 set with QSA_AS=64:4 | 3 | 4.702, 4.731, 4.728 | 4.720 | 409.2 |
 | mpflag | a | round-2 final | 3 | 4.695, 4.737, 4.732 | 4.721 | 407.2 |
 | mpflag | d | + DCONV_FUSE + GLUE2 | 3 | 4.740, 4.743, 4.718 | 4.734 | 409.0 |
 | mpflag | e | + SEL3_SLOTS | 3 | 4.745, 4.744, 4.741 | 4.743 | 409.6 |
@@ -457,8 +469,8 @@ Multi-prompt acceptance (generated, `w7900d-data/multi_prompt.md`; 100 GSM8K que
 | mprompt | a | round-2 final | 3 | 4.733, 4.772, 4.723 | 4.743 | 408.3 |
 | mprompt | b | + round-4 batch incl. RMSG_BR | 3 | 4.659, 4.660, 4.638 | 4.652 | 407.1 |
 
-GSM8K (300, greedy; `gsm_round4.txt`): final set 288/289/289/288/288, round-2 final 289/289/288/289. Retrieval passes in
-every run.
+GSM8K (300, greedy; `gsm_round4.txt`): round-4 final set 289/288/289/290/288, QSA_AS variant 288/289/289/288/288,
+round-2 final 289/289/288/289. Retrieval passes in every run.
 
 ### What each round-4 lever does
 
@@ -466,20 +478,30 @@ every run.
   RMSNorm and two two-op drafter tails as one launch each; bitwise equal.
 - **TSW7_TAP_HC3**: hc3 writes the DFlash tap row (the attention input of a capture layer) as a second output, so the
   tap copy launch disappears; the tap rows equal the copied rows in all 1240 calls checked in an eager run.
-- **TSW7_QSA_AS=64:4**: the sparse attention grid carries the programs for 33 short splits (64 slots each). With 4 or
-  fewer kept rows (the DCONF confidence cut) all of them run; with more kept rows the programs past the default 13
-  splits (160 slots each) exit at once and the merge reads only those. With the default split count, 2-3 kept rows
-  give only 52-78 programs, each with a long serial loop. Bench (`bench_round4.txt`): 38.7 -> 29.2 us at 2 kept rows,
-  40.3 -> 38.6 at 3, but 42.9 -> 49.2 at exactly 4 and 0.5-1.2 us slower above 4. The threshold of 4 was chosen on
-  the BN16 tile, where it is never slower; on the default tile a threshold of 3 should do better.
 - **TSW7_SEL3_SLOTS**: the select3 block top-k writes the physical KV slots itself (column k x 4 + j is block[k] x 4 + j
   through the page table), so the slot-expansion launch disappears; bitwise equal.
+- **TSW7_QSA_AS2=192** (replaces TSW7_QSA_AS=64:4): after the DCONF confidence cut usually only 2-4 of the 8 verify rows
+  stay, and with the default 13 splits (160 slots each) that leaves 52-78 programs, each with a long serial loop. The
+  kernel now reads the kept-row count and picks the split count so that about 192 programs run (at least two key
+  blocks per split); the grid carries the largest count and the extra programs exit, and the merge applies the same
+  rule. Bench (`bench_round4.txt`): 38.3 -> 25.6 us at 1 kept row, 38.8 -> 29.1 at 2, 40.5 -> 34.7 at 3,
+  42.8 -> 37.2 at 4, 44.7 -> 42.7 at 5, within 0.8 us above that. The first version, AS=64:4, switched between two
+  fixed split counts and was 6.8 us slower than the default at exactly 4 kept rows.
+
+### Benchmark composition
+
+Each run sends the 4K prompt twice. The first request (cold prefill) answers the audit task; the second, served from
+the prefix cache, answers "I cannot fulfill the request ..." in every run of this branch's flag sets (the upstream
+path and the no-speculation baseline answer it; `lab-notes.md`). The refusal drafts much better (about 3.0 against
+2.5 tokens per step), so the run's 4K number is half a refusal, and the refusal's wording moves with small numerical
+changes: QSA_AS against QSA_AS2, the first request decodes at 240.1 against 239.4 tok/s and the second at 289.9
+against 275.3. That second request accounts for the 266.6 -> 257.4 difference between the two round-4 pools.
 
 ### Dropped in round 4
 
 - **QSA BN16/NW2 tile** (52.3 -> 39.3 us at 8 rows) and **TSW7_RMSG_BR=1** (gated RMSNorm one row per program,
-  3.13 -> 2.43 us): both are a few last bits off the default on some calls, and both lower multi-prompt acceptance
-  (4.690 and 4.663 vs 4.721 tokens per step), which costs more than their 0.01-0.05 ms per step.
+  3.13 -> 2.43 us): both are a few last bits off the default on some calls, and both lowered multi-prompt acceptance
+  (4.690 and 4.663 vs 4.721 tokens per step on 3 servers each), which costs more than their 0.01-0.05 ms per step.
 - **Union attention over the 8 verify rows**: the rows share many slots (union 1.58x one row), but the kernel is not
   bound by its gathers (every row given the same selection: 51-52 us either way).
 - **QSA software prefetch** (slower: 36.4 -> 50.2 us at 3 kept rows), **QSA last-arriver merge** (54.7 -> 56.5 us),
@@ -490,7 +512,7 @@ every run.
 
 - hc3 (78 calls, ~21 us each) and out_proj (30 calls, ~17 us) stay latency-chain bound; the cold 4.3 MB read floor of
   hc3 is ~10 us and the ideas left need in-kernel hand-offs, which cost at least a graph node on gfx1100.
-- MoE (gate_up + down ~64 us per layer in the round-2 profile) is flat across configurations; dedup and MALL prefetch did not help earlier.
-- QSA_AS with a threshold of 3 kept rows on the default tile (it avoids the 6 us loss at exactly 4 kept rows).
-- The remaining fusion candidates (indexer compress + attention prologue, score + select) are estimated at about
-  0.03-0.04 ms per step each, close to what an A/B can resolve.
+- MoE (gate_up + down ~64 us per layer in the round-2 profile) is flat across configurations; dedup and MALL prefetch
+  did not help earlier.
+- The remaining fusion candidates (indexer compress + attention prologue, score + select) and a greedy fast path in
+  the target sampler are estimated at about 0.02-0.04 ms per step each, close to what an A/B can resolve.

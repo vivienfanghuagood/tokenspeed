@@ -62,14 +62,17 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 | qsasplit | a / b / c | same a; b = a + QSA_BN=16 QSA_NW=2; c = a + QSA_AS=64:4 |
 | rfour | a / b | a = round-2 set; b = + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS=64:4 TSW7_RMSG_BR=1 TSW7_SEL3_SLOTS=1 |
 | bisect | a / b / c | a = round-2 set + DCONV_FUSE GLUE2 TAP_HC3 QSA_AS=64:4; b = a + SEL3_SLOTS; c = a + RMSG_BR=1 |
-| rfive | a / b | a = round-2 set; b = round-4 final set (+ DCONV_FUSE GLUE2 TAP_HC3 QSA_AS=64:4 SEL3_SLOTS) |
-| finalfour | f | round-4 final set, 4 runs per GPU (pooled with rfive b as `round4_final`) |
+| rfive | a / b | a = round-2 set; b = round-4 set with QSA_AS=64:4 (+ DCONV_FUSE GLUE2 TAP_HC3 QSA_AS=64:4 SEL3_SLOTS) |
+| finalfour | f | round-4 set with QSA_AS=64:4, 4 runs per GPU (pooled with rfive b as `round4_as`) |
+| asii | a / b | a = round-4 set with QSA_AS=64:4; b = same with TSW7_QSA_AS2=192 instead (round-4 final set) |
+| finalfive | f | round-4 final set, 4 runs per GPU (pooled with asii b as `round4_final`) |
 
 ## Other files
 
 - `runs/multi_prompt/*.tsv`: `tools/w7900d/bench/multi_prompt.py` runs (100 GSM8K questions one at a time, streaming,
   greedy; one row per server): `mprompt` (a = round-2 set, b = rfour batch), `mpflag` (one round-4 switch per arm),
-  `mpfinal` (a = round-2 set, b = round-4 final set). Tokens per chunk = accepted tokens per decode step.
+  `mpfinal` (a = round-2 set, b = round-4 set with QSA_AS=64:4), `mpasii` (a = that set, b = with QSA_AS2=192, the
+  round-4 final set; 6 servers per arm). Tokens per chunk = accepted tokens per decode step.
 - `bench_round4.txt`: round-4 microbenchmark outputs; `gsm_round4.txt`: round-4 GSM8K runs.
 - `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
   `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set), `round2_drafterfuse`

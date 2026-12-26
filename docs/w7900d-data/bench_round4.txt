@@ -64,3 +64,13 @@ live 5: base 44.7 ms64 57.0 as64t4 45.5 | as==(ms64,base) (False, True)
 live 6: base 46.3 ms64 61.2 as64t4 46.8 | as==(ms64,base) (False, True)
 live 8: base 50.9 ms64 76.8 as64t4 52.1 | as==(ms64,base) (False, True)
 (with BN32, width 2051: default 13 splits of 160 slots; AS high count 33 splits of 64 slots)
+
+== qsa_as2.py: TSW7_QSA_AS2=P (split count from the kept rows, ~P programs, >= 2 key blocks per split), default tile
+live 1: base 38.3 as64t4 25.6 p160 25.6 p192 25.6 p224 25.6
+live 2: base 38.8 as64t4 29.3 p160 29.0 p192 29.1 p224 29.0
+live 3: base 40.5 as64t4 38.4 p160 34.8 p192 34.7 p224 38.0
+live 4: base 42.8 as64t4 49.6 p160 40.1 p192 37.2 p224 37.3
+live 5: base 44.7 as64t4 45.2 p160 45.2 p192 42.7 p224 42.9
+live 6: base 45.9 as64t4 46.8 p160 47.0 p192 46.7 p224 45.6
+live 8: base 51.1 as64t4 51.8 p160 51.3 p192 51.4 p224 51.8
+max |diff| vs base <= 9.8e-04 for every variant (bf16 outputs; split/merge order)
