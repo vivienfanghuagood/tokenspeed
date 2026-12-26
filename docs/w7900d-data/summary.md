@@ -1,5 +1,16 @@
 | experiment | arm | runs | replay ms | decode 4K tok/s | decode 16K tok/s | accepted drafts/step (raw_acc) | between-replay ms | step period ms |
 |---|---|---|---|---|---|---|---|---|
+| ablation | base | 6 | 9.778 | 258.1 | 231.1 |  | 0.190 | 9.892 |
+| ablation | noattn | 3 | 11.030 | 217.3 | 207.8 |  | 0.187 | 11.132 |
+| ablation | nodconf | 3 | 12.057 | 226.3 | 209.9 |  | 0.190 | 12.247 |
+| ablation | nodraft | 3 | 10.317 | 227.3 | 220.5 |  | 0.190 | 10.383 |
+| ablation | nogdn | 3 | 10.847 | 232.0 | 215.8 |  | 0.190 | 10.989 |
+| ablation | nogemv | 3 | 33.463 | 73.9 | 69.6 |  | 0.197 | 33.636 |
+| ablation | nohc | 3 | 14.317 | 190.5 | 153.3 |  | 0.193 | 14.416 |
+| ablation | noisa | 3 | 11.877 | 223.7 | 195.3 |  | 0.210 | 12.040 |
+| ablation | nomoe | 3 | 15.197 | 166.8 | 168.1 |  | 0.190 | 15.368 |
+| baselines | nospec | 2 | 7.030 | 137.9 | 136.9 |  |  | 7.224 |
+| baselines | stock | 2 |  | 60.7 | 65.0 |  |  |  |
 | conv_fuse | off | 6 | 10.097 | 245.7 | 227.2 |  |  |  |
 | conv_fuse | on | 6 | 10.012 | 247.0 | 227.7 |  |  |  |
 | dconf_fused | off | 6 | 10.298 | 249.5 | 218.8 |  |  |  |
@@ -77,5 +88,5 @@
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 742 | 742 |
-| 16K prompts, all experiments | 742 | 742 |
+| 4K prompts, all experiments | 810 | 810 |
+| 16K prompts, all experiments | 810 | 810 |

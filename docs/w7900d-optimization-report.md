@@ -245,8 +245,8 @@ asks for them before the code task. Generated (`summary.md`), over all A/B runs 
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 682 | 682 |
-| 16K prompts, all experiments | 682 | 682 |
+| 4K prompts, all experiments | 810 | 810 |
+| 16K prompts, all experiments | 810 | 810 |
 
 Speculative decoding with a greedy verify cannot change the output for a draft-side change (DVOCAB, DCONF,
 TAPCOPY). Those levers can only change acceptance, which the tables above measure. The kernel changes in the

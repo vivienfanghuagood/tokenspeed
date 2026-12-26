@@ -1,0 +1,110 @@
+== decode window: kernels 12062 gpu_busy_ms 195.6 span_ms 306.8 steps 20.0
+    49.64 ms  25.4% n=  1870 avg=    26.5us  w4v_kernel.kd
+    32.58 ms  16.7% n=  1560 avg=    20.9us  hc3_kernel.kd
+    32.19 ms  16.5% n=   800 avg=    40.2us  moe_gu2s_kernel.kd
+    19.14 ms   9.8% n=   800 avg=    23.9us  moe_down2s_kernel.kd
+     9.43 ms   4.8% n=   600 avg=    15.7us  _gdn_verify_kernel.kd
+     8.92 ms   4.6% n=   432 avg=    20.6us  w4a8f_kernel.kd
+     8.63 ms   4.4% n=   201 avg=    43.0us  _triton_qsa_sparse_attention_kernel.kd
+     8.18 ms   4.2% n=   800 avg=    10.2us  route_kernel.kd
+     3.12 ms   1.6% n=   601 avg=     5.2us  _rmsnorm_gated_rows_kernel.kd
+     2.88 ms   1.5% n=   201 avg=    14.3us  _sel3_kernel.kd
+     2.81 ms   1.4% n=   291 avg=     9.7us  w8a8f_kernel.kd
+     1.13 ms   0.6% n=   105 avg=    10.8us  _dattn_kernel.kd
+     1.13 ms   0.6% n=   201 avg=     5.6us  _qwen4_exp_qsa_compress_and_store_kernel.kd
+     1.05 ms   0.5% n=   201 avg=     5.2us  _qwen4_exp_qsa_score_blocks_kernel.kd
+     1.00 ms   0.5% n=   420 avg=     2.4us  _grouped_conv_kernel.kd
+     0.93 ms   0.5% n=   311 avg=     3.0us  _gqa_prologue_kernel.kd
+     0.91 ms   0.5% n=   201 avg=     4.5us  _triton_qsa_sparse_attention_merge_kernel.kd
+     0.87 ms   0.4% n=    60 avg=    14.5us  hc_mix_kernel.kd
+     0.84 ms   0.4% n=   292 avg=     2.9us  __amd_rocclr_copyBuffer.kd
+     0.76 ms   0.4% n=    10 avg=    75.8us  Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT96x96x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_D
+     0.72 ms   0.4% n=   257 avg=     2.8us  _rmsnorm_kernel.kd
+     0.69 ms   0.4% n=    40 avg=    17.2us  gdn_retained_round_kernel.kd
+     0.50 ms   0.3% n=   201 avg=     2.5us  _qwen4_exp_qsa_selected_slots_kernel.kd
+     0.45 ms   0.2% n=     2 avg=   226.6us  moe_gu2_kernel.kd
+     0.36 ms   0.2% n=    20 avg=    17.8us  bf16m_kernel.kd
+     0.33 ms   0.2% n=    21 avg=    15.9us  _vocab_shard_topk_kernel.kd
+     0.28 ms   0.1% n=   107 avg=     2.6us  _silu_and_mul_kernel.kd
+     0.26 ms   0.1% n=    21 avg=    12.2us  _score_edges_kernel.kd
+     0.25 ms   0.1% n=    21 avg=    11.7us  _top_k_top_p_candidates_stage1_kernel.kd
+     0.24 ms   0.1% n=   102 avg=     2.4us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::T
+     0.24 ms   0.1% n=     2 avg=   119.9us  moe_down2_kernel.kd
+     0.24 ms   0.1% n=    20 avg=    11.8us  _prep_tape_kernel.kd
+     0.23 ms   0.1% n=    21 avg=    11.1us  _top_k_top_p_gumbel_stage2_kernel.kd
+     0.19 ms   0.1% n=   100 avg=     1.9us  _tsw7_tap_copy_kernel.kd
+     0.17 ms   0.1% n=     7 avg=    24.9us  Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT32x32x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_D
+     0.16 ms   0.1% n=     2 avg=    81.9us  _zero_page_groups_kernel.kd
+     0.16 ms   0.1% n=    21 avg=     7.4us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_
+     0.15 ms   0.1% n=    21 avg=     7.3us  _vocab_topk_merge_kernel.kd
+     0.14 ms   0.1% n=    20 avg=     7.2us  _ple_host_gather_kernel.kd
+     0.13 ms   0.1% n=    21 avg=     6.4us  _dflash2_sample_path_kernel.kd
+     0.13 ms   0.1% n=    20 avg=     6.5us  _repeat_cols_kernel.kd
+     0.13 ms   0.1% n=    40 avg=     3.2us  _grouped_gemma_rmsnorm_kernel.kd
+     0.12 ms   0.1% n=    41 avg=     3.0us  _vocab_shard_embedding_kernel.kd
+     0.12 ms   0.1% n=    20 avg=     5.9us  void at::native::(anonymous namespace)::indexSelectSmallIndex<int, long, unsigned int, 2, 2, -2>(at::cuda::det
+     0.12 ms   0.1% n=    20 avg=     5.8us  void at::native::(anonymous namespace)::indexSelectSmallIndex<bool, long, unsigned int, 1, 1, -2>(at::cuda::de
+     0.12 ms   0.1% n=    40 avg=     2.9us  _copy_state_rows_kernel.kd
+     0.11 ms   0.1% n=    20 avg=     5.7us  _ple_conv_state_kernel.kd
+     0.11 ms   0.1% n=    41 avg=     2.6us  _decode_tables_kernel.kd
+     0.10 ms   0.1% n=    22 avg=     4.7us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_
+     0.10 ms   0.1% n=    23 avg=     4.5us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_
+     0.10 ms   0.1% n=    21 avg=     4.8us  _apply_stop_conditions_kernel.kd
+     0.09 ms   0.0% n=    20 avg=     4.7us  _ple_page_gather_pair_kernel.kd
+     0.09 ms   0.0% n=    24 avg=     3.8us  _gated_residual_combine_norm_kernel.kd
+     0.09 ms   0.0% n=    20 avg=     4.4us  _ple_gate_norm_kernel.kd
+     0.08 ms   0.0% n=     2 avg=    41.6us  Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT64x160x32_MI16x16x1_SN_LDSB1_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_
+     0.08 ms   0.0% n=    20 avg=     3.9us  _combine_kernel.kd
+     0.07 ms   0.0% n=     5 avg=    13.4us  Cijk_Alik_Bljk_BBS_BH_Bias_HA_S_SAV_UserArgs_MT96x32x32_MI16x16x1_SN_LDSB0_AFC1_AFEM1_AFEM1_ASEM1_CLR1_CADS0_D
+     0.07 ms   0.0% n=    20 avg=     3.3us  _verify_chain_target_sampled_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     3.2us  _fused_norm_rope_scatter_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     3.2us  _commit_state_pages_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     3.2us  _ngram_ids_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     3.0us  _qwen4_exp_qsa_prepare_metadata_kernel.kd
+     0.06 ms   0.0% n=    21 avg=     2.9us  _decode_locs_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     3.0us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direc
+     0.06 ms   0.0% n=    21 avg=     2.9us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direc
+     0.06 ms   0.0% n=    22 avg=     2.6us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::T
+     0.06 ms   0.0% n=    21 avg=     2.7us  _write_conf_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     2.9us  _qwen4_exp_qsa_commit_verify_layers_kernel.kd
+     0.06 ms   0.0% n=    20 avg=     2.8us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anon
+     0.05 ms   0.0% n=    20 avg=     2.7us  _prepare_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.6us  _state_verify_commit_rows_kernel.kd
+     0.05 ms   0.0% n=    21 avg=     2.5us  _advance_accepted_frontier_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.6us  _expand_block_table_rows_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.6us  _unpack_packed_groups_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.4us  fused_decode_input_prep_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.4us  _verify_state_groups_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.4us  _verify_state_blocks_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.4us  compute_out_cache_loc_kernel.kd
+     0.05 ms   0.0% n=    20 avg=     2.3us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::masked_fill_kernel(at::Te
+     0.05 ms   0.0% n=    20 avg=     2.3us  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, 
+     0.04 ms   0.0% n=    21 avg=     2.1us  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2u
+     0.04 ms   0.0% n=    21 avg=     2.1us  _walk_tail_kernel.kd
+     0.04 ms   0.0% n=    21 avg=     2.0us  _prepare_sampling_offsets.kd
+     0.04 ms   0.0% n=    20 avg=     2.1us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::masked_fill_kernel(at::Te
+     0.04 ms   0.0% n=    20 avg=     2.1us  _clamp_kernel.kd
+     0.04 ms   0.0% n=    20 avg=     2.1us  dflash_prepare_decode_kernel.kd
+     0.04 ms   0.0% n=    21 avg=     1.9us  _publish_kernel.kd
+     0.04 ms   0.0% n=    21 avg=     1.8us  void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1u
+     0.04 ms   0.0% n=     5 avg=     7.1us  void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direc
+     0.03 ms   0.0% n=     9 avg=     3.7us  Cijk_SB_BiasS_HAS_ScaleAlphaVec_PostGSU4_VW4.kd
+     0.03 ms   0.0% n=     3 avg=     8.4us  _copy_page_fields_kernel.kd
+     0.02 ms   0.0% n=     4 avg=     4.9us  _mix_epilogue_kernel.kd
+     0.02 ms   0.0% n=     4 avg=     3.9us  quantize_a8_kernel.kd
+     0.01 ms   0.0% n=     1 avg=    11.9us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::where_kernel_impl(at::Ten
+     0.01 ms   0.0% n=     4 avg=     2.8us  _projection_epilogue_kernel.kd
+     0.01 ms   0.0% n=     1 avg=    10.5us  void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<a
+     0.01 ms   0.0% n=     1 avg=     9.9us  _store_state_rows_kernel.kd
+     0.01 ms   0.0% n=     1 avg=     7.6us  void at::native::vectorized_elementwise_kernel<4, at::native::compare_scalar_kernel<long>(at::TensorIteratorBa
+     0.01 ms   0.0% n=     2 avg=     3.8us  _softmax_topk_kernel.kd
+     0.01 ms   0.0% n=     1 avg=     7.2us  void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<a
+     0.01 ms   0.0% n=     1 avg=     7.0us  void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_
+     0.01 ms   0.0% n=     2 avg=     3.4us  _fused_gate_sigmoid_mul_add_kernel.kd
+     0.01 ms   0.0% n=     1 avg=     6.6us  void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueTy
+     0.01 ms   0.0% n=     1 avg=     6.3us  void rocprim::ROCPRIM_400200_NS::detail::trampoline_kernel<rocprim::ROCPRIM_400200_NS::detail::wrapped_scan_co
+     0.01 ms   0.0% n=     2 avg=     2.9us  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<long>, std::array<char*, 3ul> >(
+     0.01 ms   0.0% n=     1 avg=     5.7us  void at::native::(anonymous namespace)::indexSelectSmallIndex<int, long, unsigned int, 1, 1, -2>(at::cuda::det
+     0.01 ms   0.0% n=     2 avg=     2.6us  void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2
+     0.00 ms   0.0% n=     1 avg=     2.9us  _qwen4_exp_qsa_recent_write_kernel.kd
+     0.00 ms   0.0% n=     1 avg=     2.6us  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int,

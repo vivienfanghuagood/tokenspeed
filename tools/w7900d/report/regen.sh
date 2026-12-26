@@ -29,3 +29,5 @@ python3 "$here/profile_table.py" "$data/kernel_profile_before.txt" "$data/kernel
   >"$data/kernel_breakdown.md"
 python3 "$here/bridge.py" "$data/runs" >"$data/levers.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
+python3 "$here/tech_tables.py" "$data" >/dev/null
+python3 "$here/figures.py" "$data" >/dev/null

@@ -161,3 +161,42 @@ Microbenchmark-only numbers in the report come from these entries; scripts named
   server log "Draft graph overlap on"; GSM 290/300 with it on. In the A/B the replay up to the release point is
   9.49 ms vs 9.74 ms for the whole graph, so the draft tail is about 0.25 ms: at most min(0.25, eager 0.18) ms could be
   hidden, and the step period grew by 0.27 ms instead (cross-stream hand-off and settle cost on this stack).
+
+## Design notes behind the main kernels (transcribed from the lab log; bench numbers are microbenchmarks)
+- Shapes used throughout: 40 target layers (30 GDN linear attention, 10 QSA sparse attention), each with a 256-expert
+  MoE block (top-8 + shared expert, expert intermediate 512) and hyper-connections over 4 residual streams of 2048;
+  DFlash2 drafter with 5 layers and an 8-token block (checkpoint configs).
+- First decode profile of the upstream path (eager, before any of this work): 47.8 ms of GPU time per step; the MoE
+  kernels looped over all 256 experts (21.0 ms), BF16 M=1 GEMMs through hipBLASLt took 20.3 ms. Client decode then:
+  eager 11.6 tok/s at 4K, with decode graphs 19.8, with weight-only MoE 26.5.
+- Memory system (wq8/l2bw.py): L2-resident reads 3.6-4.6 TB/s, MALL-resident ~2.5 TB/s, DRAM with a simple one-load
+  loop ~580 GB/s.
+- Dispatch floor: a raw AQL kernel packet with the default agent-scope acquire/release costs 3.53 us, without the
+  acquire 2.27 us (system scope 4.49). The AQL patch (rocprofiler-sdk tool) drops the acquire only on kernels whose code
+  starts with the self-invalidate sequence (TSW7_SELFINV inserts buffer_gl0_inv; buffer_gl1_inv; s_dcache_inv;
+  s_waitcnt at entry): graph floor 3.27 -> 2.28 us per node. Dropping the acquire without self-invalidation gives
+  stale reads (8e7 in a stress test); with it, 0 stale reads over 16 syncs x 200 replays.
+- Cold code: weights evict kernel code from L2 and MALL, so each kernel waits for its own code from DRAM (out_proj W4A8
+  18.3 us warm vs 29.2 us after flush + instruction-cache invalidate, = in-model). TSW7_CODEWARM prefetches the
+  kernel's .text with one s_load per 128 B behind the self-invalidate: 29.2 -> 21.6 us cold. TSW7_DLC=2 marks weight
+  loads MALL no-alloc (dlc) so code and state stay resident: load bits none 30.8, dlc 23.4 us. E2E replay
+  13.29-13.39 -> 11.52-11.54 ms with DLC=2 + CODEWARM (one GPU, 4K).
+- Dense weights: W8 GEMV (int8 + fp16 scale per 32) LM head at 813 GB/s; W8A8 and W4A8 (Q4_1-style uint4 + fp16 d/m
+  per 32, v_dot4 with int8 activations, min term from per-group activation sums): per-step GEMM time at M=8
+  5.34 -> ~4.3 ms going W8A8 -> W4A8 on the big shapes. KL vs the BF16 reference (kl-ref-2k): W8A8 + top-k + BF16M +
+  MOE2 0.1123 / top-1 95.21% vs W8 baseline 0.1124 / 94.92%.
+- MoE: A8 activations (int8 per 32 with an exponent byte) instead of A4: rel L2 error vs fp32 0.201 -> 0.018; KL
+  0.1169 -> 0.1074, top-1 94.97 -> 95.26%. Shared expert folded into the routed launches (TSW7_MOE_SH): T=8
+  143.8 -> 113.2 us per layer (E=64 bench). Route-fast grid (TSW7_MOE_SWAP): 78.7 -> 68.3 us gate_up, 46.0 -> 43.7 down
+  (cold, 40.5 distinct experts), bitwise equal. Exact E2M1 unpack by v_perm difference (TSW7_MOE_PN): gate_up
+  71.3 -> 62.9 us, bitwise equal.
+- Hyper-connections: hc_mix (projection epilogue + W8A8 up GEMM + mix in one kernel) M=8 14-16 -> 10-11 us vs three
+  kernels; hc3 (one launch: combine + split-K W8A8 projection with fp32 atomics, grid barrier, hc_mix tile) chain
+  26.5 -> 23.3 us at T=8, removing ~160 graph nodes per step; KL 0.1124 / top-1 95.21%.
+- GDN verify in Gluon (TSW7_GDN_GLUON): one wave per (head, 16 value columns), [k; q] on WMMA for the Gram matrix and
+  S h^T, 8x8 gate/decay math in registers, forward substitution with LDS broadcasts; retained history keys on WMMA with
+  fp32 split into bf16 hi + lo. Bench tree path 43.7 -> 8.6 us, retained path 61-74 -> 12.3-12.6 us; output within
+  1.6e-4 relative of the Triton kernel.
+- Drafter attention (TSW7_DATTN): one launch over (request, KV head, 16-row block, 16 key splits), next K/V block
+  prefetched, last-arriving program merges: 4K 31.8 -> 17.3 us. DSA top-k select in 3 histogram passes (TSW7_DSA_SEL3):
+  4K 21.1 -> 17.2, 16K 43.3 -> 29.3 us, bitwise equal.
