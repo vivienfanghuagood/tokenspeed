@@ -383,3 +383,28 @@ def clamp_rows(x, out_dtype, lo, hi, start=0, stop=None):
             num_warps=1,
         )
     return y
+
+
+# EXPERIMENT (TSW7_NOP_NODES=k): k empty kernels after each GDN layer's mixer, to measure what one extra graph node
+# costs in the decode step on this stack.
+NOP_NODES = int(os.environ.get("TSW7_NOP_NODES", "0") or 0)
+_NOP_BUF = {}
+
+
+@triton.jit
+def _nop_kernel(P):
+    tl.store(P + tl.program_id(0), 1)
+
+
+def nop_nodes(device):
+    buf = _NOP_BUF.get(str(device))
+    if buf is None:
+        buf = _NOP_BUF[str(device)] = torch.zeros(64, dtype=torch.int32, device=device)
+    for _ in range(NOP_NODES):
+        _nop_kernel[(1,)](buf, num_warps=1)
+
+
+# EXPERIMENT (TSW7_TAP_HC3=1): the capture layer's hc3 also writes its mixed rows into the drafter's tap block, which
+# removes the tap copy kernel. The model loop puts the target view here; hc3 consumes it and marks "done".
+TAP_HC3 = os.environ.get("TSW7_TAP_HC3") == "1"
+TAP_PENDING: dict = {}

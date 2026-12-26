@@ -33,11 +33,21 @@ import json
 import re
 import sys
 
-trace, step_re, calls_per_step = sys.argv[1], re.compile(sys.argv[2]), float(sys.argv[3])
-prefill_re = re.compile(sys.argv[4] if len(sys.argv) > 4 else r"recompute_w_u_fwd|chunk_fwd_kernel_o")
+trace, step_re, calls_per_step = (
+    sys.argv[1],
+    re.compile(sys.argv[2]),
+    float(sys.argv[3]),
+)
+prefill_re = re.compile(
+    sys.argv[4] if len(sys.argv) > 4 else r"recompute_w_u_fwd|chunk_fwd_kernel_o"
+)
 events = json.load(gzip.open(trace))["traceEvents"]
 kernels = sorted(
-    (e for e in events if e.get("ph") == "X" and e.get("cat") in ("kernel", "gpu_memcpy", "gpu_memset")),
+    (
+        e
+        for e in events
+        if e.get("ph") == "X" and e.get("cat") in ("kernel", "gpu_memcpy", "gpu_memset")
+    ),
     key=lambda e: e["ts"],
 )
 prefill = [e for e in kernels if prefill_re.search(e["name"])]
@@ -55,4 +65,6 @@ print(
     f"== decode window: kernels {len(kernels)} gpu_busy_ms {busy / 1e3:.1f} span_ms {span / 1e3:.1f} steps {steps:.1f}"
 )
 for name, (us, n) in sorted(totals.items(), key=lambda x: -x[1][0]):
-    print(f"  {us / 1e3:7.2f} ms {100 * us / busy:5.1f}% n={n:6d} avg={us / n:8.1f}us  {name[:110]}")
+    print(
+        f"  {us / 1e3:7.2f} ms {100 * us / busy:5.1f}% n={n:6d} avg={us / n:8.1f}us  {name[:110]}"
+    )

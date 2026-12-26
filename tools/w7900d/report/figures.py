@@ -41,9 +41,18 @@ GROUPS = [
         r"moe|route_kernel|fused_moe|expert|softmax_topk|topk_softmax|_stage[12]|warpMergeSortTopK|bitonicSortKV"
         r"|softmax_warp|mm_mxfp4_decode_quantize|fused_gate_sigmoid|quantize_a8",
     ),
-    ("dense GEMV/GEMM (projections, heads)", r"w4v|w4a8|w8a8|w8_decode|bf16m|Cijk|gemv|_fwd_folded|matmul|mm_kernel"),
-    ("hyper-connections", r"hc3|hc_mix|hyperconnection|projection_epilogue|mix_epilogue|_combine|combine_norm|Cijk_SB"),
-    ("GDN linear attention", r"gdn|conv1d|rmsnorm_gated|l2norm|retained|chunk_|fused_gdn|recurrent"),
+    (
+        "dense GEMV/GEMM (projections, heads)",
+        r"w4v|w4a8|w8a8|w8_decode|bf16m|Cijk|gemv|_fwd_folded|matmul|mm_kernel",
+    ),
+    (
+        "hyper-connections",
+        r"hc3|hc_mix|hyperconnection|projection_epilogue|mix_epilogue|_combine|combine_norm|Cijk_SB",
+    ),
+    (
+        "GDN linear attention",
+        r"gdn|conv1d|rmsnorm_gated|l2norm|retained|chunk_|fused_gdn|recurrent",
+    ),
     ("sparse attention + drafter attention", r"qsa|sel3|dsa|_dattn|gqa|attention|attn"),
 ]
 COLORS = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B3", "#9a9a9a"]
@@ -70,25 +79,50 @@ def load(path):
 
 data = Path(sys.argv[1])
 labels = [g[0] for g in GROUPS] + ["other (sampling, drafter glue, norms, copies)"]
-cases = [("upstream path", load(data / "kernel_profile_upstream.txt")), ("this branch", load(data / "kernel_profile_round2.txt"))]
+cases = [
+    ("upstream path", load(data / "kernel_profile_upstream.txt")),
+    ("this branch", load(data / "kernel_profile_round2.txt")),
+]
 
 fig, ax = plt.subplots(figsize=(9, 2.8), dpi=150)
 for y, (name, vals) in enumerate(cases):
     left = 0.0
     for i, v in enumerate(vals):
-        ax.barh(y, v, left=left, color=COLORS[i], edgecolor="white", label=labels[i] if y == 0 else None)
+        ax.barh(
+            y,
+            v,
+            left=left,
+            color=COLORS[i],
+            edgecolor="white",
+            label=labels[i] if y == 0 else None,
+        )
         if v > 1.2:
-            ax.text(left + v / 2, y, f"{v:.1f}", ha="center", va="center", fontsize=7, color="white")
+            ax.text(
+                left + v / 2,
+                y,
+                f"{v:.1f}",
+                ha="center",
+                va="center",
+                fontsize=7,
+                color="white",
+            )
         left += v
     ax.text(left + 0.3, y, f"{left:.1f} ms", va="center", fontsize=8)
 ax.set_yticks(range(len(cases)), [c[0] for c in cases])
 ax.invert_yaxis()
 ax.set_xlabel("GPU kernel time per decode step (ms)")
-ax.legend(fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.35), frameon=False)
+ax.legend(
+    fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.35), frameon=False
+)
 ax.spines[["top", "right"]].set_visible(False)
 fig.tight_layout()
 fig.savefig(data / "fig_step_breakdown.png")
-print("upstream", [round(v, 2) for v in cases[0][1]], "branch", [round(v, 2) for v in cases[1][1]])
+print(
+    "upstream",
+    [round(v, 2) for v in cases[0][1]],
+    "branch",
+    [round(v, 2) for v in cases[1][1]],
+)
 
 # One decode step of this branch as a flow: eager refresh, the target's 8-row verify forward (40 layers), sampling and
 # acceptance, the DFlash2 drafter, the draft selection; kernel-group times per step from the round-2 profile.
@@ -102,26 +136,71 @@ ax.axis("off")
 
 
 def box(x, y, w, h, text, color, fs=7.5):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4", fc=color, ec="none", alpha=0.9))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color="white", wrap=True)
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0.4", fc=color, ec="none", alpha=0.9
+        )
+    )
+    ax.text(
+        x + w / 2,
+        y + h / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fs,
+        color="white",
+        wrap=True,
+    )
 
 
 def arrow(x0, y0, x1, y1):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=10, color="#555555"))
+    ax.add_patch(
+        FancyArrowPatch(
+            (x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=10, color="#555555"
+        )
+    )
 
 
 top = 26
-box(1, top, 14, 10, "metadata refresh,\nstate commit\n(eager, between replays)", "#9a9a9a")
-box(19, top, 40, 10, "target verify forward: 8 rows (anchor + 7 drafts) x 40 layers", "#4C4C6C", fs=8)
+box(
+    1,
+    top,
+    14,
+    10,
+    "metadata refresh,\nstate commit\n(eager, between replays)",
+    "#9a9a9a",
+)
+box(
+    19,
+    top,
+    40,
+    10,
+    "target verify forward: 8 rows (anchor + 7 drafts) x 40 layers",
+    "#4C4C6C",
+    fs=8,
+)
 box(63, top, 15, 10, "LM head, greedy verify,\naccept", "#DD8452")
-box(82, top, 17, 10, "DFlash2 drafter (5 layers)\n+ draft head, selector,\nwalk, confidence cut", "#8172B3")
+box(
+    82,
+    top,
+    17,
+    10,
+    "DFlash2 drafter (5 layers)\n+ draft head, selector,\nwalk, confidence cut",
+    "#8172B3",
+)
 for x0, x1 in ((15.8, 18.2), (59.8, 62.2), (78.8, 81.2)):
     arrow(x0, top + 5, x1, top + 5)
 arrow(90, top - 0.6, 90, top - 4)
 ax.text(90, top - 6.2, "next step's 8 rows", ha="center", fontsize=7, color="#555555")
 # one layer in detail
 ly = 6
-ax.text(19, ly + 11.5, "one layer of the verify forward (x40):", fontsize=7.5, color="#333333")
+ax.text(
+    19,
+    ly + 11.5,
+    "one layer of the verify forward (x40):",
+    fontsize=7.5,
+    color="#333333",
+)
 steps = [
     ("hc3: combine +\nprojection | grid\nbarrier | up + mix", "#55A868", 11),
     ("in_proj W4V\n(+ GDN conv)", "#DD8452", 8),

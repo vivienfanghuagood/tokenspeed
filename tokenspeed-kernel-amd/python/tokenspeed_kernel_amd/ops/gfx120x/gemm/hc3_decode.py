@@ -46,6 +46,8 @@ _GS = int(os.environ.get("TSW7_HC3_GS", "0"))
 # TSW7_HC3_CKRB=512:16: phase-A K chunk x projection rows per CTA. 512:16 halves the PACC atomics (272 CTAs, each
 # projection partial gets 4 adds instead of 8) at the same VGPR count (bench T=8 with GS=4: 21.9 -> 21.0 us/call).
 _CK, _RB = (int(v) for v in os.environ.get("TSW7_HC3_CKRB", "256:32").split(":"))
+# TSW7_HC3_WN: warps per CTA (= phase-B warps along the hidden columns; 2 -> 8-column tiles, twice as many tiles).
+_WN = int(os.environ.get("TSW7_HC3_WN", "4"))
 
 
 @gluon.jit
@@ -276,6 +278,9 @@ def hc3_kernel(
     GS: gl.constexpr = 0,
     TMK=None,
     HAS_TMK: gl.constexpr = False,
+    OUT2=None,
+    O2S=0,
+    HAS_OUT2: gl.constexpr = False,
 ):
     # One launch: phase A (combine + split-K projection partials, atomics into PACC/SS of this call's buffer; zero the
     # other parity's buffer ZBUF), grid barrier, phase B (hc_mix tile pid with P = bf16(sum_s rs_s PACC_s) and
@@ -636,6 +641,13 @@ def hc3_kernel(
                     mixed.to(gl.bfloat16),
                     mask=om[:, None] < M,
                 )
+                if HAS_OUT2:
+                    # TSW7_TAP_HC3: the same rows into the drafter's tap block (row stride O2S).
+                    gl.store(
+                        OUT2 + om[:, None] * O2S + tile * HB + oj[None, :],
+                        mixed.to(gl.bfloat16),
+                        mask=om[:, None] < M,
+                    )
                 norm = norm_next
             else:
                 for c in range(0, nmc):
@@ -684,6 +696,12 @@ def hc3_kernel(
                         mixed.to(gl.bfloat16),
                         mask=orow[:, None] < M,
                     )
+                    if HAS_OUT2:
+                        gl.store(
+                            OUT2 + orow[:, None] * O2S + tile * HB + oj[None, :],
+                            mixed.to(gl.bfloat16),
+                            mask=orow[:, None] < M,
+                        )
                     norm = norm_next
                     if TSE:
                         _ts(TSB, pid, 4 + c, gl.sum(gl.sum(mixed, 1), 0).to(gl.int32))
@@ -738,6 +756,7 @@ def hc3(
     gs=None,
     tm=None,
     outs=None,
+    out2=None,
 ):
     """Fused combine + projection + mix. Returns (mixed [T, hidden], combined [T, hc*hidden], inject [T, hc]).
     Buffer parity alternates per call; both parity buffers must be zero at the start of a call sequence.
@@ -799,7 +818,7 @@ def hc3(
         lowrank,
         4,
         1,
-        4,
+        _WN,
         zb,
         abl,
         fast,
@@ -829,7 +848,7 @@ def hc3(
         )
         ok = _GSOK.get(key)
         if ok is None:
-            kc = hc3_kernel.warmup(*args, gs, grid=(nprog,), num_warps=4)
+            kc = hc3_kernel.warmup(*args, gs, grid=(nprog,), num_warps=_WN)
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
         if not ok:
@@ -854,7 +873,7 @@ def hc3(
         )
         ok = _GSOK.get(key)
         if ok is None:
-            kc = hc3_kernel.warmup(*args, gs, tm, True, grid=(nprog,), num_warps=4)
+            kc = hc3_kernel.warmup(*args, gs, tm, True, grid=(nprog,), num_warps=_WN)
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
             print(
@@ -863,6 +882,48 @@ def hc3(
             )
         if not ok:
             tm = None
-    k = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=4)
+    if out2 is not None:
+        # TSW7_TAP_HC3: a second store of the mixed rows; check the register budget once per variant.
+        assert out2.shape == mixed.shape and out2.stride(1) == 1
+        key = (
+            "out2",
+            str(residual.device),
+            t,
+            gs,
+            tm is not None,
+            ck,
+            rb,
+            np_,
+            hidden,
+            hc,
+        )
+        ok = _GSOK.get(key)
+        if ok is None:
+            kc = hc3_kernel.warmup(
+                *args,
+                gs,
+                tm,
+                tm is not None,
+                out2,
+                out2.stride(0),
+                True,
+                grid=(nprog,),
+                num_warps=_WN,
+            )
+            kc._init_handles()
+            ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
+            print(
+                f"TSW7_TAP_HC3 regs {kc.n_regs} spills {kc.n_spills} -> {'on' if ok else 'off'}",
+                flush=True,
+            )
+        if ok:
+            k = hc3_kernel[(nprog,)](
+                *args, gs, tm, tm is not None, out2, out2.stride(0), True, num_warps=_WN
+            )
+            hc3.last = k
+            return mixed, comb, inj, True
+    k = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=_WN)
     hc3.last = k
+    if out2 is not None:
+        return mixed, comb, inj, False
     return mixed, comb, inj

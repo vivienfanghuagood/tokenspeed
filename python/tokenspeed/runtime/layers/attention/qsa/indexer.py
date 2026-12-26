@@ -22,6 +22,8 @@
 
 from __future__ import annotations
 
+import os
+
 import torch
 from tokenspeed_kernel.ops.attention.qsa import qwen4_exp_qsa_block_topk
 from tokenspeed_kernel.ops.attention.qsa.triton import (
@@ -66,6 +68,10 @@ from tokenspeed.runtime.utils import add_prefix
 from tokenspeed.runtime.utils.env import envs
 
 _DRAFT_INVALID_POSITION = torch.iinfo(torch.int64).min
+
+
+# EXPERIMENT (W7900D): fold the decode slot expansion into the select3 top-k launch.
+_TSW7_SEL3_SLOTS = os.environ.get("TSW7_SEL3_SLOTS") == "1"
 
 
 def _can_defer_slots(
@@ -384,6 +390,22 @@ class QSAIndexer(nn.Module):
         )
         if path is None:
             path = envs.TOKENSPEED_QWEN4_EXP_QSA_TOPK_PATH.get()
+        _tsw7_s3 = None
+        if _TSW7_SEL3_SLOTS and not defer_slots:
+            # EXPERIMENT (TSW7_SEL3_SLOTS): the select3 top-k also writes the physical slots (one launch fewer).
+            from tokenspeed_kernel.ops.attention.dsa._triton.topk_select3 import (
+                TSW7_SEL3_SLOTS as _tsw7_s3,
+            )
+
+            _tsw7_s3["args"] = (
+                complete_blocks,
+                logical_positions,
+                request_indices,
+                full_page_table,
+                full_page_size,
+                self.compress_ratio,
+                self.token_topk,
+            )
         selected_blocks = qwen4_exp_qsa_block_topk(
             q,
             cache,
@@ -401,6 +423,12 @@ class QSAIndexer(nn.Module):
             override=None,
             enable_pdl=enable_pdl,
         )
+        _tsw7_done = None
+        if _tsw7_s3 is not None:
+            _tsw7_s3.pop("args", None)
+            _tsw7_done = _tsw7_s3.pop("done", None)
+        if _tsw7_done is not None:
+            return QSASelection(_tsw7_done, selected_blocks, self.compress_ratio)
         selected_slots = slots_for_attention(
             selected_blocks,
             complete_blocks,

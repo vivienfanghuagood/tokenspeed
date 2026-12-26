@@ -292,6 +292,14 @@ def _capture_attention_input(
     """
     if aux_hidden_states is not None:
         p = _TSW7_TAP.pop("p", None)
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_TAP_HC3
+
+        if p is not None and _tsw7_walk.TAP_PENDING.pop("done", False):
+            # hc3 already wrote these rows into the tap block.
+            aux_hidden_states.append(p[0].tsw7_tap_finish(p[1], mixed.shape[0]))
+            _TSW7_TAP["done"] = True
+            return
+        _tsw7_walk.TAP_PENDING.clear()
         if p is not None:
             # EXPERIMENT (TSW7_TAPCOPY=1): write the tap straight into the drafter's tap block (one row-copy kernel)
             # instead of clone + strided copy after the layer; the list keeps the block's column view.
@@ -376,6 +384,10 @@ class Qwen4ExpLinearDecoderLayer(_Qwen4ExpDecoderMixin, Qwen3_5LinearDecoderLaye
         attention_output = (
             mixed if ctx.forward_mode.is_idle() else self.linear_attn(mixed, None, ctx)
         )
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_NOP_NODES
+
+        if _tsw7_walk.NOP_NODES:
+            _tsw7_walk.nop_nodes(attention_output.device)
         mixed, residuals = self._finish_attention(attention_output, residuals, ctx)
         return self._run_mlp(mixed, residuals, ctx)
 
@@ -658,6 +670,19 @@ class Qwen4ExpModel(Qwen3_5ForCausalLM):
                 _ci = self._dflash_capture_idx_map.get(layer_id)
                 if _ci is not None and len(aux_hidden_states) == _ci:
                     _TSW7_TAP["p"] = (ctx.target_capture_sink, _ci)
+                    from tokenspeed.runtime import (
+                        tsw7_walk as _tsw7_walk,  # TSW7_TAP_HC3
+                    )
+
+                    _tsw7_walk.TAP_PENDING.clear()
+                    if _tsw7_walk.TAP_HC3 and hasattr(
+                        ctx.target_capture_sink, "tsw7_tap_view"
+                    ):
+                        _tsw7_walk.TAP_PENDING["view"] = (
+                            ctx.target_capture_sink.tsw7_tap_view(
+                                _ci, hidden_states.shape[0]
+                            )
+                        )
             hidden_states, residual = layer(
                 positions=positions,
                 hidden_states=hidden_states,

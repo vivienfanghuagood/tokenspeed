@@ -2446,6 +2446,18 @@ def _triton_qsa_sparse_attention_kernel(
     INLINE_FP4_SCALES: tl.constexpr,
     TM=None,
     HAS_TM: tl.constexpr = False,
+    CNT=None,
+    LASTMERGE: tl.constexpr = False,
+    GATE=None,
+    gs_n=0,
+    gs_h=0,
+    HAS_GATE: tl.constexpr = False,
+    FP8_BITS: tl.constexpr = False,
+    PF: tl.constexpr = False,
+    AS: tl.constexpr = False,
+    as_thr=0,
+    split_len_lo=0,
+    ns_lo=0,
 ):
     row = tl.program_id(0)
     kv_head = tl.program_id(1)
@@ -2453,7 +2465,7 @@ def _triton_qsa_sparse_attention_kernel(
     if HAS_TM:
         # TSW7_DCONF: rows past the draft-confidence window are never accepted; the merge writes them as zeros.
         if tl.load(TM + row) == 0:
-            if not SPLIT:
+            if (not SPLIT) or (LASTMERGE and split == 0):
                 heads0 = tl.arange(0, GROUP_PAD)
                 dv0 = tl.arange(0, VALUE_DIM)
                 tl.store(
@@ -2467,6 +2479,16 @@ def _triton_qsa_sparse_attention_kernel(
                     mask=(heads0 < GROUP)[:, None],
                 )
             return
+    if AS:
+        # TSW7_QSA_AS: the grid has the split count for few kept rows; with more than as_thr kept rows only the
+        # first ns_lo splits (of split_len_lo slots) run and the merge reads those.
+        live = tl.load(TM).to(tl.int32)
+        for _r in range(1, tl.num_programs(0)):
+            live += tl.load(TM + _r).to(tl.int32)
+        if live > as_thr:
+            if split >= ns_lo:
+                return
+            split_len = split_len_lo
 
     heads = tl.arange(0, GROUP_PAD)
     head_mask = heads < GROUP
@@ -2484,72 +2506,141 @@ def _triton_qsa_sparse_attention_kernel(
     acc = tl.zeros([GROUP_PAD, VALUE_DIM], tl.float32)
     start = split * split_len
     end = tl.minimum(start + split_len, width)
-    for block_start in range(start, end, BLOCK_N):
-        cols = block_start + tl.arange(0, BLOCK_N)
-        slots = tl.load(
+    if PF:
+        # TSW7_QSA_PF: software prefetch. The next block's slot indices and K/V rows are loaded before the current
+        # block's math, so each iteration waits once instead of chaining index -> K -> V loads (bf16 KV only).
+        cols = start + tl.arange(0, BLOCK_N)
+        slots_n = tl.load(
             selected_slots + row.to(tl.int64) * stride_s_n + cols,
             mask=cols < end,
             other=-1,
         ).to(tl.int64)
-        valid = slots > 0
-        # Slot 0 may hold NaN padding; slot 1 is the finite masked-read target.
-        slots = tl.where(valid, slots, 1)
-        if KV_FP4:
-            k_head = k_cache + slots[:, None] * stride_k_n + kv_head * stride_k_h
-            scale_columns = tl.arange(0, HEAD_DIM // 16)[None, :]
-            packed_k = tl.load(k_head + tl.arange(0, HEAD_DIM // 2)[None, :])
-            if INLINE_FP4_SCALES:
-                sf_k = tl.load(k_head + HEAD_DIM // 2 + scale_columns)
-            else:
-                sf_k = tl.load(
-                    k_scales
-                    + slots[:, None] * stride_ks_n
-                    + kv_head * stride_ks_h
-                    + scale_columns
-                )
-            keys = _load_fp4_kv_rows(packed_k, sf_k, BLOCK_N, HEAD_DIM // 2).to(
-                q_tile.dtype
-            )
-        else:
-            keys = tl.load(
+        valid_n = slots_n > 0
+        slots_n = tl.where(valid_n, slots_n, 1)
+        keys_n = tl.load(
+            k_cache + slots_n[:, None] * stride_k_n + kv_head * stride_k_h + d[None, :]
+        )
+        values_n = tl.load(
+            v_cache + slots_n[:, None] * stride_v_n + kv_head * stride_v_h + dv[None, :]
+        )
+        for block_start in range(start, end, BLOCK_N):
+            keys = keys_n.to(q_tile.dtype)
+            values = values_n.to(q_tile.dtype)
+            valid = valid_n
+            cols = block_start + BLOCK_N + tl.arange(0, BLOCK_N)
+            slots_n = tl.load(
+                selected_slots + row.to(tl.int64) * stride_s_n + cols,
+                mask=cols < end,
+                other=-1,
+            ).to(tl.int64)
+            valid_n = slots_n > 0
+            slots_n = tl.where(valid_n, slots_n, 1)
+            keys_n = tl.load(
                 k_cache
-                + slots[:, None] * stride_k_n
+                + slots_n[:, None] * stride_k_n
                 + kv_head * stride_k_h
                 + d[None, :]
-            ).to(q_tile.dtype)
-        scores = tl.dot(q_tile, tl.trans(keys)) * (scale_log2 * k_scale)
-        scores = tl.where(valid[None, :], scores, float("-inf"))
-        m_new = tl.maximum(m_i, tl.max(scores, axis=1))
-        # Rows with no valid slot so far keep m = -inf; avoid -inf - -inf.
-        m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
-        alpha = tl.exp2(m_i - m_safe)
-        p = tl.exp2(scores - m_safe[:, None])
-        l_i = l_i * alpha + tl.sum(p, axis=1)
-        if KV_FP4:
-            v_head = v_cache + slots[:, None] * stride_v_n + kv_head * stride_v_h
-            packed_v = tl.load(v_head + tl.arange(0, VALUE_DIM // 2)[None, :])
-            if INLINE_FP4_SCALES:
-                sf_v = tl.load(v_head + VALUE_DIM // 2 + scale_columns)
-            else:
-                sf_v = tl.load(
-                    v_scales
-                    + kv_head * stride_vs_h
-                    + _fp4_value_scale_offset(
-                        slots[:, None], scale_columns, stride_vs_n, VALUE_DIM // 16
-                    )
-                )
-            values = _load_fp4_kv_rows(packed_v, sf_v, BLOCK_N, VALUE_DIM // 2).to(
-                q_tile.dtype
             )
-        else:
-            values = tl.load(
+            values_n = tl.load(
                 v_cache
-                + slots[:, None] * stride_v_n
+                + slots_n[:, None] * stride_v_n
                 + kv_head * stride_v_h
                 + dv[None, :]
-            ).to(q_tile.dtype)
-        acc = acc * alpha[:, None] + tl.dot(p.to(q_tile.dtype), values)
-        m_i = m_new
+            )
+            scores = tl.dot(q_tile, tl.trans(keys)) * (scale_log2 * k_scale)
+            scores = tl.where(valid[None, :], scores, float("-inf"))
+            m_new = tl.maximum(m_i, tl.max(scores, axis=1))
+            m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
+            alpha = tl.exp2(m_i - m_safe)
+            p = tl.exp2(scores - m_safe[:, None])
+            l_i = l_i * alpha + tl.sum(p, axis=1)
+            acc = acc * alpha[:, None] + tl.dot(p.to(q_tile.dtype), values)
+            m_i = m_new
+    else:
+        for block_start in range(start, end, BLOCK_N):
+            cols = block_start + tl.arange(0, BLOCK_N)
+            slots = tl.load(
+                selected_slots + row.to(tl.int64) * stride_s_n + cols,
+                mask=cols < end,
+                other=-1,
+            ).to(tl.int64)
+            valid = slots > 0
+            # Slot 0 may hold NaN padding; slot 1 is the finite masked-read target.
+            slots = tl.where(valid, slots, 1)
+            if KV_FP4:
+                k_head = k_cache + slots[:, None] * stride_k_n + kv_head * stride_k_h
+                scale_columns = tl.arange(0, HEAD_DIM // 16)[None, :]
+                packed_k = tl.load(k_head + tl.arange(0, HEAD_DIM // 2)[None, :])
+                if INLINE_FP4_SCALES:
+                    sf_k = tl.load(k_head + HEAD_DIM // 2 + scale_columns)
+                else:
+                    sf_k = tl.load(
+                        k_scales
+                        + slots[:, None] * stride_ks_n
+                        + kv_head * stride_ks_h
+                        + scale_columns
+                    )
+                keys = _load_fp4_kv_rows(packed_k, sf_k, BLOCK_N, HEAD_DIM // 2).to(
+                    q_tile.dtype
+                )
+            elif FP8_BITS:
+                keys = _tsw7_e4m3_to_f32(
+                    tl.load(
+                        k_cache
+                        + slots[:, None] * stride_k_n
+                        + kv_head * stride_k_h
+                        + d[None, :]
+                    )
+                ).to(q_tile.dtype)
+            else:
+                keys = tl.load(
+                    k_cache
+                    + slots[:, None] * stride_k_n
+                    + kv_head * stride_k_h
+                    + d[None, :]
+                ).to(q_tile.dtype)
+            scores = tl.dot(q_tile, tl.trans(keys)) * (scale_log2 * k_scale)
+            scores = tl.where(valid[None, :], scores, float("-inf"))
+            m_new = tl.maximum(m_i, tl.max(scores, axis=1))
+            # Rows with no valid slot so far keep m = -inf; avoid -inf - -inf.
+            m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
+            alpha = tl.exp2(m_i - m_safe)
+            p = tl.exp2(scores - m_safe[:, None])
+            l_i = l_i * alpha + tl.sum(p, axis=1)
+            if KV_FP4:
+                v_head = v_cache + slots[:, None] * stride_v_n + kv_head * stride_v_h
+                packed_v = tl.load(v_head + tl.arange(0, VALUE_DIM // 2)[None, :])
+                if INLINE_FP4_SCALES:
+                    sf_v = tl.load(v_head + VALUE_DIM // 2 + scale_columns)
+                else:
+                    sf_v = tl.load(
+                        v_scales
+                        + kv_head * stride_vs_h
+                        + _fp4_value_scale_offset(
+                            slots[:, None], scale_columns, stride_vs_n, VALUE_DIM // 16
+                        )
+                    )
+                values = _load_fp4_kv_rows(packed_v, sf_v, BLOCK_N, VALUE_DIM // 2).to(
+                    q_tile.dtype
+                )
+            elif FP8_BITS:
+                values = _tsw7_e4m3_to_f32(
+                    tl.load(
+                        v_cache
+                        + slots[:, None] * stride_v_n
+                        + kv_head * stride_v_h
+                        + dv[None, :]
+                    )
+                ).to(q_tile.dtype)
+            else:
+                values = tl.load(
+                    v_cache
+                    + slots[:, None] * stride_v_n
+                    + kv_head * stride_v_h
+                    + dv[None, :]
+                ).to(q_tile.dtype)
+            acc = acc * alpha[:, None] + tl.dot(p.to(q_tile.dtype), values)
+            m_i = m_new
 
     # Rows without any valid slot produce zeros.
     out = acc * (v_scale / tl.where(l_i > 0, l_i, 1.0))[:, None]
@@ -2565,6 +2656,65 @@ def _triton_qsa_sparse_attention_kernel(
         # Base-2 log-sum-exp; -inf marks a split without valid slots.
         lse = tl.where(l_i > 0, m_i + tl.log2(l_i), float("-inf"))
         tl.store(partial_lse + part, lse, mask=head_mask)
+        if LASTMERGE:
+            # TSW7_QSA_LASTMERGE: the last split program of this (row, kv head) merges the splits of its GROUP heads,
+            # in the merge kernel's order and arithmetic, instead of a separate merge launch.
+            cnt_ptr = CNT + row * tl.num_programs(1) + kv_head
+            old = tl.atomic_add(cnt_ptr, 1, sem="acq_rel", scope="gpu")
+            if old == num_splits - 1:
+                tl.atomic_xchg(cnt_ptr, 0, sem="relaxed", scope="gpu")
+                hbase = (
+                    row.to(tl.int64) * GROUP * tl.num_programs(1) + q_heads
+                ) * num_splits
+                lse_max = tl.full([GROUP_PAD], float("-inf"), tl.float32)
+                for sp in range(num_splits):
+                    lse_max = tl.maximum(
+                        lse_max,
+                        tl.load(
+                            partial_lse + hbase + sp,
+                            mask=head_mask,
+                            other=float("-inf"),
+                            cache_modifier=".cg",
+                        ),
+                    )
+                lse_max = tl.where(lse_max == float("-inf"), 0.0, lse_max)
+                total = tl.zeros([GROUP_PAD], tl.float32)
+                macc = tl.zeros([GROUP_PAD, VALUE_DIM], tl.float32)
+                for sp in range(num_splits):
+                    weight = tl.exp2(
+                        tl.load(
+                            partial_lse + hbase + sp,
+                            mask=head_mask,
+                            other=float("-inf"),
+                            cache_modifier=".cg",
+                        )
+                        - lse_max
+                    )
+                    total += weight
+                    macc += weight[:, None] * tl.load(
+                        partial_out + (hbase + sp)[:, None] * VALUE_DIM + dv[None, :],
+                        mask=head_mask[:, None],
+                        other=0.0,
+                        cache_modifier=".cg",
+                    )
+                macc = macc / tl.where(total > 0, total, 1.0)[:, None]
+                if HAS_GATE:
+                    g = tl.load(
+                        GATE + row * gs_n + q_heads[:, None] * gs_h + dv[None, :],
+                        mask=head_mask[:, None],
+                        other=0.0,
+                    ).to(tl.float32)
+                    macc = macc.to(output.dtype.element_ty).to(tl.float32) * tl.sigmoid(
+                        g
+                    )
+                tl.store(
+                    output
+                    + row.to(tl.int64) * stride_o_n
+                    + q_heads[:, None] * stride_o_h
+                    + dv[None, :],
+                    macc.to(output.dtype.element_ty),
+                    mask=head_mask[:, None],
+                )
     else:
         tl.store(
             output
@@ -2574,6 +2724,15 @@ def _triton_qsa_sparse_attention_kernel(
             out.to(output.dtype.element_ty),
             mask=head_mask[:, None],
         )
+
+
+@triton.jit
+def _tsw7_e4m3_to_f32(b):
+    # TSW7_FP8KV_FAST: E4M3 bytes -> fp32 without the emulated fp8 convert. The 7 magnitude bits shifted into an
+    # fp32's exponent/mantissa give 2^-120 times the value (normals and subnormals alike), so one multiply rescales.
+    u = b.to(tl.uint8, bitcast=True).to(tl.uint32)
+    f = (((u & 0x80) << 24) | ((u & 0x7F) << 20)).to(tl.float32, bitcast=True)
+    return f * 1.329227995784916e36  # 2^120
 
 
 @triton.jit
@@ -2592,6 +2751,9 @@ def _triton_qsa_sparse_attention_merge_kernel(
     gs_n=0,
     gs_h=0,
     HAS_GATE: tl.constexpr = False,
+    AS: tl.constexpr = False,
+    as_thr=0,
+    ns_lo=0,
 ):
     row = tl.program_id(0)
     head = tl.program_id(1)
@@ -2604,13 +2766,21 @@ def _triton_qsa_sparse_attention_merge_kernel(
             )
             return
     base = (row * NUM_HEADS + head) * num_splits
+    used = num_splits
+    if AS:
+        # TSW7_QSA_AS: same kept-row count rule as the attention kernel.
+        live = tl.load(TM).to(tl.int32)
+        for _r in range(1, tl.num_programs(0)):
+            live += tl.load(TM + _r).to(tl.int32)
+        if live > as_thr:
+            used = ns_lo
     lse_max = float("-inf")
-    for split in range(num_splits):
+    for split in range(used):
         lse_max = tl.maximum(lse_max, tl.load(partial_lse + base + split))
     lse_max = tl.where(lse_max == float("-inf"), 0.0, lse_max)
     total = 0.0
     acc = tl.zeros([VALUE_DIM], tl.float32)
-    for split in range(num_splits):
+    for split in range(used):
         # Splits without valid slots carry lse = -inf and weigh zero.
         weight = tl.exp2(tl.load(partial_lse + base + split) - lse_max)
         total += weight
@@ -2624,6 +2794,18 @@ def _triton_qsa_sparse_attention_merge_kernel(
         output + row * stride_o_n + head * stride_o_h + dv,
         acc.to(output.dtype.element_ty),
     )
+
+
+_TSW7_MERGE_CNT: dict = {}
+
+
+def _tsw7_merge_counters(device, n):
+    # TSW7_QSA_LASTMERGE: self-resetting arrival counters, one per (row, kv head); zero between launches.
+    buf = _TSW7_MERGE_CNT.get(str(device))
+    if buf is None or buf.numel() < n:
+        buf = torch.zeros(max(n, 4096), dtype=torch.int32, device=device)
+        _TSW7_MERGE_CNT[str(device)] = buf
+    return buf
 
 
 def _scalar_descale(scale: float | torch.Tensor | None, name: str) -> float:
@@ -2700,6 +2882,19 @@ def triton_qsa_sparse_attention(
     split_len = triton.cdiv(triton.cdiv(width, num_splits), _bn)
     split_len *= _bn
     num_splits = triton.cdiv(width, split_len)
+    _tsw7_tm = _tsw7_token_mask(rows)  # TSW7_DCONF
+    _as = _os.environ.get("TSW7_QSA_AS")
+    _tsw7_as = (
+        bool(_as)
+        and _tsw7_tm is not None
+        and num_splits > 1
+        and _os.environ.get("TSW7_QSA_LASTMERGE") != "1"
+    )
+    split_len_lo, ns_lo, as_thr = split_len, num_splits, 0
+    if _tsw7_as:
+        _hi, as_thr = (int(x) for x in _as.split(":"))
+        split_len = triton.cdiv(triton.cdiv(width, max(_hi, num_splits)), _bn) * _bn
+        num_splits = triton.cdiv(width, split_len)
     use_split = num_splits > 1
     if use_split:
         partial_out = torch.empty(
@@ -2734,7 +2929,36 @@ def triton_qsa_sparse_attention(
             import sys as _sys
 
             print("TSW7_QSA", _key, file=_sys.stderr, flush=True)
-    _tsw7_tm = _tsw7_token_mask(rows)  # TSW7_DCONF
+    _dump = _os.environ.get("TSW7_QSA_DUMP")
+    if _dump and not torch.cuda.is_current_stream_capturing():
+        # EXPERIMENT: save the selected slots of the first decode calls (eager runs only) for overlap analysis.
+        _n = globals().setdefault("_TSW7_QSA_DUMPED", [0])
+        if _n[0] < 200 and rows == 8 and int((selected_slots[0] > 0).sum()) > 1500:
+            torch.save(selected_slots.detach().cpu(), f"{_dump}.{_n[0]}.pt")
+            _n[0] += 1
+    _tsw7_fp8 = (
+        not fp4
+        and k_cache.dtype == torch.float8_e4m3fn
+        and v_cache.dtype == torch.float8_e4m3fn
+        and _os.environ.get("TSW7_FP8KV_FAST") == "1"
+    )
+    if _tsw7_fp8:
+        k_cache = k_cache.view(torch.uint8)
+        v_cache = v_cache.view(torch.uint8)
+    _tsw7_lm = use_split and _os.environ.get("TSW7_QSA_LASTMERGE") == "1"
+    _tsw7_g = None
+    _tsw7_cnt = None
+    if _tsw7_lm:
+        _tsw7_g = TSW7_PENDING_GATE.pop("g", None)
+        if _tsw7_g is not None and not (
+            _tsw7_g.dim() == 3
+            and tuple(_tsw7_g.shape) == (rows, num_heads, value_dim)
+            and _tsw7_g.stride(-1) == 1
+        ):
+            _tsw7_g = None
+        if _tsw7_g is not None:
+            TSW7_PENDING_GATE["done"] = True
+        _tsw7_cnt = _tsw7_merge_counters(q.device, rows * num_kv_heads)
     _triton_qsa_sparse_attention_kernel[(rows, num_kv_heads, num_splits)](
         q,
         k_cache,
@@ -2774,9 +2998,26 @@ def triton_qsa_sparse_attention(
         INLINE_FP4_SCALES=fp4 and k_scales is None,
         TM=_tsw7_tm,
         HAS_TM=_tsw7_tm is not None,
+        CNT=_tsw7_cnt,
+        LASTMERGE=_tsw7_lm,
+        GATE=_tsw7_g,
+        gs_n=_tsw7_g.stride(0) if _tsw7_g is not None else 0,
+        gs_h=_tsw7_g.stride(1) if _tsw7_g is not None else 0,
+        HAS_GATE=_tsw7_g is not None,
+        FP8_BITS=_tsw7_fp8,
+        PF=_os.environ.get("TSW7_QSA_PF") == "1"
+        and not fp4
+        and not _tsw7_fp8
+        and k_cache.dtype == q.dtype,
+        AS=_tsw7_as,
+        as_thr=as_thr,
+        split_len_lo=split_len_lo,
+        ns_lo=ns_lo,
         num_warps=_nw,
         num_stages=_ns,
     )
+    if _tsw7_lm:
+        return output
     _tsw7_g = TSW7_PENDING_GATE.pop("g", None)
     if _tsw7_g is not None and not (
         use_split
@@ -2803,6 +3044,9 @@ def triton_qsa_sparse_attention(
             gs_n=_tsw7_g.stride(0) if _tsw7_g is not None else 0,
             gs_h=_tsw7_g.stride(1) if _tsw7_g is not None else 0,
             HAS_GATE=_tsw7_g is not None,
+            AS=_tsw7_as,
+            as_thr=as_thr,
+            ns_lo=ns_lo,
             num_warps=1,
         )
     return output

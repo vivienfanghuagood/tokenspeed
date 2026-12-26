@@ -34,7 +34,11 @@ runs = data / "runs"
 
 
 def arm(file, name):
-    rows = [r for r in csv.DictReader((runs / f"{file}.tsv").open(), delimiter="\t") if r["arm"] == name]
+    rows = [
+        r
+        for r in csv.DictReader((runs / f"{file}.tsv").open(), delimiter="\t")
+        if r["arm"] == name
+    ]
 
     def m(key):
         xs = [float(r[key]) for r in rows if r.get(key)]
@@ -48,10 +52,19 @@ ABLATIONS = [
     ("nomoe", "MoE decode kernels (MXFP4 x A8, shared expert folded, fused router)"),
     ("nohc", "hyper-connection kernels (hc_mix, hc3)"),
     ("nodconf", "draft-confidence cut and its token-mask paths"),
-    ("noisa", "dispatch and code residency (AQL acquire drop, self-invalidate, code warm, MALL no-alloc)"),
-    ("noattn", "attention-side kernels (DSA top-k select, vocab top-k, drafter attention, QSA gate)"),
+    (
+        "noisa",
+        "dispatch and code residency (AQL acquire drop, self-invalidate, code warm, MALL no-alloc)",
+    ),
+    (
+        "noattn",
+        "attention-side kernels (DSA top-k select, vocab top-k, drafter attention, QSA gate)",
+    ),
     ("nogdn", "Gluon GDN verify (+ conv in the in_proj epilogue)"),
-    ("nodraft", "draft-side fusions (draft vocab prefix, selector/walk/publish fusions, tap copy)"),
+    (
+        "nodraft",
+        "draft-side fusions (draft vocab prefix, selector/walk/publish fusions, tap copy)",
+    ),
 ]
 n0, p0, a0, b0 = arm("ablation", "base")
 out = [
@@ -88,28 +101,69 @@ for line in (data / "carnelian_same_card.txt").read_text().splitlines():
         carn[(block, int(m.group(1)))] = float(m.group(2))
 best = max({b for b, _ in carn}, key=lambda b: carn.get((b, 4096), 0))
 rows = [
-    ("tokenspeed upstream path (every TSW7 switch off)", stock[2], stock[3], f"{stock[0]} runs, client-side"),
-    ("tokenspeed, this branch, no speculative decoding", ns[2], ns[3], f"{ns[0]} runs, client-side"),
-    ("tokenspeed, this branch (round-2 final set)", final[2], final[3], f"{final[0]} runs, client-side"),
-    ("Strata b972053c4", st.mean(eng[("strata_b972053c4", 4096)]), st.mean(eng[("strata_b972053c4", 16384)]),
-     "3 requests, server-side"),
-    ("Crimson", st.mean(eng[("crimson", 4096)]), st.mean(eng[("crimson", 16384)]), "3 requests, server-side"),
-    (f"Carnelian v2026.12.8 (best mode: {best.removesuffix('-main')})", carn[(best, 4096)], carn[(best, 16384)],
-     "3 requests, server-side"),
+    (
+        "tokenspeed upstream path (every TSW7 switch off)",
+        stock[2],
+        stock[3],
+        f"{stock[0]} runs, client-side",
+    ),
+    (
+        "tokenspeed, this branch, no speculative decoding",
+        ns[2],
+        ns[3],
+        f"{ns[0]} runs, client-side",
+    ),
+    (
+        "tokenspeed, this branch (round-2 final set)",
+        final[2],
+        final[3],
+        f"{final[0]} runs, client-side",
+    ),
+    (
+        "Strata b972053c4",
+        st.mean(eng[("strata_b972053c4", 4096)]),
+        st.mean(eng[("strata_b972053c4", 16384)]),
+        "3 requests, server-side",
+    ),
+    (
+        "Crimson",
+        st.mean(eng[("crimson", 4096)]),
+        st.mean(eng[("crimson", 16384)]),
+        "3 requests, server-side",
+    ),
+    (
+        f"Carnelian v2026.12.8 (best mode: {best.removesuffix('-main')})",
+        carn[(best, 4096)],
+        carn[(best, 16384)],
+        "3 requests, server-side",
+    ),
 ]
-cmp = ["| engine | 4K decode tok/s | 16K decode tok/s | measurement |", "|---|---|---|---|"]
+cmp = [
+    "| engine | 4K decode tok/s | 16K decode tok/s | measurement |",
+    "|---|---|---|---|",
+]
 cmp += [f"| {n} | {a:.1f} | {b:.1f} | {m} |" for n, a, b, m in rows]
 (data / "comparison.md").write_text("\n".join(cmp) + "\n")
-print("\n".join(out)); print(); print("\n".join(cmp))
+print("\n".join(out))
+print()
+print("\n".join(cmp))
 
 # Kernel count and GPU kernel time per decode step from the two profiles.
-prof = ["| profile | decode steps | kernels per step | GPU kernel time per step (ms) |", "|---|---|---|---|"]
-for label, f in (("upstream path (every TSW7 switch off)", "kernel_profile_upstream.txt"),
-                 ("this branch (round-2 final set)", "kernel_profile_round2.txt")):
+prof = [
+    "| profile | decode steps | kernels per step | GPU kernel time per step (ms) |",
+    "|---|---|---|---|",
+]
+for label, f in (
+    ("upstream path (every TSW7 switch off)", "kernel_profile_upstream.txt"),
+    ("this branch (round-2 final set)", "kernel_profile_round2.txt"),
+):
     head = (data / f).read_text().splitlines()[0]
     k = int(re.search(r"kernels (\d+)", head).group(1))
     busy = float(re.search(r"gpu_busy_ms ([\d.]+)", head).group(1))
     steps = float(re.search(r"steps ([\d.]+)", head).group(1))
-    prof.append(f"| {label} (`{f}`) | {steps:.0f} | {k / steps:.0f} | {busy / steps:.2f} |")
+    prof.append(
+        f"| {label} (`{f}`) | {steps:.0f} | {k / steps:.0f} | {busy / steps:.2f} |"
+    )
 (data / "profiles.md").write_text("\n".join(prof) + "\n")
-print(); print("\n".join(prof))
+print()
+print("\n".join(prof))

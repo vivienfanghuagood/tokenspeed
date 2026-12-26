@@ -418,7 +418,14 @@ class GatedResidualSimple(nn.Module):
         from tokenspeed_kernel_amd.ops.gfx120x.gemm.hc3_decode import hc3 as _hc3
 
         _tm = _tsw7_hc_tmask(rows)
-        mixed, combined, inject = _hc3(
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_TAP_HC3
+
+        _out2 = _tsw7_walk.TAP_PENDING.pop("view", None) if _tsw7_walk.TAP_HC3 else None
+        if _out2 is not None and (
+            tuple(_out2.shape) != (rows, self.hidden_size) or _out2.stride(1) != 1
+        ):
+            _out2 = None
+        _res = _hc3(
             block_output.contiguous(),
             hyper_input.contiguous(),
             inject_logits.contiguous(),
@@ -437,7 +444,11 @@ class GatedResidualSimple(nn.Module):
             dp=True,
             tm=_tm,
             outs=self._tsw7_hc_outs(rows, hyper_input) if _tm is not None else None,
+            **({"out2": _out2} if _out2 is not None else {}),
         )
+        mixed, combined, inject = _res[:3]
+        if _out2 is not None and _res[3]:
+            _tsw7_walk.TAP_PENDING["done"] = True
         return mixed.to(self.config.params_dtype), (combined, None, inject)
 
     def _tsw7_hc_outs(self, rows, like):

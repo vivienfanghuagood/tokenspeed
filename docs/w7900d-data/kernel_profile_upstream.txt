@@ -39,7 +39,7 @@
      0.52 ms   0.1% n=    42 avg=    12.4us  void at::native::mbtopk::computeBlockwiseWithinKCounts<unsigned int, c10::BFloat16>(unsigned int*, short*, uns
      0.50 ms   0.1% n=    42 avg=    11.8us  void at::native::mbtopk::computeBlockDigitCounts<c10::BFloat16, unsigned int, unsigned int, 2>(at::cuda::detai
      0.47 ms   0.1% n=    21 avg=    22.3us  _top_k_top_p_gumbel_stage2_kernel.kd
-     0.37 ms   0.0% n=   165 avg=     2.2us  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, 
+     0.37 ms   0.0% n=   165 avg=     2.2us  void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int,
      0.34 ms   0.0% n=   105 avg=     3.2us  _fwd_folded_kernel_stage2.kd
      0.27 ms   0.0% n=    21 avg=    13.1us  void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::Binar
      0.27 ms   0.0% n=   102 avg=     2.6us  void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::launch_clamp_scalar(at::T

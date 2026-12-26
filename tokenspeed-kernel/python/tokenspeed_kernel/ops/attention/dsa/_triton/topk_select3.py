@@ -149,6 +149,19 @@ def _sel3_kernel(
     TSE: tl.constexpr = False,
     FUSE: tl.constexpr = False,
     NC: tl.constexpr = 1,
+    SLOTS: tl.constexpr = False,
+    CB=None,
+    LP=None,
+    RI=None,
+    PT=None,
+    stride_pt=0,
+    SO=None,
+    stride_so=0,
+    RATIO: tl.constexpr = 1,
+    RATIO_P2: tl.constexpr = 1,
+    PAGE_SIZE: tl.constexpr = 1,
+    TTOPK: tl.constexpr = 1,
+    SUF_P2: tl.constexpr = 1,
 ):
     row = tl.program_id(0)
     row_cols = _topk_row_length(seq_lens, row, seq_lens_stride, n_cols)
@@ -271,11 +284,49 @@ def _sel3_kernel(
     )
     valid = valid & ((packed_top & 0xFFFFFFFF) != 0)
     tl.store(out + row * out_stride + ko, tl.where(valid, indices, -1))
+    if SLOTS:
+        # TSW7_SEL3_SLOTS: also expand the selected blocks into physical KV slots, exactly as
+        # _qwen4_exp_qsa_selected_slots_kernel does (column k * RATIO + j = token blk[k] * RATIO + j; then the
+        # RATIO - 1 suffix columns of the in-progress block), so that launch is skipped.
+        blk = tl.where(valid, indices, -1).to(tl.int64)
+        complete = tl.load(CB + row).to(tl.int64)
+        position = tl.load(LP + row).to(tl.int64)
+        request = tl.load(RI + row).to(tl.int64)
+        jr = tl.arange(0, RATIO_P2)
+        tok_ok = ((blk >= 0) & (blk < complete))[:, None] & (jr < RATIO)[None, :]
+        logical = tl.where(tok_ok, blk[:, None] * RATIO + jr[None, :], -1)
+        ok = (logical >= 0) & (logical <= position)
+        safe = tl.maximum(logical, 0)
+        pages = tl.load(
+            PT + request * stride_pt + safe // PAGE_SIZE, mask=ok, other=0
+        ).to(tl.int64)
+        slots = pages * PAGE_SIZE + safe % PAGE_SIZE
+        tl.store(
+            SO + row * stride_so + ko[:, None] * RATIO + jr[None, :],
+            tl.where(ok & (pages > 0), slots, -1).to(tl.int32),
+            mask=(jr < RATIO)[None, :],
+        )
+        js = tl.arange(0, SUF_P2)
+        suf = complete * RATIO + js
+        sok = (js < RATIO - 1) & (suf <= position)
+        ssafe = tl.where(sok, suf, 0)
+        spages = tl.load(
+            PT + request * stride_pt + ssafe // PAGE_SIZE, mask=sok, other=0
+        ).to(tl.int64)
+        sslots = spages * PAGE_SIZE + ssafe % PAGE_SIZE
+        tl.store(
+            SO + row * stride_so + TTOPK + js,
+            tl.where(sok & (spages > 0), sslots, -1).to(tl.int32),
+            mask=js < RATIO - 1,
+        )
     if TSE:
         _mark(TSB, row, 5, tl.sum(indices, 0))
 
 
 _HIST = {}
+# EXPERIMENT side channel (TSW7_SEL3_SLOTS): the QSA indexer puts its slot-expansion inputs under "args" before the
+# block top-k; dsa_topk_select3 consumes them and leaves the expanded slots under "done".
+TSW7_SEL3_SLOTS: dict = {}
 
 
 def dsa_topk_select3(
@@ -302,6 +353,20 @@ def dsa_topk_select3(
         h = _HIST[key] = torch.zeros(
             (rows, (nc + 2) * 2048), dtype=torch.int32, device=logits.device
         )
+    sl = TSW7_SEL3_SLOTS.pop("args", None)
+    so = None
+    if sl is not None:
+        cb, lp, ri, pt, page_size, ratio, token_topk = sl
+        if (
+            cb.shape == (rows,)
+            and lp.shape == (rows,)
+            and ri.shape == (rows,)
+            and topk * ratio == token_topk
+            and ratio > 1
+        ):
+            so = torch.empty(
+                (rows, token_topk + ratio - 1), dtype=torch.int32, device=logits.device
+            )
     _sel3_kernel[(rows,)](
         logits,
         out,
@@ -321,6 +386,21 @@ def dsa_topk_select3(
         TSE=tsb is not None,
         FUSE=fuse,
         NC=nc,
+        SLOTS=so is not None,
+        CB=cb if so is not None else None,
+        LP=lp if so is not None else None,
+        RI=ri if so is not None else None,
+        PT=pt if so is not None else None,
+        stride_pt=pt.stride(0) if so is not None else 0,
+        SO=so,
+        stride_so=so.stride(0) if so is not None else 0,
+        RATIO=ratio if so is not None else 1,
+        RATIO_P2=triton.next_power_of_2(ratio) if so is not None else 1,
+        PAGE_SIZE=page_size if so is not None else 1,
+        TTOPK=token_topk if so is not None else 1,
+        SUF_P2=max(triton.next_power_of_2(ratio - 1), 2) if so is not None else 1,
         num_warps=num_warps,
     )
+    if so is not None:
+        TSW7_SEL3_SLOTS["done"] = so
     return out

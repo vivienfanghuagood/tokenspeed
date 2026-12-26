@@ -1194,7 +1194,8 @@ class DFlash(BaseDrafter):
             return
         max_tokens = self.input_buffers.max_bs * (self.spec_num_tokens + 1)
         self._tap_count = tap_count
-        self._tap_rows = torch.empty(
+        # Zeros: with TSW7_TAP_HC3 the rows hc3 skips (past the confidence cut) keep old finite values, never NaN.
+        self._tap_rows = torch.zeros(
             (max_tokens, tap_count * self.hidden_size),
             dtype=model.context_dtype,
             device=self.device,
@@ -1235,6 +1236,24 @@ class DFlash(BaseDrafter):
         self._sink_positions = self.input_buffers.positions_buf[:num_tokens]
         self._sink_cache_locs = self._context_cache_locations(ctx)
         ctx.target_capture_sink = self
+
+    def tsw7_tap_view(self, capture_idx: int, num_tokens: int) -> torch.Tensor | None:
+        """TSW7_TAP_HC3: the tap block's columns for ``capture_idx`` (rows ``num_tokens``), or None if not armed."""
+        if num_tokens != self._sink_tokens:
+            return None
+        hs = self.hidden_size
+        return self._tap_rows[:num_tokens, capture_idx * hs : (capture_idx + 1) * hs]
+
+    def tsw7_tap_finish(self, capture_idx: int, num_tokens: int) -> torch.Tensor:
+        """TSW7_TAP_HC3: the producer wrote the tap rows; run the last capture's cache write. Returns the tap view."""
+        hs = self.hidden_size
+        rows = self._tap_rows[:num_tokens]
+        if capture_idx == self._tap_count - 1:
+            self._write_native_cache(
+                rows, self._sink_positions, self._sink_cache_locs, decode_only=True
+            )
+            self._context_written = True
+        return rows[:, capture_idx * hs : (capture_idx + 1) * hs]
 
     def tsw7_tap_direct(self, capture_idx: int, hidden: torch.Tensor) -> torch.Tensor:
         # EXPERIMENT (TSW7_TAPCOPY=1): on_target_capture called from inside the capture layer with the live
