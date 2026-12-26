@@ -1,8 +1,8 @@
 # Single-user decode of Qwen4-35B-A3B at about 235 tok/s on one Radeon PRO W7900D
 
 This report explains how tokenspeed reaches about 235 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one
-Radeon PRO W7900D (gfx1100, RDNA3): 234.5 tok/s at 4K and 234.4 tok/s at 16K, averaged over 10 different prompts per
-length and 3 servers (round-4 final set; the upstream path decodes at 61.0). Earlier versions of this report quoted
+Radeon PRO W7900D (gfx1100, RDNA3): 234.2 tok/s at 4K and 233.9 tok/s at 16K, averaged over 30 different prompts per
+length and 3 servers (round-4 final set; the upstream path decodes at 61.2 and 62.3). Earlier versions of this report quoted
 250+ tok/s from a two-prompt benchmark in which this branch answers one 4K prompt with a refusal that drafts much
 faster; those 4K figures are superseded (section 4). It covers the core techniques and what each one contributes. The
 per-technique numbers in section 3 were measured on the round-2 set with the two-prompt benchmark; section 3.7 adds
@@ -257,9 +257,10 @@ of answers whose first 64 tokens equal the upstream path's answer to the same pr
 | upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
-The refusals of the branch's flag sets are all one 4K prompt (seed 1), on every server; the round-4 final set passes
-the refusal gate against the upstream path with that one borderline prompt (a first-token near-tie, below). A
-30-prompt check is under way.
+The refusals of the branch's flag sets are all one 4K prompt (seed 1), on every server. On 30 prompts per length
+(`answers_wide30.md`) the round-4 final set decodes at 234.2 tok/s (4K) and 233.9 tok/s (16K); refusals: branch 2/60
+prompts (4K seed 1, 16K seed 22) vs upstream 1/60 (4K seed 19), different prompts, so they go both ways and are
+first-token near-ties (below); the refusal gate against the upstream path passes.
 
 Two-prompt benchmark (seeds 0 and 1 per length), generated (`summary.md`, `comparison.md`); the 4K column is
 superseded, the 16K column is valid:

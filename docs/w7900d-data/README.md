@@ -79,6 +79,8 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   one row per request from `tools/w7900d/bench/collect_answers.py` (decode, tokens per step, refusal, retrieval, hash
   of the first 64 tokens, first characters). `answers_wide.md` is its table; `frozen_prompts_wide.txt` lists the
   prompt files and hashes.
+- `runs/answers/wide30.tsv`: the same with 30 prompts per length (seeds 0-29; f = round-4 final set on 3 servers,
+  u = upstream path on 1), the headline of round 4; table `answers_wide30.md`.
 - `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
   `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set), `round2_drafterfuse`
   (round 2 before the publish/repeat fusions), `round2_final` (the round-2 final set).
