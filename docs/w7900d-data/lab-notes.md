@@ -208,6 +208,11 @@ multi-prompt: runs/multi_prompt/)
   first-token near-tie on one borderline prompt, not a state or cache bug. The refusal drafts much better (about 3.0
   vs 2.5 tokens/step), so the 4K numbers average one answer and one refusal; seed-0-only 4K decode: AS 240.1, AS2
   239.4 tok/s. The wording of the refusal moves with numerics (AS vs AS2 seed 1: 289.9 vs 275.3 tok/s).
+- Acceptance gap to upstream (wide set, 10 prompts per length, `runs/answers/dconf_wide.tsv`): with TSW7_DCONF off
+  the round-4 set accepts 2.602 / 2.638 tokens per step at 4K / 16K, upstream 2.546 / 2.583, so the quantized kernels
+  cost no acceptance; the gap of the final set (2.439 / 2.463) is the confidence cut, by design. DCONF off decodes at
+  209.3 / 210.1 tok/s (every step verifies all rows). The threshold stays at 0.25: tuning it to these prompts would be
+  fitting the benchmark (owner decision), so the other sweep points are not used.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

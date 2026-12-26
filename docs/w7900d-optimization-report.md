@@ -57,6 +57,8 @@ while the servers on the other GPUs were starting, and the other eight read 9.95
   `tools/w7900d/bench/freeze_more_prompts.py`, hashes in `w7900d-data/frozen_prompts_wide.txt`), each sent once per
   server, 3 servers per configuration, with a refusal count and a first-64-token match against the upstream path
   (`tools/w7900d/bench/collect_answers.py`, `w7900d-data/answers_wide.md`).
+- **The draft-confidence threshold is fixed** at TSW7_DCONF=0.25 (set in round 1) and is not tuned to the benchmark
+  prompts; gains have to come from kernels, launches, bandwidth and fusion.
 - The experiments before `production_nostats` ran with `TSW7_DCONF_STATS=1` (acceptance statistics). It adds a few
   small kernels per step, so absolute numbers in those files are slightly lower. Compare arms within one file only.
 

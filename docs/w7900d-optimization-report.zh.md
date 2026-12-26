@@ -46,6 +46,7 @@
   （第 11 节）。主结果改为每个长度 10 个不同的冻结提示词（种子 0-9；种子 3-9 用 `tools/w7900d/bench/freeze_more_prompts.py` 冻结，哈希见
   `w7900d-data/frozen_prompts_wide.txt`），每个服务各发一次，每个配置 3 个服务，并统计拒答数和与上游路径前 64 个 token 的一致率
   （`tools/w7900d/bench/collect_answers.py`，`w7900d-data/answers_wide.md`）。
+- **草稿置信度阈值固定**为 TSW7_DCONF=0.25（第一轮设定），不针对基准提示词调整；收益只能来自 kernel、启动次数、带宽和融合。
 - `production_nostats` 之前的实验开着 `TSW7_DCONF_STATS=1`（接受统计），每步多几个小 kernel，所以这些文件里的绝对值略低。只在同一
   文件内比较各组。
 

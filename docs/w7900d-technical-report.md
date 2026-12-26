@@ -297,6 +297,7 @@ superseded, the 16K column is valid:
     that prompt). The switch that flips it is TSW7_TOPK_TRITON (prefill MoE routing through an exact Triton top-k);
     with it on, other small numerical changes flip it as well, so it is a first-token near-tie, not a cache or state
     bug (`lab-notes.md`, `bench_round4.txt`).
+  - The draft-confidence threshold of section 3.4 is fixed at 0.25 and is not tuned to the benchmark prompts.
   - The 4K and 16K numbers come from one prompt each. A change that is not bitwise identical can flip the first
     greedy token and move every run onto another, equally correct continuation with a different acceptance (round 4
     saw 4K tokens per step move by 6-14% this way). Such changes are also checked over 100 GSM8K questions on 3

@@ -81,6 +81,9 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   prompt files and hashes.
 - `runs/answers/wide30.tsv`: the same with 30 prompts per length (seeds 0-29; f = round-4 final set on 3 servers,
   u = upstream path on 1), the headline of round 4; table `answers_wide30.md`.
+- `runs/answers/dconf_wide.tsv`: acceptance check of the confidence cut on the 10-prompt set (arms: o = DCONF off,
+  k/p/q/s/v/w = 0.10/0.15/0.20/0.30/0.35/0.40, b = 0.25 from `wide.tsv`/`wide30.tsv`, u = upstream). Recorded for the
+  acceptance-gap analysis only; the threshold stays at 0.25.
 - `gsm_<config>.txt`: GSM8K (first 300 test problems, greedy, thinking off) of one configuration: `w4v`, `w4v_10k`,
   `hc_tm+dvocab+tapcopy` (the on arm of that experiment), `final1`, `final2` (the final set), `round2_drafterfuse`
   (round 2 before the publish/repeat fusions), `round2_final` (the round-2 final set).
