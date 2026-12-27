@@ -325,7 +325,7 @@ class GdnChain:
         prep = self.W.prepare(
             *self.q4((torch.randn(self.HID, kd, device=dev) * 0.02).to(torch.bfloat16))
         )
-        assert prep is not None and prep[2:4] == (16, 0), prep[2:4]
+        assert prep is not None and prep[2:4] == (16, 1), prep[2:4]
         assert self.W.gated_norm_supported(8, kd, self.V, prep, dev)
         keep = KEEPS[i % len(KEEPS)]
         out = torch.zeros(8, self.HID, device=dev, dtype=torch.bfloat16)

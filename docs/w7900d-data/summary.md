@@ -72,6 +72,8 @@
 | hc3_gs2 | on | 6 | 10.085 | 257.2 | 232.1 |  |  |  |  |  |
 | hc3_gs4 | off | 6 | 9.993 | 248.8 | 217.1 |  |  |  |  |  |
 | hc3_gs4 | on | 6 | 9.885 | 244.8 | 224.8 |  |  |  |  |  |
+| hc3v1061 | a | 8 | 8.941 | 273.1 | 255.5 |  | 0.190 | 9.046 | 2.632 | 2.561 |
+| hc3v1061 | b | 8 | 8.512 | 277.8 | 264.6 |  | 0.190 | 8.635 | 2.606 | 2.546 |
 | hc_tm+dvocab+tapcopy | off | 6 | 10.867 | 241.4 | 209.7 | 1.74 |  |  |  |  |
 | hc_tm+dvocab+tapcopy | on | 6 | 10.360 | 224.8 | 218.2 | 1.75 |  |  |  |  |
 | hc_tm_vs_dvocab | base | 4 | 10.898 | 220.2 | 215.3 | 1.79 |  |  |  |  |
@@ -116,6 +118,8 @@
 | w4v_10k | on | 6 | 10.850 | 240.6 | 210.1 | 1.75 |  |  |  |  |
 | w4v_allm | off | 6 | 10.862 | 231.1 | 208.8 | 1.77 |  |  |  |  |
 | w4v_allm | on | 6 | 11.100 | 229.5 | 212.2 | 1.76 |  |  |  |  |
+| w4v_epi | a | 8 | 9.215 | 268.9 | 246.0 |  | 0.190 | 9.320 | 2.697 | 2.534 |
+| w4v_epi | b | 8 | 8.936 | 272.6 | 252.7 |  | 0.190 | 9.044 | 2.647 | 2.539 |
 
 | pooled set | runs | replay ms (min-max of runs) | decode 4K tok/s (min-max of runs) | decode 16K tok/s |
 |---|---|---|---|---|
@@ -127,5 +131,5 @@
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 1556 | 1555 |
-| 16K prompts, all experiments | 1554 | 1554 |
+| 4K prompts, all experiments | 1620 | 1619 |
+| 16K prompts, all experiments | 1618 | 1618 |

@@ -104,6 +104,8 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | round-4 final set, WGP-mode hc3 | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
 | round-4 final set, CU-mode hc3 (hardened) | 4K | 90 | 238.7 | 2.438 | 3 | 90 | 0/90 |
 | round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
+| + w4v single-pass epilogue + hc3 V=1061 | 4K | 90 | 260.4 | 2.433 | 3 | 90 | 0/90 |
+| + w4v single-pass epilogue + hc3 V=1061 | 16K | 90 | 259.2 | 2.486 | 3 | 90 | 6/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
@@ -111,9 +113,10 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-**Headline: 244.2 tok/s at 4K and 239.5 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE and
-DRAFT_NORM_GEMV, 30 prompts per length, 3 servers, 180 requests without an invalid token). With HC3_ROUTE only:
-241.9 / 238.2; the hardened build without either: 238.7 / 234.2. The earlier 237.0 / 236.5 came from the WGP-mode build, which corrupts an hc3 output tile about once in
+**Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
+DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without
+an invalid token; full GSM8K 1274/1319 vs 1270/1319 for the build before the last two changes). Before the w4v and hc3
+changes: 244.2 / 239.5; with HC3_ROUTE only: 241.9 / 238.2; the hardened build without either: 238.7 / 234.2. The earlier 237.0 / 236.5 came from the WGP-mode build, which corrupts an hc3 output tile about once in
 15M launches under the flush stress (section 11). The hardened build assumes one stream per GPU: its hc3 grid can
 deadlock beside another queue's kernels, which the host watchdog then reports by aborting.
 Refusals: branch 2/60 prompts (4K seed 1, 16K seed 22, on every server) vs upstream 1/60 (4K seed 19), different
@@ -621,6 +624,25 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   - Lesson: a synthetic stress can miss the model's failure mode (0 in 10.2M where the model failed within 600
     steps); hc3 changes are accepted only after an in-model guard run (3 servers x 60 requests, no bad slot) and the
     180-request gate on the exact artefact.
+
+- **w4v: layout 1 for N=2048 and a single-pass epilogue** (after the round-4 profile, `kernel_profile_round4.txt`,
+  `w4v_roofline_round4.txt`: w4v ran at 1.74x its byte floor, the N=2048 GEMVs at 2.7-3.2x). The N=2048 shapes now
+  use the step-major weight layout, and the epilogue reads the LDS partials once and sums them per thread (one barrier
+  instead of 16 layout conversions with 2 barriers each); it applies to every w4v shape except the conv and swiglu
+  epilogues. Bitwise equal (kernel tests, and in the model every non-conv, non-swiglu w4v call recomputed with the old
+  module inside the graphs: 0 mismatches over ~1000 steps). K-splits with a deterministic reduction were all slower.
+  Step period 9.320 -> 9.044 ms (`w4v_epi`, 8 vs 8, t 25.8); gate 180, guard 3 x 60 clean.
+
+- **hc3 V=1061** (phase-A/B rewrite): native no-return fp32 atomics instead of compare-and-swap loops (which waited for
+  the in-flight phase-B weight loads), a barrier with one no-return arrival atomic per CTA (counters alternate by
+  launch parity), and a leaner phase B (activations quantized once, the K partials reduced through LDS so the epilogue
+  runs once per output); 185 VGPRs (240 with the router). Graph-timed 21.56 -> 14.70 us at 8 kept rows. `mixed` is
+  not bitwise equal (at most ~20 of 1.33M elements differ by <= 1 bf16 ulp, within the old kernel's own run-to-run
+  spread); combined/inject are bitwise. `hc3()` asserts at launch that the CTAs that wait (129 plain, 209 with the
+  router) fit the guaranteed co-residency computed from the compiled kernel (384 / 288 in CU mode); the router form
+  falls back to the plain path otherwise. Step period 9.046 -> 8.635 ms (`hc3v1061`, 8 vs 8, t 36); gate 180, guard
+  3 x 60 clean, flushed stress 600k launches clean; full GSM8K (1319, one request at a time) paired against the
+  previous build: 1262 both, 12 only the new build, 8 only the old.
 
 ### Benchmark composition
 

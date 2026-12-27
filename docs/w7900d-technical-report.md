@@ -1,8 +1,9 @@
-# Single-user decode of Qwen4-35B-A3B at about 235 tok/s on one Radeon PRO W7900D
+# Single-user decode of Qwen4-35B-A3B at about 260 tok/s on one Radeon PRO W7900D
 
-This report explains how tokenspeed reaches about 235 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one
-Radeon PRO W7900D (gfx1100, RDNA3): 244.2 tok/s at 4K and 239.5 tok/s at 16K, averaged over 30 different prompts per
-length and 3 servers (round-4 final set with HC3_ROUTE and DRAFT_NORM_GEMV on the hardened build, every hc3 launch in CU mode; the upstream
+This report explains how tokenspeed reaches about 260 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one
+Radeon PRO W7900D (gfx1100, RDNA3): 260.4 tok/s at 4K and 259.2 tok/s at 16K, averaged over 30 different prompts per
+length and 3 servers (round-4 final set with HC3_ROUTE, DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061 on
+the hardened build, every hc3 launch in CU mode; the upstream
 path decodes at 61.2 and 62.3). The WGP-mode build measured 237.0 / 236.5 but rarely corrupts an hc3 output tile
 (optimization report, section 11). Earlier versions of this report quoted
 250+ tok/s from a two-prompt benchmark in which this branch answers one 4K prompt with a refusal that drafts much
@@ -260,9 +261,9 @@ of answers whose first 64 tokens equal the upstream path's answer to the same pr
 | upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
 The refusals of the branch's flag sets are all one 4K prompt (seed 1), on every server. On 30 prompts per length
-(`answers_wide30.md`, `answers_wide30b.md`, `answers_hard30.md`) the round-4 final set decodes at 244.2 tok/s (4K) and
-239.5 tok/s (16K) on the hardened build with HC3_ROUTE and DRAFT_NORM_GEMV (241.9 / 238.2 with HC3_ROUTE only, 238.7 /
-234.2 without either, 237.0 / 236.5 on the WGP-mode build, 234.2 / 233.9 before W4V_SWIGLU and
+(`answers_wide30.md`, `answers_wide30b.md`, `answers_hard30.md`) the round-4 final set decodes at 260.4 tok/s (4K) and
+259.2 tok/s (16K) on the final build (244.2 / 239.5 before the w4v epilogue and hc3 V=1061, 241.9 / 238.2 with HC3_ROUTE
+only, 238.7 / 234.2 without HC3_ROUTE and DRAFT_NORM_GEMV, 237.0 / 236.5 on the WGP-mode build, 234.2 / 233.9 before W4V_SWIGLU and
 GDN_CHAIN); refusals: branch 2/60
 prompts (4K seed 1, 16K seed 22) vs upstream 1/60 (4K seed 19), different prompts, so they go both ways and are
 first-token near-ties (below); the refusal gate against the upstream path passes.

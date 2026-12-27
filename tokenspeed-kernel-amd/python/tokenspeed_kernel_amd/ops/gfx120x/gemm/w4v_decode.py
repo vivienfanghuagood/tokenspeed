@@ -729,17 +729,42 @@ def _main(
                 act.to(gl.bfloat16),
                 mask=(col < N // 2) & (t < MT),
             )
-    for i in gl.static_range(0 if SWIGLU else 16):
-        v = gl.convert_layout(gl.reshape(red.index(i).load(L2), [SPLIT, 32]), RS)
-        row = rowA + (i // 8) * 32
+    if CONV:
+        # The conv epilogue below rewrites some of these Out elements from the same (replicated) threads, so this
+        # store keeps the per-accumulator layout to stay ordered before it.
+        for i in gl.static_range(16):
+            v = gl.convert_layout(gl.reshape(red.index(i).load(L2), [SPLIT, 32]), RS)
+            row = rowA + (i // 8) * 32
+            if KC == 1:
+                gl.store(
+                    Out + (i % 8) * N + row,
+                    gl.sum(v, 0).to(gl.bfloat16),
+                    mask=(row < N) & (i % 8 < MT),
+                )
+            else:
+                gl.store(P + ((blk * KC + kc) * 16 + i) * 32 + ln, gl.sum(v, 0))
+    elif not SWIGLU:
+        # All 16 accumulators in one pass over red viewed as [accumulator, wave, lane]: each thread sums one
+        # accumulator of one lane over the SPLIT waves in-thread (the same per-thread reduction as the per-accumulator
+        # layout conversion above, so bitwise equal to it) without 16 rounds of LDS layout conversion and barriers.
+        R3: gl.constexpr = gl.BlockedLayout(
+            [1, SPLIT, 1], [1, 1, 32], [SPLIT, 1, 1], [2, 1, 0]
+        )
+        red3 = red.reinterpret(
+            shape=[16, SPLIT, 32], layout=gl.SwizzledSharedLayout(1, 1, 1, [2, 1, 0])
+        )
+        acc16 = gl.sum(red3.load(R3), 1)
+        i16 = gl.arange(0, 16, gl.SliceLayout(1, gl.SliceLayout(1, R3)))[:, None]
+        l16 = gl.arange(0, 32, gl.SliceLayout(0, gl.SliceLayout(1, R3)))[None, :]
+        row16 = blk * 64 + (i16 // 8) * 32 + l16
         if KC == 1:
             gl.store(
-                Out + (i % 8) * N + row,
-                gl.sum(v, 0).to(gl.bfloat16),
-                mask=(row < N) & (i % 8 < MT),
+                Out + (i16 % 8) * N + row16,
+                acc16.to(gl.bfloat16),
+                mask=(row16 < N) & (i16 % 8 < MT),
             )
         else:
-            gl.store(P + ((blk * KC + kc) * 16 + i) * 32 + ln, gl.sum(v, 0))
+            gl.store(P + ((blk * KC + kc) * 16 + i16) * 32 + l16, acc16)
     if CONV:
         if blk * 64 < CONVC:
             _conv_epi(
@@ -1293,10 +1318,10 @@ def w4v_cfg(n, k):
     if k == 2048 and n == 9216:
         return 4, 1  # 20.8-22.5 -> 18.6
     if (k in (4096, 6144) or (x10 and k == 10240)) and n == 2048:
-        return (
-            16,
-            0,
-        )  # 2048x4096 13.8-16.7 -> 12.9-13.6; x6144 18.5-20.1 -> 15.8-18.0; x10240 (W8 path) 42.7 -> 24.5
+        # Layout 1 (step-major): graph-timed with 40-48 distinct weight sets (cold, from DRAM), M=8, layout 0 -> 1
+        # (+ single-pass epilogue): x4096 14.6 -> 12.1 us (gated norm 16.9 -> 13.4), x6144 20.1 -> 16.0,
+        # x10240 26.9 -> 23.4. K split (kc 2-5) is slower here: its last-CTA reduction adds ~3 us.
+        return 16, 1
     return None
 
 
@@ -1374,7 +1399,7 @@ def gated_norm_supported(m, k, head_dim, prep, device):
     sp, n = prep[2], prep[4]
     nb = (n + 63) // 64
     # Grid barrier: every CTA must be resident at once. One SPLIT(<= 16)-wave CTA fits each reported compute unit
-    # (CU or WGP: <= 8 waves per SIMD at the kernel's ~150 VGPRs, 35 KB LDS), so allow at most that many CTAs.
+    # (CU or WGP: <= 8 waves per SIMD at the kernel's ~150 VGPRs, 32-34 KB LDS), so allow at most that many CTAs.
     units = torch.cuda.get_device_properties(device).multi_processor_count
     return (
         1 <= m <= 8

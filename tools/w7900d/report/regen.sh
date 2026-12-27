@@ -38,7 +38,8 @@ python3 "$here/answers_table.py" "$data/runs/answers/wide30b.tsv" u u="upstream 
 python3 "$here/answers_table.py" "$data/runs/answers/hard30.tsv" u u="upstream path (no TSW7 switch)" \
   f="round-4 final set before W4V_SWIGLU and GDN_CHAIN" g="round-4 final set, WGP-mode hc3" \
   h="round-4 final set, CU-mode hc3 (hardened)" r="hardened build + HC3_ROUTE" \
-  n="hardened build + HC3_ROUTE + DRAFT_NORM_GEMV" >"$data/answers_hard30.md"
+  n="hardened build + HC3_ROUTE + DRAFT_NORM_GEMV" \
+  k="+ w4v single-pass epilogue + hc3 V=1061" >"$data/answers_hard30.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
 python3 "$here/tech_tables.py" "$data" >/dev/null
 python3 "$here/figures.py" "$data" >/dev/null

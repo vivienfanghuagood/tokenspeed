@@ -332,3 +332,12 @@ multi-prompt: runs/multi_prompt/)
 - Drafter attention (TSW7_DATTN): one launch over (request, KV head, 16-row block, 16 key splits), next K/V block
   prefetched, last-arriving program merges: 4K 31.8 -> 17.3 us. DSA top-k select in 3 histogram passes (TSW7_DSA_SEL3):
   4K 21.1 -> 17.2, 16K 43.3 -> 29.3 us, bitwise equal.
+- Round-4 profile + roofline (kernel_profile_round4.txt, w4v_roofline_round4.txt): w4v 2547 vs 1460 us/step floor
+  (N=2048 GEMVs 2.7-3.2x, 32 CTAs), MoE ~1.15x, hc3 1.96 ms/step. w4v: layout 1 + single-pass epilogue, bitwise
+  (kernel and in-model cross-check), K-split variants all slower; ABBA 9.320 -> 9.044 ms (t 25.8). hc3 V=1061: CAS-loop
+  fp32 atomics -> native no-return atomics, one-atomic barrier, lean phase B, 185 VGPRs; 21.56 -> 14.70 us graph-timed;
+  ABBA 9.046 -> 8.635 ms (t 36). The "only ~150 CTAs resident" observation was a probe artefact (serialized clock
+  reads); a sleep-based probe measures 768 resident 4-wave CTAs, matching the occupancy rules; hc3 now asserts the
+  waiting-CTA count against guaranteed residency. GSM on 300 problems moved within noise (w36 286-288 vs base 288-291);
+  the paired full GSM8K at one request at a time decided it (12 vs 8 discordant in favour of the new build).
+  Headline 260.4 / 259.2 tok/s.

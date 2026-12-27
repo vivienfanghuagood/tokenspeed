@@ -37,3 +37,20 @@ GSM 291/300 tokens 58026 truncated 0
 GSM 291/300 tokens 57340 truncated 0
 # + HC3_ROUTE + DRAFT_NORM_GEMV
 GSM 291/300 tokens 57844 truncated 0
+# + w4v layout-1 / single-pass epilogue (w36), gsm_fast (3 parallel); base (current flags, w33) in the same session
+GSM 286/300 tokens 57998 truncated 0
+GSM 287/300 tokens 58550 truncated 0
+GSM 288/300 tokens 58149 truncated 0
+GSM 288/300 tokens 58611 truncated 0
+GSM 288/300 tokens 57511 truncated 0
+# base w33 same session
+GSM 291/300 tokens 57460 truncated 0
+GSM 291/300 tokens 57275 truncated 0
+GSM 288/300 tokens 58125 truncated 0
+GSM 290/300 tokens 58148 truncated 0
+GSM 289/300 tokens 58027 truncated 0
+GSM 289/300 tokens 57852 truncated 0
+# full GSM8K test, 1 request at a time (gsm_full.py; runs/gsmfull_w33.jsonl, runs/gsmfull_w38.jsonl): base w33 vs
+# w38 (= w36 + hc3 V=1061); paired: 1262 both, 8 base only, 12 w38 only
+GSMFULL 1270/1319 tokens 259638 truncated 1
+GSMFULL 1274/1319 tokens 261990 truncated 1

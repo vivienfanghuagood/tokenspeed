@@ -238,6 +238,20 @@ LEVERS = [
         "d",
         "kept (2 gates of 180, GSM 291; 20 vs 20, t 4.1)",
     ),
+    (
+        "w4v: layout 1 for N=2048 and a single-pass epilogue (bitwise equal)",
+        "w4v_epi",
+        "a",
+        "b",
+        "kept (gate 180, guard 3x60, in-model bitwise check)",
+    ),
+    (
+        "hc3 V=1061: native fp32 atomics, one-atomic barrier, lean phase B (<= 1 bf16 ulp)",
+        "hc3v1061",
+        "a",
+        "b",
+        "kept (gate 180, guard 3x60, full GSM8K paired: 12 vs 8)",
+    ),
 ]
 
 
