@@ -374,3 +374,187 @@ HC3_CUMODE=0
 HC3_CUMODE=1
 [bench] T=8 keep=8: separate 31.59 us/pair, merged 29.67 us -> 1.93 us/layer, x40 = 0.077 ms/step  (all runs {'sep': [31.59, 31.61, 31.6, 31.63], 'mrg': [29.69, 29.74, 29.69, 29.67]})
 [bench] T=8 keep=4: separate 28.86 us/pair, merged 26.68 us -> 2.18 us/layer, x40 = 0.087 ms/step  (all runs {'sep': [28.93, 28.86, 28.92, 28.88], 'mrg': [26.68, 26.69, 26.7, 26.7]})
+
+## Code warm-up (TSW7_CODEWARM) arms, router warm pass on, WGP mode unless noted (variant knobs: hc3_route_variants.patch)
+### runs/hc3stress/cw0-10m-g0.log
+cmd=bash -c source runs/hc3stress/penv22.sh; export TSW7_CODEWARM=0 TRITON_CACHE_DIR=<work>/cache/triton-hc3var-cw0; TSW7_RTV=0 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 PROG=5000 timeout 4200 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2857s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/cw0-10m-g1.log
+cmd=bash -c source runs/hc3stress/penv22.sh; export TSW7_CODEWARM=0 TRITON_CACHE_DIR=<work>/cache/triton-hc3var-cw0; TSW7_RTV=0 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 PROG=5000 timeout 4200 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2863s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/cw0-10m-g2.log
+cmd=bash -c source runs/hc3stress/penv22.sh; export TSW7_CODEWARM=0 TRITON_CACHE_DIR=<work>/cache/triton-hc3var-cw0; TSW7_RTV=0 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 PROG=5000 timeout 4200 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2835s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/cwmin30k.log
+cmd=bash -c source runs/hc3stress/penv22.sh; export TSW7_CODEWARM=1 TSW7_CODEWARM_MIN=30000 TRITON_CACHE_DIR=<work>/cache/triton-hc3var-cwmin30k; TSW7_RTV=0 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 PROG=2500 timeout 2000 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 499s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 46}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+
+## Side-stream load (LOAD=side: 3 x 4096^2 GEMMs on a second stream beside every replay), 1000 replays per arm; rc 124 = timeout (hang)
+### runs/hc3stress/hang1.log
+cmd=bash -c source runs/hc3stress/penv22.sh; echo A_wgp_rtv3_side; TSW7_RTV=3 LOAD=side PROG=50 MIX=1 NL=40 FLUSH=192 REPS=1000 timeout 300 venv/bin/python runs/hc3stress/stress.py; echo rc=$?; echo B_cu_rtv3_side; TSW7_HC3_CUMODE=1 TSW7_RTV=3 LOAD=side PROG=50 MIX=1 NL=40 FLUSH=192 REPS=1000 timeout 300 venv/bin/python runs/hc3stress/stress.py; echo rc=$?; echo C_wgp_rtv0_side; TSW7_RTV=0 LOAD=si
+A_wgp_rtv3_side
+progress: 1000 replays (40000 launches), bad mixed so far 0, 36s
+FLUSH=192 MIX=1 LOAD=side FILL=0 IDLE=0.0 NL=40 REPS=1000 launches 40000 in 36s kept-count hist [0, 131, 128, 126, 145, 124, 125, 115, 106]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+rc=0
+B_cu_rtv3_side
+rc=124
+C_wgp_rtv0_side
+progress: 1000 replays (40000 launches), bad mixed so far 2, 36s
+FLUSH=192 MIX=1 LOAD=side FILL=0 IDLE=0.0 NL=40 REPS=1000 launches 40000 in 36s kept-count hist [0, 131, 128, 126, 145, 124, 125, 115, 106]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 2}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+rc=0
+### runs/hc3stress/hang2.log
+cmd=bash -c source runs/hc3stress/penv24.sh; for c in 0 1 0 1; do echo H_cu_coop=$c; TSW7_HC3_CUMODE=1 TSW7_HC3_COOP=$c TSW7_RTV=3 LOAD=side PROG=100 MIX=1 NL=40 FLUSH=192 REPS=1000 timeout 240 venv/bin/python runs/hc3stress/stress.py 2>&1 | grep -v Warn | grep "progress: 1000\|mismatching\|Error\|error" | head -3; echo rc=${PIPESTATUS[0]}; done
+H_cu_coop=0
+rc=124
+H_cu_coop=1
+rc=124
+H_cu_coop=0
+rc=124
+H_cu_coop=1
+rc=124
+### runs/hc3stress/hang3.log
+cmd=bash -c source runs/hc3stress/penv25.sh; export TSW7_CODEWARM=0 TRITON_CACHE_DIR=<work>/cache/triton-hc3wd-cw0; for m in cu wgp cu wgp; do echo SIDE_$m; if [ $m = wgp ]; then export TSW7_HC3_WGP=1; else unset TSW7_HC3_WGP; fi; LOAD=side PROG=250 MIX=1 NL=40 FLUSH=192 REPS=1000 timeout 300 venv/bin/python runs/hc3stress/stress.py 2>&1 | grep -v Warn | grep "progress: 1000\|misma
+SIDE_cu
+rc=124
+SIDE_wgp
+progress: 1000 replays (40000 launches), bad mixed so far 0, 38s
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+rc=0
+SIDE_cu
+rc=124
+SIDE_wgp
+progress: 1000 replays (40000 launches), bad mixed so far 0, 38s
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+rc=0
+### runs/hc3stress/wd2.log
+cmd=bash -c source runs/hc3stress/penv26.sh; export TSW7_CODEWARM=0; echo SIDE_cu_wd; LOAD=side PROG=10 MIX=1 NL=40 FLUSH=192 REPS=60 timeout 900 venv/bin/python runs/hc3stress/stress.py 2>&1 | grep -v Warn | tail -6; echo rc=${PIPESTATUS[0]}; echo NOLOAD_cu_wd; PROG=200 MIX=1 NL=40 FLUSH=192 REPS=600 timeout 300 venv/bin/python runs/hc3stress/stress.py 2>&1 | grep -v Warn | tail -4
+SIDE_cu_wd
+FLUSH=192 MIX=1 LOAD=side FILL=0 IDLE=0.0 NL=40 REPS=60 launches 2400 in 14s kept-count hist [0, 10, 9, 4, 10, 5, 6, 5, 11]
+mismatching launches per output: {'logits': 5, 'weights': 5, 'ids': 5, 'xw': 1, 'xs': 1, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+watchdog trips (spin waits that gave up): 1
+FAIL
+rc=0
+NOLOAD_cu_wd
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+watchdog trips (spin waits that gave up): 0
+PASS
+
+## s_trap / far-store watchdog primitives (runs/wdtest)
+tsw7 selfinv: injecting (pid 1772492)
+no-trap ok 1
+trap kernel returned normally (no abort) 2 0.01951432228088379
+rc=0
+fault_test: flag 0 ok, flag 1 -> process hung until the 120 s timeout (rc=124)
+
+## In-model 30-prompt runs on the candidate builds (requests completed, first error). final30/cold3/warm3: WGP mode + code warm-up off (src tree with the watchdog edits); warm3-a: same with AQLP_MODE=0; sep180-s0: measured base tree (WGP) + code warm-up off; sep180-s1: WGP tree with watchdog + code warm-up on; cucw0: CU-mode tree + code warm-up off; w30gate: CU mode + code warm-up on + host-flag watchdog
+ab/final30/fin-w1-g0.out requests 0 unknown token id 248319
+ab/final30/fin-w1-g1.out requests 4 unknown token id 248319
+ab/final30/fin-w1-g2.out requests 4 unknown token id 248319
+ab/cold3/c3-w1-g0.out requests 60
+ab/cold3/c3-w1-g1.out requests 1 unknown token id 248319
+ab/cold3/c3-w1-g2.out requests 12 unknown token id 248319
+ab/cold1/c1-w1-g3.out requests 60
+ab/warm3/w3-a1-g3.out requests 43 unknown token id 248319
+ab/warm3/w3-w1-g0.out requests 0 unknown token id 248319
+ab/warm3/w3-w1-g1.out requests 17 unknown token id 248319
+ab/warm3/w3-w1-g2.out requests 21 unknown token id 248319
+ab/sep180/s0-b1-g0.out requests 13 unknown token id 248319
+ab/sep180/s0-b1-g1.out requests 60
+ab/sep180/s0-b1-g2.out requests 60
+ab/sep180/s1-w1-g3.out requests 60
+ab/cucw0/cc-u1-g0.out requests 60
+ab/cucw0/cc-u1-g1.out requests 60
+ab/cucw0/cc-u1-g2.out requests 60
+ab/cucw0/cc-u1-g3.out requests 60
+
+## TSW7_GUARD on WGP + code warm-up off (gcw0)
+[ts] TSW7_GUARD step 610 mode DECODE bs 1 graph rows 8: bad slots 265 first ['L24.gdn_in0=0x40', 'L24.gdn_out0=0xff', 'L24.mlp_in0=0x7f', 'L24.mlp_in1=0x7f', 'L24.mlp_in3=0x7f', 'L24.mlp_out0=0x7f', 'L25.gdn_in0=0x7f', 'L25.gdn_out0=0xff', 'L25.res_in0=0x7f', 'L25.res_in2=0x7f', 'L25.mlp_in0=0x7f', 'L25.mlp_in1=0x7f', 'L25.mlp_in3=0x7f', 'L25.mlp_out0=0x7f', 'L26.gdn_in0=0x7f', 'L26.gdn_out0=0xff'] hc ['hc46.mixed=0x40', 'hc47.in_bo=0xff', 'hc47.mixed=0x7f', 'hc48.in_bo=0x7f', 'hc48.in_res=0x7f', 'hc48.in_inj=0x7f', 'hc48.mixed=0x7f', 'hc49.in_bo=0xff', 'hc49.in_res=0x7f', 'hc49.in_inj=0x7f', 'hc49.mixed=0x7f', 'hc50.in_bo=0x7f', 'hc50.in_res=0x7f', 'hc50.in_inj=0x7f', 'hc50.mixed=0x7f', 'hc51.in_bo=0xff', 'hc51.in_res=0x7f', 'hc51.in_inj=0x7f', 'hc51.mixed=0x7f', 'hc52.in_bo=0x7f', 'hc52.in_res=0x7f', 'hc52.in_inj=0x7f', 'hc52.mixed=0x7f', 'hc53.in_bo=0x7f'] logits rows unwritten [] non
+[ts] TSW7_GUARD step 610: sampled ids outside the vocabulary at [0]: [2147483647]
+
+## hc3 grid size (CK:RB) graph-timed plain hc3, runs/hc3stress/ckrb_bench.py
+cfg 512:16 keep 8: nprog 272, max diff vs (512, 16) 0
+cfg 512:16 keep 4: nprog 272, max diff vs (512, 16) 0
+cfg 512:32 keep 8: nprog 144, max diff vs (512, 16) 0
+cfg 512:32 keep 4: nprog 144, max diff vs (512, 16) 0
+cfg 1024:16 keep 8: nprog 136, max diff vs (512, 16) 0
+cfg 1024:16 keep 4: nprog 136, max diff vs (512, 16) 0
+cfg 1024:32 keep 8: nprog 72, max diff vs (512, 16) 0.32
+cfg 1024:32 keep 4: nprog 72, max diff vs (512, 16) 0.32
+[bench] keep=8 mode=cu: 512:16 21.45 us, 512:32 28.56 us, 1024:16 28.94 us, 1024:32 67.84 us
+[bench] keep=4 mode=cu: 512:16 18.73 us, 512:32 28.61 us, 1024:16 28.94 us, 1024:32 67.39 us
+[bench] keep=8 mode=wgp: 512:16 19.97 us, 512:32 26.34 us, 1024:16 28.39 us, 1024:32 66.09 us
+[bench] keep=4 mode=wgp: 512:16 17.85 us, 512:32 26.28 us, 1024:16 28.36 us, 1024:32 66.31 us
+
+## In-kernel watchdog builds vs halves (CU mode, code warm-up on): w30gate/rep30 = kernel flags + host flag read; w31 = host read + unmodified kernels; w32 = kernel flags + unmodified python; rep23 = the unmodified 238.7 build; w30smoke = 4-request smoke of w30
+ab/w30smoke/sm-s1-g0.out requests 4
+ab/w30gate/wg-c1-g0.out requests 32 unknown token id 248319
+ab/w30gate/wg-c1-g2.out requests 33 unknown token id 248319
+ab/w30gate/wg-c1-g3.out requests 21 unknown token id 248319
+ab/rep30/r30-c1-g0.out requests 30 unknown token id 248319
+ab/rep30/r30-c1-g1.out requests 60
+ab/w31/p-p1-g0.out requests 60
+ab/w31/p-p1-g1.out requests 60
+ab/w32/k-k1-g2.out requests 60
+ab/w32/k-k1-g3.out requests 60
+ab/rep23/r23-c1-g2.out requests 60
+ab/rep23/r23-c1-g3.out requests 60
+ab/w33gate/g33-c1-g0.out requests 60
+ab/w33gate/g33-c1-g1.out requests 60
+ab/w33gate/g33-c1-g2.out requests 60
+
+## In-kernel watchdog under side-stream load (w30 artefact, runs/hc3stress/w30side.log)
+SIDE_1
+FLUSH=192 MIX=1 LOAD=side FILL=0 IDLE=0.0 NL=40 REPS=1000 launches 40000 in 213s kept-count hist [0, 131, 128, 126, 145, 124, 125, 115, 106]
+mismatching launches per output: {'logits': 83, 'weights': 74, 'ids': 74, 'xw': 24, 'xs': 24, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+watchdog trips (spin waits that gave up): 1
+FAIL
+rc=0
+SIDE_2
+FLUSH=192 MIX=1 LOAD=side FILL=0 IDLE=0.0 NL=40 REPS=1000 launches 40000 in 230s kept-count hist [0, 131, 128, 126, 145, 124, 125, 115, 106]
+mismatching launches per output: {'logits': 88, 'weights': 74, 'ids': 74, 'xw': 34, 'xs': 34, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+watchdog trips (spin waits that gave up): 1
+FAIL
+rc=0
+NOLOAD
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=2500 launches 100000 in 81s kept-count hist [0, 324, 311, 307, 345, 305, 320, 290, 298]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+watchdog trips (spin waits that gave up): 0
+PASS
+
+## Host watchdog unit test (runs/wdtest/host_wd_test.py: a kernel that spins forever, TSW7_WATCHDOG_S=3)
+armed; waiting
+TSW7 watchdog: a decode graph replay has not completed after 3 s (grid-barrier kernels cannot all be resident: is another process or stream using this GPU?); aborting
+timeout: the monitored command dumped core
+bash: line 1: 2186649 Aborted                 timeout 120 venv/bin/python runs/wdtest/host_wd_test.py
+rc=134
+
+## Final build (238.7 kernels + host event watchdog + guard hooks): w33gate = 180-request gate; w33guard = TSW7_GUARD=1 runs (bad reports / ok lines per server)
+ab/w33guard/gd33-g1-g0.out requests 60
+ab/w33guard/gd33-g1-g1.out requests 60
+ab/w33guard/gd33-g1-g3.out requests 60
+guard server g0: bad reports 0, ok lines 3
+guard server g1: bad reports 0, ok lines 3
+guard server g3: bad reports 0, ok lines 3
+fbe4c940569f8db13036435aadd7416b  tokenspeed_kernel_amd/ops/gfx120x/gemm/hc3_decode.py
+3b187cd39e3eb94e32ffd528648a2930  tokenspeed_kernel_amd/ops/gfx120x/gemm/w4v_decode.py
+799f448e0ca58fd9f0effcd4bb7b8f13  tokenspeed_kernel_amd/ops/gfx120x/gemm/w8a8_decode.py
+27a2ce995874cf656281c76db356094d  tokenspeed/runtime/execution/forward_step.py

@@ -1,0 +1,211 @@
+# hc3 + router "non-finite mixed" top-down reduction, raw arm results (independent reduction, 2026-12-27, one W7900D)
+#
+# Common to every arm:
+#   Production env (penv21): TSW7_SELFINV=1 TSW7_CODEWARM=1 TSW7_DLC=2 TSW7_DLC_TAG=wr TSW7_HC3_TM=1 TSW7_HC3_GS=4
+#     TSW7_HC3_CKRB=512:16 TSW7_ROUTE=1 TSW7_HC3_ROUTE=1 TSW7_DLC_RE=<flags_best list>
+#     ROCP_TOOL_LIBRARIES=libaqlpatch.so AQLP_MODE=3 TSW7_RTV=0
+#   Tree: <tree> (read-only), or a private copy of it with extra RTV arms (below).
+#   Each arm has its own TRITON_CACHE_DIR.
+#   Harness: a private copy of runs/hc3stress/stress.py, run as
+#     DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=5000 (= 200k merged launches; REPS=10000 = 400k where noted).
+#   Arm-specific variables are printed on each "== arm" line; UNSET=X means X was unset.
+#
+# Private-copy RTV arms (hc3_decode.py; <tree> plus these constexpr branches only):
+#   RTV=10  router warm pass 0 loads the router weights W at the same offsets instead of `mixed`.
+#   RTV=11  at hc3_kernel start: 217 x s_load_b32 (128 B apart) from the residual input, then lgkmcnt(0).
+#   RTV=12  at hc3_kernel start: s_getpc + 217 x s_load_b32 of its own code, then lgkmcnt(0).
+#   RTV=13  same code lines with global_load_b32 (VMEM), then vmcnt(0).
+#   RTV=14  buffer_gl0_inv; buffer_gl1_inv; s_dcache_inv; then the RTV=12 loads.
+#   RTV=15  as 14, plus lgkmcnt/vscnt/vmcnt(0) waits between the invalidates and the loads.
+#   The RTV=11..15 blocks only run in the route hc3 launch; with TSW7_CODEWARM=0 no other kernel is warmed.
+#
+# Summary (mixed_nonfinite / launches):
+#   a0 control 8/200k             a1 DLC=0 3/200k               a2 CODEWARM=0 0/200k
+#   a3 SELFINV=0 + AQL off 0/200k (also disables CODEWARM)       b0 private-copy control 15/200k
+#   b1 RTV=10 2/200k              c1 RTV=11 + CODEWARM=0 0/200k   c2 CODEWARM=0 0/400k
+#   d1 CODEWARM=1 + AQL patch off (stock acquire) 9/200k
+#   e1 RTV=12 0/200k              e2 RTV=13 0/200k                f1 RTV=14 0/200k   f2 RTV=15 0/200k
+#   g1 CODEWARM=1 with TSW7_CODEWARM_MIN=20000 (only the >=20 KB hc3 kernels warmed) 4/200k
+#   g2 CODEWARM=1, MIX=0 (no non-route hc3 launch before each routed one) 0/200k
+#
+# Raw lines from the arm logs follow (<logs>).
+gpurun: idx=3 <gpu> start=2026-12-27T07:54:49Z cmd=red/<logs>.sh
+== arm a0-control 07:54:49
+tsw7 selfinv: injecting (pid 1507873)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1507873)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1507873)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 8}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end a0-control 07:57:44
+== arm a1-dlc-off 07:57:44 TSW7_DLC=0
+tsw7 selfinv: injecting (pid 1518469)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1518469)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 3}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end a1-dlc-off 08:00:38
+== arm a2-codewarm-off 08:00:38 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1528184)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1528184)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end a2-codewarm-off 08:03:39
+== arm a3-selfinv-aql-off 08:03:39 TSW7_SELFINV=0 UNSET=ROCP_TOOL_LIBRARIES UNSET=AQLP_MODE
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1538363)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end a3-selfinv-aql-off 08:06:43
+gpurun: idx=3 <gpu> start=2026-12-27T08:06:44Z cmd=red/<logs>.sh
+== arm b1-rtv10-warm-reads-W 08:06:44 TSW7_RTV=10
+tsw7 selfinv: injecting (pid 1548783)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1548783)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1548783)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 2}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end b1-rtv10-warm-reads-W 08:09:39
+== arm b0-mycopy-control 08:09:39
+tsw7 selfinv: injecting (pid 1558558)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1558558)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1558558)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 15}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end b0-mycopy-control 08:12:34
+gpurun: idx=3 <gpu> start=2026-12-27T08:12:35Z cmd=red/<logs>.sh
+== arm c1-datawarm-codewarm-off 08:12:35 TSW7_RTV=11 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1568596)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1568596)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end c1-datawarm-codewarm-off 08:15:36
+== arm c2-codewarm-off-400k 08:15:36 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1578652)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1578652)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end c2-codewarm-off-400k 08:21:25
+gpurun: idx=3 <gpu> start=2026-12-27T08:21:26Z cmd=red/<logs>.sh
+== arm d1-codewarm-on-stockfence 08:21:26 UNSET=ROCP_TOOL_LIBRARIES UNSET=AQLP_MODE
+tsw7 selfinv: injecting (pid 1598261)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1598261)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1598261)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 9}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end d1-codewarm-on-stockfence 08:24:24
+gpurun: idx=3 <gpu> start=2026-12-27T08:26:20Z cmd=red/<logs>.sh
+== arm e1-incode-sload-warm 08:26:20 TSW7_RTV=12 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1612704)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1612704)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end e1-incode-sload-warm 08:29:18
+== arm e2-incode-vmem-warm 08:29:18 TSW7_RTV=13 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1621535)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1621535)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end e2-incode-vmem-warm 08:32:20
+gpurun: idx=3 <gpu> start=2026-12-27T08:33:08Z cmd=red/<logs>.sh
+== arm f1-inv+codeloads 08:33:08 TSW7_RTV=14 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1627339)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1627339)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end f1-inv+codeloads 08:36:07
+== arm f2-inv-wait-codeloads 08:36:07 TSW7_RTV=15 TSW7_CODEWARM=0
+tsw7 selfinv: injecting (pid 1632365)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1632365)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+== end f2-inv-wait-codeloads 08:39:05
+gpurun: idx=3 <gpu> start=2026-12-27T08:39:39Z cmd=red/<logs>.sh
+== arm g1-codewarm-min20k 08:39:39 TSW7_CODEWARM_MIN=20000
+tsw7 selfinv: injecting (pid 1642667)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1642667)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1642667)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 4}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end g1-codewarm-min20k 08:42:35
+== arm g2-codewarm-mix0 08:42:35
+tsw7 selfinv: injecting (pid 1652571)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 1652571)
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1652571)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+PASS
+== end g2-codewarm-mix0 08:45:19
+
+# --- later arms ---
+#   h1 AMD_SERIALIZE_KERNEL=3: 2/200k. Inconclusive: same wall time as the other arms, so probably not applied to graph replays.
+#   i1 barrier-bit census (private counting copy of aqlpatch.cpp, mode 0, no rewrite; 300 replays): kernel packets barrier=1 449539, barrier=0 0, other 1219.
+#   j1 RTV=16 (route hc3 reads the SYNC generation with an acquire atomic_add(0) instead of a volatile load), CODEWARM on: 3/200k.
+gpurun: idx=3 <gpu> start=2026-12-27T08:46:21Z cmd=red/<logs>.sh
+== arm h1-serialize-kernel 08:46:21 AMD_SERIALIZE_KERNEL=3
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1664190)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 2}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end h1-serialize-kernel 08:49:25
+gpurun: idx=3 <gpu> start=2026-12-27T08:51:18Z cmd=red/<logs>.sh
+== arm i1-hdr-census 08:51:18 ROCP_TOOL_LIBRARIES=<path> AQLP_MODE=0 AQLP_VERBOSE=1
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1679010)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+PASS
+aqlpatch: mode 0 queues 2 doorbells 34658 kernels 449539 patched 0 elf-syms marked 4 unmarked 3650 allowed-objs 4
+aqlhdr: kernel packets barrier=1 449539 barrier=0 0 other packets 1219
+== end i1-hdr-census 08:51:41
+gpurun: idx=3 <gpu> start=2026-12-27T08:52:41Z cmd=red/<logs>.sh
+== arm j1-gen-atomic-read 08:52:41 TSW7_RTV=16
+tsw7 codewarm: hc3_kernel text 27648 B -> 217 loads (pid 1682786)
+TSW7_HC3_TM regs 238 spills 0 -> on
+TSW7_HC3_ROUTE regs 232 spills 0 -> on
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 3}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FAIL
+== end j1-gen-atomic-read 08:55:36

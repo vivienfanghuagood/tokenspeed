@@ -270,6 +270,23 @@ multi-prompt: runs/multi_prompt/)
   Every hc3 launch now compiles in CU mode: with the warm pass on as amplifier, 0 in 2 x 600k (WGP mode: 18-35 per
   600k). Graph-timed pair +1.2 us per hc3 launch at 8 kept rows. Side-stream GEMM load did not change the rate (23 per
   600k, warm pass on).
+- Code warm-up arms (independent top-down reduction, hc3_codewarm_arms.txt, plus my 10.2M run): in the flushed stress
+  the code warm-up (TSW7_CODEWARM=1: scalar loads of the kernel's own .text at entry) of the preceding kernel is enough
+  to trigger the fault (off: 0 in 10.2M merged + 10.2M plain launches; warm-up only on the preceding plain hc3: 46 per
+  600k; data-buffer scalar loads instead: 0; stock acquire fence: still 9 per 200k). But in the model the opposite
+  holds: WGP mode with the code warm-up off fails on 1-3 of 3 servers within 0-43 requests (also with the AQL patch
+  off; guard: a plain attention-side hc3 `mixed` row NaN from finite inputs at step 610), WGP with it on passed 180 +
+  60. CU mode passed in the model both ways (180 with, 240 without). Conclusion: the WGP-mode phase-B fault is the
+  problem and the code warm-up only shifts the timing; production = CU mode + code warm-up on (the 238.7 / 234.2
+  build). CU mode hangs beside a side-stream GEMM (2/2; WGP 2/2 fine; cooperative launch no help); a smaller hc3 grid
+  costs ~7 us per launch (512:32 or 1024:16: 28.6-28.9 us vs 21.45 us; 1024:32 is wrong). An in-kernel watchdog
+  (s_trap is a no-op here, a deliberate far store hangs the queue, so: give up after 2^23-2^24 polls, set a flag, the
+  host reads it every 512 replays) stopped the side-stream hang, but that build failed in the model on 4 of 5 servers
+  while each half alone (2 + 2 servers) and the unmodified build (5 servers) were clean; dropped. Replaced by a host
+  watchdog: an event recorded after each decode-graph replay, a daemon thread aborts with a message after
+  TSW7_WATCHDOG_S (60 s). Note: the WGP + code-warm-up-off 3/3 failures were on a tree with the in-kernel watchdog;
+  only the base tree's 1 of 3 is clean evidence for that cell. Lesson: the synthetic stress (0 in 10.2M) missed what the model hit within 600 steps; hc3 changes need an
+  in-model guard run and the 180 gate on the exact artefact.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

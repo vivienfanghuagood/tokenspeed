@@ -325,4 +325,6 @@ if MIX:
         int(abad.sum()),
         flush=True,
     )
-print("FAIL" if b.sum() or abad.sum() else "PASS", flush=True)
+wd = H3.watchdog_trips() if hasattr(H3, "watchdog_trips") else 0
+print("watchdog trips (spin waits that gave up):", wd, flush=True)
+print("FAIL" if b.sum() or abad.sum() or wd else "PASS", flush=True)

@@ -68,18 +68,6 @@ def _sleep(dep):
 
 
 @gluon.jit
-def _trap(dep):
-    return gl.inline_asm_elementwise(
-        "s_trap 2\n\tv_mov_b32 $0, $1",
-        "=v,v",
-        [dep],
-        dtype=gl.int32,
-        is_pure=False,
-        pack=1,
-    )
-
-
-@gluon.jit
 def _grid_arrive(SYNC, P):
     # Arrival half of _grid_sync (generation at SYNC[1]): this CTA's stores are in L2 before it counts itself; the last
     # arriver resets the count and releases the waiting CTAs.
@@ -104,15 +92,10 @@ def _grid_sync(SYNC, P, GOFF: gl.constexpr = 1, SLP: gl.constexpr = False):
         g = gl.atomic_add(SYNC + GOFF, 0, sem="acquire", scope="gpu")
         ZL: gl.constexpr = gl.BlockedLayout([1], [32], [gl.num_warps()], [0])
         z = gl.zeros([1], gl.int32, ZL)
-        it = 0
         while g == g0:
             if SLP:
                 z = _sleep(z)
             g = gl.atomic_add(SYNC + GOFF, 0, sem="acquire", scope="gpu")
-            # Watchdog (see _wait_count): trap after 2^23 polls instead of hanging.
-            it += 1
-            if it == 1 << 23:
-                z = _trap(z)
     gl.barrier()
 
 
@@ -267,33 +250,25 @@ def _uniform(x):
 def _wait_count(CNT, target, wid):
     # Wave 0 of the CTA spins (s_sleep backoff) on K$-bypassing scalar loads until CNT[0] - target >= 0; s_barrier
     # then releases the CTA's other waves. Returns 0 (fold it into a later value to order work after the wait).
-    # Watchdog: after 2^24 polls (seconds) the wave executes s_trap, so a grid that cannot all be resident (another
-    # queue's kernels holding the slots) fails loudly instead of hanging.
     c = gl.inline_asm_elementwise(
-        "v_readfirstlane_b32 $1, $5\n"
+        "v_readfirstlane_b32 $1, $4\n"
         "\ts_mov_b32 $0, 0\n"
-        "\ts_mov_b32 $2, 0\n"
-        "\ts_cmp_lg_u32 $4, 0\n"
+        "\ts_cmp_lg_u32 $3, 0\n"
         "\ts_cbranch_scc1 .Lwcdone${:uid}\n"
         ".Lwcpoll${:uid}:\n"
-        "\ts_load_b32 $0, $3, 0x0 glc dlc\n"
+        "\ts_load_b32 $0, $2, 0x0 glc dlc\n"
         "\ts_waitcnt lgkmcnt(0)\n"
         "\ts_sub_i32 $0, $0, $1\n"
         "\ts_cmp_lt_i32 $0, 0\n"
         "\ts_cbranch_scc0 .Lwcdone${:uid}\n"
-        "\ts_add_u32 $2, $2, 1\n"
-        "\ts_bitcmp1_b32 $2, 24\n"
-        "\ts_cbranch_scc0 .Lwcwd_ok${:uid}\n"
-        "\ts_trap 2\n"
-        ".Lwcwd_ok${:uid}:\n"
         "\ts_sleep 1\n"
         "\ts_branch .Lwcpoll${:uid}\n"
         ".Lwcdone${:uid}:\n"
         "\ts_barrier\n"
         "\ts_mov_b32 $0, 0",
-        "=&s,=&s,=&s,s,s,v,~{scc}",
+        "=&s,=&s,s,s,v,~{scc}",
         [CNT + wid * 0, wid, target + wid * 0],
-        dtype=(gl.int32, gl.int32, gl.int32),
+        dtype=(gl.int32, gl.int32),
         is_pure=False,
         pack=1,
     )

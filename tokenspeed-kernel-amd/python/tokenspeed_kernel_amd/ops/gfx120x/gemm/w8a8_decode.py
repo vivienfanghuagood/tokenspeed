@@ -281,34 +281,27 @@ def _dn_arrive(BAR, wid, bar0, add):
 def _dn_poll(BAR, wid, bar0, negp2, p2):
     # Wave 0 spins until counter - ((bar0 & -P2) + P2) >= 0 (int32 wrap-safe), s_barrier releases the other waves.
     # Returns 0 in an SGPR.
-    # Watchdog: s_trap after 2^24 polls (a grid that cannot all be resident fails loudly instead of hanging).
-    c, t, wd = gl.inline_asm_elementwise(
-        "v_readfirstlane_b32 $1, $5\n"
-        "\ts_and_b32 $1, $1, $6\n"
-        "\ts_add_u32 $1, $1, $7\n"
+    c, t = gl.inline_asm_elementwise(
+        "v_readfirstlane_b32 $1, $4\n"
+        "\ts_and_b32 $1, $1, $5\n"
+        "\ts_add_u32 $1, $1, $6\n"
         "\ts_mov_b32 $0, 0\n"
-        "\ts_mov_b32 $2, 0\n"
-        "\ts_cmp_lg_u32 $4, 0\n"
+        "\ts_cmp_lg_u32 $3, 0\n"
         "\ts_cbranch_scc1 .Ldnp_done${:uid}\n"
         ".Ldnp_poll${:uid}:\n"
-        "\ts_load_b32 $0, $3, 0x0 glc dlc\n"
+        "\ts_load_b32 $0, $2, 0x0 glc dlc\n"
         "\ts_waitcnt lgkmcnt(0)\n"
         "\ts_sub_i32 $0, $0, $1\n"
         "\ts_cmp_lt_i32 $0, 0\n"
         "\ts_cbranch_scc0 .Ldnp_done${:uid}\n"
-        "\ts_add_u32 $2, $2, 1\n"
-        "\ts_bitcmp1_b32 $2, 24\n"
-        "\ts_cbranch_scc0 .Ldnwd_ok${:uid}\n"
-        "\ts_trap 2\n"
-        ".Ldnwd_ok${:uid}:\n"
         "\ts_sleep 1\n"
         "\ts_branch .Ldnp_poll${:uid}\n"
         ".Ldnp_done${:uid}:\n"
         "\ts_barrier\n"
         "\ts_mov_b32 $0, 0",
-        "=&s,=&s,=&s,s,s,v,s,s,~{scc}",
+        "=&s,=&s,s,s,v,s,s,~{scc}",
         [BAR + wid * 0, wid, bar0, negp2, p2],
-        dtype=(gl.int32, gl.int32, gl.int32),
+        dtype=(gl.int32, gl.int32),
         is_pure=False,
         pack=1,
     )

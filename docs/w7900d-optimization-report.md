@@ -109,7 +109,9 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 
 **Headline: 238.7 tok/s at 4K and 234.2 tok/s at 16K** (round-4 final set on the hardened build, 30 prompts per
 length, 3 servers, 180 requests without an invalid token). The earlier 237.0 / 236.5 came from the WGP-mode build,
-which corrupts an hc3 output tile about once in 15M launches under the flush stress (section 11).
+which corrupts an hc3 output tile about once in 15M launches under the flush stress (section 11). The hardened build
+assumes one stream per GPU: its hc3 grid can deadlock beside another queue's kernels, which the watchdog then reports
+as an error.
 Refusals: branch 2/60 prompts (4K seed 1, 16K seed 22, on every server) vs upstream 1/60 (4K seed 19), different
 prompts; refusals go both ways, so they are first-token near-ties (gate passed with one prompt of excess over upstream).
 
@@ -570,21 +572,49 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
 - **TSW7_HC3_ROUTE** (after the review): the MoE router (GEMV over 256 experts, A8 quantisation of the MoE input,
   top-8) runs as extra phases of the pre-MLP hc3, on the CTAs that have no phase-B tile, after a counter wait; one
   launch fewer per MoE layer (40 per step). Router outputs bitwise equal; step period 9.545 -> 9.325 ms (`hcroute`,
-  12 vs 12); GSM8K 290/300. **Withdrawn, then reworked:** it caused the invalid token ids (248319) on the 30-prompt
-  set. One phase-B CTA of a merged launch occasionally read wrong activations for its first row chunk from LDS, so
-  16 columns of the hc3 output went wrong (one row NaN); the NaN reached the logits, the greedy sampler returned
-  INT32_MAX and the engine clamped it to 248319. It needs WGP mode and router CTAs computing beside phase B (their
-  masked instruction-cache warm-up pass); the mechanism is not explained (not VOPD, not the lgkmcnt waits, not a VGPR
-  reuse after the LDS stores). Now the router CTAs only prefetch and wait while phase B runs, and every hc3 launch is
-  compiled in CU mode (below). Corruption mechanism unexplained; mitigated by idle router CTAs. Its step-time gain is
-  not counted until its ABBA and GSM are redone on the hardened build. Data: `oov_hc3route.txt`.
+  12 vs 12); GSM8K 290/300. **Withdrawn, then reworked:** it exposed the invalid token ids (248319) on the
+  30-prompt set (cause below). The router CTAs no longer run their instruction-cache warm-up pass beside phase B;
+  they only prefetch and wait. Off in the flag set until its ABBA and GSM are redone on the final build.
 
-- **hc3 in CU mode (hardening, all hc3 launches):** the same stress (`tools/w7900d/bench/hc3_route_stress.py`, 192
-  MiB copy between launches) found the plain hc3 (in every flag set since round 2) wrong 2 times in about 30M
-  launches in WGP mode, the same first-chunk pattern. Compiled in CU mode (a workgroup's waves stay on one CU), the
-  amplified case (router warm pass on) went from 18-35 to 0 per 600k launches (0 in 1.2M). Cost in the graph-timed
-  pair: about +1.2 us per hc3 launch at 8 kept rows. The published 237.0 / 236.5 tok/s came from the WGP-mode build;
-  the 30-prompt headline is re-measured on the CU-mode build. TSW7_HC3_WGP=1 restores WGP mode.
+- **Invalid tokens: cause and fixes.** A NaN in an hc3 output reached the logits; the greedy sampler then returned
+  INT32_MAX, which the engine clamped to 248319. A debug guard (TSW7_GUARD=1: in-graph NaN/Inf checkpoints per layer
+  stage and per hc3 call, hc3 state checks, sampled-id checks) names the first bad tensor: the `mixed` output of one
+  hc3 launch with finite inputs and clean state. The fault is in hc3 phase B in WGP mode: one CTA uses wrong
+  first-chunk activations, so one 16-column output tile is wrong (one row NaN). Its frequency depends on the timing of
+  the neighbouring kernels, and the synthetic stress and the model disagree on which timing triggers it, so only
+  in-model runs decide (`oov_hc3route.txt`, `hc3_codewarm_arms.txt`, `runs/cfg3.tsv`):
+
+  | configuration | in the model (30-prompt set, requests without an invalid token) | flushed stress (bad launches) |
+  |---|---|---|
+  | WGP mode, code warm-up on (TSW7_CODEWARM=1) | 180/180 + 60/60 | plain hc3 2 / ~30M; with the router warm pass 18-35 / 600k |
+  | WGP mode, code warm-up off | base build: 1 of 3 servers fails (request 13); a build that also carried the in-kernel watchdog: 3 of 3 and 3 of 3 (requests 0-43, also with the AQL patch off) | 0 / 10.2M |
+  | WGP mode + HC3_ROUTE with its warm pass | fails (bisect, guard runs) | 14-35 / 600k |
+  | CU mode, code warm-up on | 180/180 (headline below) | 0 / 1.2M with the router warm pass |
+  | CU mode, code warm-up off | 240/240 | - |
+
+  The mechanism is not explained: not VOPD, not the lgkmcnt waits, not a VGPR reuse after the LDS stores, not the
+  acquire-fence removal, not a stale generation/parity read, and all kernel packets carry the barrier bit; in the
+  stress the code warm-up of the preceding kernel (scalar loads of its own .text) was enough to trigger it, while in
+  the model the base build with the code warm-up off failed on 1 of 3 servers. The clean evidence against WGP mode
+  is that stress fault (plain hc3 2 in ~30M on a tree without any watchdog), the HC3_ROUTE guard runs (first bad
+  tensor a merged hc3 `mixed`) and that 1 of 3; the WGP + code-warm-up-off guard trip at step 610 and the 3/3
+  failures ran on a tree with the in-kernel watchdog and are not counted. Enough to prefer CU mode, not a proof. Fixes:
+  - every hc3 launch compiles in CU mode (a workgroup's waves stay on one CU); TSW7_HC3_WGP=1 restores WGP mode;
+  - the code warm-up stays on (CU mode is clean both ways; it is worth about 0.35 ms per step: `cfg3`, CU mode 9.840
+    ms without vs 9.495 ms with it);
+  - HC3_ROUTE's router CTAs no longer compute beside phase B;
+  - CU mode cannot keep the 272-CTA grid resident when another queue's kernels hold CU slots (side-stream GEMM test:
+    hang), and a smaller grid costs about 7 us per launch (`ckrb` bench: 21.45 us at 272 CTAs, 28.6-28.9 us at
+    136-144; 72 CTAs gives wrong results). So the servers keep one stream per GPU (exclusive GPU), and a host-side
+    watchdog (TSW7_WATCHDOG_S, default 60 s) watches an event recorded after each decode-graph replay and aborts the
+    process with a message if it has not completed, so a co-runner gives a loud failure instead of a silent hang. An
+    in-kernel watchdog (spin waits that give up and set a flag the host reads) was tried and dropped: with it the
+    model failed on 4 of 5 servers, while each half alone and the unmodified build were clean; `s_trap` is a no-op
+    without a trap handler and a deliberate far store hangs the queue. A two-launch hc3 (no grid barrier) is the
+    fallback if exclusivity cannot be guaranteed.
+  - Lesson: a synthetic stress can miss the model's failure mode (0 in 10.2M where the model failed within 600
+    steps); hc3 changes are accepted only after an in-model guard run (3 servers x 60 requests, no bad slot) and the
+    180-request gate on the exact artefact.
 
 ### Benchmark composition
 

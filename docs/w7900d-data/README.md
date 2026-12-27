@@ -85,6 +85,11 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   prompt files and hashes.
 - `runs/answers/wide30.tsv`: the same with 30 prompts per length (seeds 0-29; f = round-4 final set on 3 servers,
   u = upstream path on 1); table `answers_wide30.md`.
+- `hc3_codewarm_arms.txt`: the independent top-down reduction of the hc3 corruption (arms with their raw stress
+  summaries; code warm-up identified as the trigger).
+- `kernel_stress.txt`: `tools/w7900d/bench/kernel_flush_stress.py`, 1M flushed launches per custom kernel.
+- `runs/cfg3.tsv`: step period of the final-config candidates (a = WGP mode + CODEWARM off, b = CU mode + CODEWARM off,
+  c = CU mode + CODEWARM on; 3 servers, a b c c b a).
 - `oov_hc3route.txt`: the invalid-token investigation (30-prompt bisect and gate runs, TSW7_GUARD reports,
   `tools/w7900d/bench/hc3_route_stress.py` results per kernel variant, graph-timed hc3 + router); the variants are in
   `hc3_route_variants.patch` (debug knobs on the hc3 kernel, not part of the branch code).

@@ -1764,6 +1764,7 @@ class ForwardStepRunner:
 
                     if _tsw7_g.ON:
                         _tsw7_g.post_replay(id(graph))
+                    _tsw7_watchdog_arm()
             finally:
                 # Even after a failed replay: later eager forwards must not
                 # skip live rows, in MegaMoE or in the expert load counters.
@@ -1810,9 +1811,48 @@ class ForwardStepRunner:
 
 
 import os as _tsw7_os
+import sys as _tsw7_sys  # noqa: E402
 import time as _tsw7_time
 
 _TSW7_STEP_TIMING = _tsw7_os.environ.get("TSW7_STEP_TIMING") == "1"
+_TSW7_WD: dict = {}
+
+
+def _tsw7_watchdog_arm():
+    # Host-side watchdog (TSW7_WATCHDOG_S seconds, default 60; 0 disables): the decode graphs contain software grid
+    # barriers (hc3, GDN_CHAIN, DRAFT_NORM_GEMV) that need all their CTAs resident; if another queue's kernels hold the
+    # CU slots they can wait forever. A daemon thread watches an event recorded after each replay and aborts the
+    # process with a message when one has not completed within the deadline, so a hang becomes a loud failure.
+    import threading
+    import time as _t
+
+    lim = float(_tsw7_os.environ.get("TSW7_WATCHDOG_S", "60"))
+    if lim <= 0:
+        return
+    ev = torch.cuda.Event()
+    ev.record()
+    _TSW7_WD["ev"], _TSW7_WD["t"] = ev, _t.monotonic()
+    if "thread" not in _TSW7_WD:
+
+        def _watch():
+            while True:
+                _t.sleep(1.0)
+                e, t0 = _TSW7_WD.get("ev"), _TSW7_WD.get("t", 0.0)
+                if e is not None and _t.monotonic() - t0 > lim and not e.query():
+                    print(
+                        f"TSW7 watchdog: a decode graph replay has not completed after {lim:.0f} s "
+                        "(grid-barrier kernels cannot all be resident: is another process or stream using this "
+                        "GPU?); aborting",
+                        file=_tsw7_sys.stderr,
+                        flush=True,
+                    )
+                    _tsw7_os.abort()
+
+        th = threading.Thread(target=_watch, name="tsw7-watchdog", daemon=True)
+        th.start()
+        _TSW7_WD["thread"] = th
+
+
 _TSW7_EVS = []
 _TSW7_PBS = {}
 _TSW7_STEP_T = _tsw7_os.environ.get("TSW7_STEP_T") == "1"
