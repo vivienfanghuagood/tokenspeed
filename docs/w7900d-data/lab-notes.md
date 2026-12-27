@@ -229,6 +229,11 @@ multi-prompt: runs/multi_prompt/)
   about +0.5-0.6 ms per verified row, smooth (no path switch); mean kept rows ~3.9. MoE (recorded routing, cold):
   45.4 us/layer at 1 kept token vs a 21.4 us read floor, 96.6 vs 60.5 at 4, 146.3 vs 100.6 at 8.
 - Community agent drafter (dari-ai 57c0159f) on the 30-prompt set: 4K 235.6 -> 232.2, 16K 234.2 -> 235.2 tok/s; not adopted.
+- MoE after the review (bench_round4.txt): a persistent fused MoE (gate_up -> grid barrier -> down in one launch,
+  bitwise equal) is 8% slower (one 8-warp CTA per CU at 228 VGPRs; production down runs ~5 CTAs per CU at 129).
+  Down configs on recorded routing are flat (best 33.8 vs 34.8 us at 4 kept tokens). Expert-major down saves 2.6 us at
+  4 kept tokens (6.2 at 8) but forming the MoE output from 9 per-route rows in hc3 adds 4.4-4.6 us per call: no-go.
+  The x quantize is already inside the router kernel in the model.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

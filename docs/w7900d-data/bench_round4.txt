@@ -138,3 +138,23 @@ K3: prod 83.6  staged 8.6 / 56.4 / 31.0  floor 47.5
 K4: prod 96.6  staged 8.6 / 65.5 / 35.1  floor 60.5
 K6: prod 124.2  staged 8.5 / 82.4 / 50.0  floor 84.3
 K8: prod 146.3  staged 8.6 / 94.9 / 60.0  floor 100.6
+
+== moefused/bench_fused.py: persistent fused MoE v1 (quantize, then ONE launch: gate_up items -> grid barrier -> down
+   items; P=96 CTAs x 8 warps, 228 VGPRs = one CTA per CU) vs production moe_shared_decode(qi=True), recorded routing,
+   cold, us per layer; outputs equal (bitwise with the production gate_up tile; <= 4e-6 otherwise)
+KEEP 1: prod 45.3  fused 53.7
+KEEP 4: prod 96.1  fused 104.1   (phases alone, minus the 8.5 us quantize: gate_up 61.4 vs prod 57.8, down 40.0 vs prod 34.8)
+KEEP 8: prod 145.9  fused 165.3  (gate_up tile 8:8)
+4-warp variant: 256 VGPRs, 28 spills, 72.4 us at KEEP 1
+
+== moe_roof.py SWEEP (recorded routing, production gate_up 16:8:8), down configs ROWS:TG:WARPS, us (quant / gate_up / down)
+KEEP 4 (27.7 distinct experts): 8:8:4 34.8 | 8:16:4 35.4 | 16:8:4 42.8 | 16:16:4 43.8 | 32:16:4 105.1 | 16:8:8 36.1 | 32:16:8 93.4 | 8:4:4 33.8 | 16:4:4 40.9
+KEEP 8 (48.0 distinct): 8:8:4 58.0 | 8:16:4 60.2 | 16:8:4 61.2 | 16:16:4 68.1 | 32:16:4 168.6 | 16:8:8 58.6 | 32:16:8 154.8 | 8:4:4 57.9 | 16:4:4 62.3
+(gate_up 57.5-58.1 at KEEP 4, 87.8-88.8 at KEEP 8 throughout)
+
+== moefused/bench_down_em.py: expert-major MoE down (one CTA per (route, 64 rows), per-route BF16 rows) vs moe_down2s,
+   recorded routing, cold, us; combine(Y) vs down2s output rel diff <= 2e-8
+rows 64, TG 8, 4 warps: KEEP 1: 16.5 -> 16.8 | KEEP 4: 34.8 -> 32.2 | KEEP 8: 54.0 -> 47.8
+(other tiles: rows 32/TG 8/4w 19.2, 32.4, 47.1; rows 16/TG 8/4w 25.5, 35.4, 47.8; rows 128/TG 8/8w 17.4, 32.4, 47.7)
+== moefused/bench_hc3_9.py: hc3 (production config) reading the MoE output as 9 per-route rows per token (the consumer
+   side of an expert-major down), graph-timed, us: keep=8: 19.76 -> 24.36 | keep=4: 17.80 -> 22.14 (232 VGPRs, no spills)
