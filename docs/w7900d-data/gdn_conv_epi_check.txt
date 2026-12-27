@@ -1,0 +1,92 @@
+# GDN in_proj conv epilogue, isolated check (tools/w7900d/bench/gdn_conv_bench.py, ROUNDS=3 PROF=1 KEEPS=8,3):
+# previous kernel (old_conv), new kernel with the epilogue on (new_conv1) and off (new_conv0), plain GEMV + separate conv (unfused)
+log runs/gdnin/logs/final-181311.log
+rc 0
+device AMD Radeon Graphics gfx1100 units 48 NS=30
+prep cfg split=4 layout=1 Q+S=15.81 MB (floor @860 GB/s 18.38 us), 30 sets = 452 MiB
+
+=== numerics (slots 0, 1)
+tsw7 selfinv: injecting (pid 3281626)
+tsw7 dlc: mode 2 re=w4a8f|w8a8f|moe_gu2s|moe_down2s|hc3|bf16m|w8_decode|_fwd_folded|_vocab_shard|route_kernel|hc_mix_kernel|w4v_kernel (pid 3281626)
+tsw7 codewarm: w4v_kernel text 16000 B -> 126 loads (pid 3281626)
+    head=5 keep=8 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=8 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=8 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=8 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=8 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=8 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=8 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=8 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=3 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.172e-02 (ref max 3.99) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=3 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.172e-02 (ref max 3.99) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=3 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.172e-02 (ref max 3.99) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=3 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.172e-02 (ref max 3.99) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=3 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.205e-02 (ref max 3.60) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=5 keep=3 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.205e-02 (ref max 3.60) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=5 keep=3 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.205e-02 (ref max 3.60) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=5 keep=3 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.205e-02 (ref max 3.60) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=5 keep=0 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=0 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=0 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=0 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=5 keep=0 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=0 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=0 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=5 keep=0 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 3.94) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=8 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=8 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=8 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=8 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=8 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=8 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=8 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=8 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=3 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.207e-02 (ref max 4.13) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=3 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.207e-02 (ref max 4.13) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=3 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.207e-02 (ref max 4.13) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=3 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.207e-02 (ref max 4.13) rest maxabs 7.742e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=3 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.365e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=0 keep=3 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.365e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=0 keep=3 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.365e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=0 keep=3 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.365e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 3.25) ring kept maxabs vs fp32 7.800e-03
+    head=0 keep=0 slot0 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=0 slot0 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=0 slot0 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=0 slot0 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.386e-02 (ref max 4.15) rest maxabs 7.803e-03 (ref max 3.67) ring kept maxabs vs fp32 7.804e-03
+    head=0 keep=0 slot1 old_conv  : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=0 slot1 new_conv1 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=0 slot1 new_conv0 : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+    head=0 keep=0 slot1 unfused   : out bitwise_vs_old=True ring bitwise_vs_old=True conv_state_untouched=True sentinel_left=0 | vs fp32 rows<keep: conv maxabs 1.582e-02 (ref max 4.59) rest maxabs 7.794e-03 (ref max 4.12) ring kept maxabs vs fp32 8.449e-03
+regs old_conv: {'vgpr_count': '152', 'sgpr_count': '106', 'group_segment_fixed_size': '8704', 'vgpr_spill_count': '0', 's_barrier': 126, 'ds_load': 192}
+regs new_conv1: {'vgpr_count': '152', 'sgpr_count': '106', 'group_segment_fixed_size': '12288', 'vgpr_spill_count': '0', 's_barrier': 4, 'ds_load': 46}
+regs new_conv0: {'vgpr_count': '152', 'sgpr_count': '106', 'group_segment_fixed_size': '8704', 'vgpr_spill_count': '0', 's_barrier': 126, 'ds_load': 192}
+regs old_plain: {'vgpr_count': '152', 'sgpr_count': '106', 'group_segment_fixed_size': '8192', 'vgpr_spill_count': '0', 's_barrier': 1, 'ds_load': 8}
+regs new_plain: {'vgpr_count': '152', 'sgpr_count': '106', 'group_segment_fixed_size': '8192', 'vgpr_spill_count': '0', 's_barrier': 1, 'ds_load': 8}
+
+=== graph-timed us/launch (median of 30 replays, 3 interleaved rounds; NS=30)
+  keep=8 old_conv  : 30.98 30.94 30.97  -> med 30.97 us
+  keep=8 new_conv1 : 27.51 27.52 27.45  -> med 27.51 us
+  keep=8 new_conv0 : 30.98 30.94 30.94  -> med 30.94 us
+  keep=8 old_plain : 26.03 26.09 26.03  -> med 26.03 us
+  keep=8 new_plain : 26.02 26.06 26.06  -> med 26.06 us
+  keep=8 unfused   : 31.03 31.01 30.98  -> med 31.01 us
+  keep=3 old_conv  : 30.39 30.40 30.39  -> med 30.39 us
+  keep=3 new_conv1 : 26.01 25.99 26.00  -> med 26.00 us
+  keep=3 new_conv0 : 30.40 30.40 30.41  -> med 30.40 us
+  keep=3 old_plain : 24.20 24.19 24.16  -> med 24.19 us
+  keep=3 new_plain : 24.17 24.19 24.17  -> med 24.17 us
+  keep=3 unfused   : 29.36 29.36 29.36  -> med 29.36 us
+
+=== profiler kernel time, 192 MiB copy between launches
+  keep=8 old_conv  : {'w4v_kernel.kd': 'n=90 med=32.60', '__amd_rocclr_copyBuffer.kd': 'n=90 med=539.32'}
+  keep=8 new_conv1 : {'w4v_kernel.kd': 'n=90 med=28.12', '__amd_rocclr_copyBuffer.kd': 'n=90 med=537.48'}
+  keep=8 new_conv0 : {'w4v_kernel.kd': 'n=90 med=32.56', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.76'}
+  keep=8 old_plain : {'w4v_kernel.kd': 'n=90 med=27.12', '__amd_rocclr_copyBuffer.kd': 'n=90 med=537.52'}
+  keep=8 new_plain : {'w4v_kernel.kd': 'n=90 med=27.04', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.04'}
+  keep=8 unfused   : {'w4v_kernel.kd': 'n=90 med=27.00', 'retained_conv1d_update_kernel.kd': 'n=90 med=4.88', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.40'}
+  keep=3 old_conv  : {'w4v_kernel.kd': 'n=90 med=32.36', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.68'}
+  keep=3 new_conv1 : {'w4v_kernel.kd': 'n=90 med=27.36', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.84'}
+  keep=3 new_conv0 : {'w4v_kernel.kd': 'n=90 med=32.40', '__amd_rocclr_copyBuffer.kd': 'n=90 med=539.48'}
+  keep=3 old_plain : {'w4v_kernel.kd': 'n=90 med=25.72', '__amd_rocclr_copyBuffer.kd': 'n=90 med=539.48'}
+  keep=3 new_plain : {'w4v_kernel.kd': 'n=90 med=25.72', '__amd_rocclr_copyBuffer.kd': 'n=90 med=539.72'}
+  keep=3 unfused   : {'w4v_kernel.kd': 'n=90 med=25.76', 'retained_conv1d_update_kernel.kd': 'n=90 med=4.88', '__amd_rocclr_copyBuffer.kd': 'n=90 med=538.32'}

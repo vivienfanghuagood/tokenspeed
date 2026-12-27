@@ -267,6 +267,8 @@ only, 238.7 / 234.2 without HC3_ROUTE and DRAFT_NORM_GEMV, 237.0 / 236.5 on the 
 GDN_CHAIN); refusals: branch 2/60
 prompts (4K seed 1, 16K seed 22) vs upstream 1/60 (4K seed 19), different prompts, so they go both ways and are
 first-token near-ties (below); the refusal gate against the upstream path passes.
+The GDN in_proj conv epilogue, adopted after this measurement, shortens the step period 8.638 -> 8.528 ms
+(`levers.md`, `gdn_conv_epi`); the 30-prompt numbers are re-measured with the next adopted step.
 
 Two-prompt benchmark (seeds 0 and 1 per length), generated (`summary.md`, `comparison.md`); the 4K column is
 superseded, the 16K column is valid:

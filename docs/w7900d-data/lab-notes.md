@@ -341,3 +341,11 @@ multi-prompt: runs/multi_prompt/)
   waiting-CTA count against guaranteed residency. GSM on 300 problems moved within noise (w36 286-288 vs base 288-291);
   the paired full GSM8K at one request at a time decided it (12 vs 8 discordant in favour of the new build).
   Headline 260.4 / 259.2 tok/s.
+- GDN in_proj conv epilogue (gdn_conv_epi_check.txt): reduced rows + 3 history rows in one LDS window, one output per
+  thread, taps/history prefetched behind the first weight tiles; bitwise 48/48; 30.97 -> 27.51 us/layer at keep 8;
+  ABBA 8.638 -> 8.528 ms (t 12.7); gate 180 and guard 3 x 60 clean. First full GSM8K run: one degenerate request
+  (problem 547, acceptance 1.00 to max_tokens, HTTP 500 from the response stage; gsm_w40f1_event.txt) on the GPU an
+  unrelated probe page-faulted 18 min earlier. Not reproduced: full GSM8K x3 on 3 GPUs 1272 / 1280 / 1268 of 1319, 0
+  errors, 0 truncated; problem 547 x 20 per GPU with the guard, 3 GPUs, new and previous build: 120 of 120 stop, 0 bad
+  slots. Greedy outputs differ run to run on both builds (19-20 distinct of 20), so the trajectory cannot be replayed.
+  Adopted; the event is recorded as unexplained, not attributed to the fault.

@@ -1,0 +1,20 @@
+{"k": 0, "ct": 346, "finish": "stop", "sha": "c1c56204117d", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 1, "ct": 303, "finish": "stop", "sha": "99eabd1506fa", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 2, "ct": 399, "finish": "stop", "sha": "524ef2f1603f", "tail": "n the calculation above, this value is 81.\n\nThe answer is 81"}
+{"k": 3, "ct": 461, "finish": "stop", "sha": "6fc2c9bb13f2", "tail": "es notified during the fourth round is 81.\n\nThe answer is 81"}
+{"k": 4, "ct": 414, "finish": "stop", "sha": "53df805b0a3e", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 5, "ct": 273, "finish": "stop", "sha": "1fa50e3ff2bd", "tail": "mes 3$ (or $3^4$).\n*   $27 \\times 3 = 81$.\n\nThe answer is 81"}
+{"k": 6, "ct": 360, "finish": "stop", "sha": "a41283b9f2ad", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 7, "ct": 315, "finish": "stop", "sha": "5feb57a0bb7f", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 8, "ct": 235, "finish": "stop", "sha": "620c7708b625", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 9, "ct": 371, "finish": "stop", "sha": "6f35a3c286e6", "tail": "nd of calls, 81 new families are notified.\n\nThe answer is 81"}
+{"k": 10, "ct": 306, "finish": "stop", "sha": "393e9ecb995d", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 11, "ct": 284, "finish": "stop", "sha": "6cd4c43d8b13", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 12, "ct": 253, "finish": "stop", "sha": "0b8fb35c72ae", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 13, "ct": 312, "finish": "stop", "sha": "98039a8449a3", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 14, "ct": 377, "finish": "stop", "sha": "d5b36edf4879", "tail": "es notified during the fourth round is 81.\n\nThe answer is 81"}
+{"k": 15, "ct": 278, "finish": "stop", "sha": "b7584c07fb9e", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 16, "ct": 256, "finish": "stop", "sha": "4a5ff8f64513", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 17, "ct": 365, "finish": "stop", "sha": "55f4441fddbb", "tail": "tified *during* the fourth round of calls.\n\nThe answer is 81"}
+{"k": 18, "ct": 283, "finish": "stop", "sha": "7dda20b3da9f", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 19, "ct": 312, "finish": "stop", "sha": "02971e81e7c6", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}

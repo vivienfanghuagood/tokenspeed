@@ -18,8 +18,11 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+
 """GSM8K test (all 1319, or N), thinking off, greedy, PAR parallel requests (default 1 = single-user decode path).
 usage: GSM8K_TEST=gsm8k_test.jsonl gsm_full.py PORT OUT [N]; writes one JSON line per problem (i, ok, ct, finish) for paired comparisons.
+A request that fails (HTTP error) is recorded with finish "error: ..." and the run continues; it stops after
+3 consecutive errors (server gone). GSM_START skips the first problems (targeted replays).
 """
 
 import concurrent.futures as cf
@@ -34,6 +37,7 @@ n = int(sys.argv[3]) if len(sys.argv) > 3 else 10**9
 ROWS = [json.loads(l) for l in open(os.environ.get("GSM8K_TEST", "gsm8k_test.jsonl"))][
     :n
 ]
+START = int(os.environ.get("GSM_START", "0"))
 SYS = "Solve the problem. End your reply with a final line of the form: The answer is N"
 
 
@@ -57,16 +61,19 @@ def one(i):
         "max_tokens": 1536,
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    r = json.load(
-        urllib.request.urlopen(
-            urllib.request.Request(
-                f"http://127.0.0.1:{port}/v1/chat/completions",
-                data=json.dumps(body).encode(),
-                headers={"Content-Type": "application/json"},
-            ),
-            timeout=3600,
+    try:
+        r = json.load(
+            urllib.request.urlopen(
+                urllib.request.Request(
+                    f"http://127.0.0.1:{port}/v1/chat/completions",
+                    data=json.dumps(body).encode(),
+                    headers={"Content-Type": "application/json"},
+                ),
+                timeout=3600,
+            )
         )
-    )
+    except Exception as e:  # noqa: BLE001 - any failure is recorded, not fatal
+        return {"i": i, "ok": False, "ct": 0, "finish": f"error: {e}"[:200]}
     txt = r["choices"][0]["message"].get("content") or ""
     ref = float(row["answer"].split("####")[-1].strip().replace(",", ""))
     got = num(txt)
@@ -78,10 +85,17 @@ def one(i):
     }
 
 
+rs, bad = [], 0
 with cf.ThreadPoolExecutor(int(os.environ.get("PAR", "1"))) as ex, open(out, "w") as f:
-    rs = list(ex.map(one, range(len(ROWS))))
-    for r in rs:
+    for r in ex.map(one, range(START, len(ROWS))):
+        rs.append(r)
         f.write(json.dumps(r) + "\n")
+        f.flush()
+        bad = bad + 1 if r["finish"].startswith("error") else 0
+        if bad >= 3:
+            print("GSMFULL stopping: 3 consecutive errors")
+            break
+err = sum(r["finish"].startswith("error") for r in rs)
 print(
-    f"GSMFULL {sum(r['ok'] for r in rs)}/{len(rs)} tokens {sum(r['ct'] for r in rs)} truncated {sum(r['finish']!='stop' for r in rs)}"
+    f"GSMFULL {sum(r['ok'] for r in rs)}/{len(rs)} tokens {sum(r['ct'] for r in rs)} truncated {sum(r['finish']!='stop' for r in rs)} errors {err}"
 )

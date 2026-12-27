@@ -1,0 +1,20 @@
+{"k": 0, "ct": 365, "finish": "stop", "sha": "ffd41d2ea86b", "tail": " 3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 1, "ct": 379, "finish": "stop", "sha": "3e644c1c219c", "tail": " 3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 2, "ct": 260, "finish": "stop", "sha": "8ba0fc91b818", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 3, "ct": 305, "finish": "stop", "sha": "7e7e68f6b555", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 4, "ct": 369, "finish": "stop", "sha": "b19787b6113b", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 5, "ct": 288, "finish": "stop", "sha": "0cb3be7e3902", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 6, "ct": 290, "finish": "stop", "sha": "2dac91cffc0a", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 7, "ct": 413, "finish": "stop", "sha": "45e16c640bb2", "tail": "nd 1: 3\nRound 2: 9\nRound 3: 27\nRound 4: 81\n\nThe answer is 81"}
+{"k": 8, "ct": 352, "finish": "stop", "sha": "e312fcc00487", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 9, "ct": 301, "finish": "stop", "sha": "544fc72deb26", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 10, "ct": 281, "finish": "stop", "sha": "3d0641981a68", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 11, "ct": 344, "finish": "stop", "sha": "387028ddc993", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 12, "ct": 257, "finish": "stop", "sha": "b25e30d04ba2", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 13, "ct": 305, "finish": "stop", "sha": "bea572ec63aa", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 14, "ct": 375, "finish": "stop", "sha": "72eed102638d", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 15, "ct": 365, "finish": "stop", "sha": "ffd41d2ea86b", "tail": " 3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 16, "ct": 238, "finish": "stop", "sha": "eb78cbb3d328", "tail": "$\n$$9 \\times 3 = 27$$\n$$27 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 17, "ct": 369, "finish": "stop", "sha": "0cf1ad2620b9", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}
+{"k": 18, "ct": 349, "finish": "stop", "sha": "45106e005144", "tail": "$3^4 = 3 \\times 3 \\times 3 \\times 3 = 81$$\n\nThe answer is 81"}
+{"k": 19, "ct": 342, "finish": "stop", "sha": "e4263c195968", "tail": "nd of calls, 81 families will be notified.\n\nThe answer is 81"}

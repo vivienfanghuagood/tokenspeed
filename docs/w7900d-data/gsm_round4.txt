@@ -54,3 +54,8 @@ GSM 289/300 tokens 57852 truncated 0
 # w38 (= w36 + hc3 V=1061); paired: 1262 both, 8 base only, 12 w38 only
 GSMFULL 1270/1319 tokens 259638 truncated 1
 GSMFULL 1274/1319 tokens 261990 truncated 1
+# GDN in_proj conv epilogue build, full GSM8K x3 on 3 GPUs (runs/gsmfull_w40r0..2.jsonl); paired vs the previous build
+# (gsmfull_w38.jsonl): previous-only / new-only 9/7, 6/12, 12/6 (McNemar p 0.80, 0.24, 0.24)
+GSMFULL 1272/1319 tokens 259654 truncated 0 errors 0
+GSMFULL 1280/1319 tokens 258596 truncated 0 errors 0
+GSMFULL 1268/1319 tokens 259350 truncated 0 errors 0

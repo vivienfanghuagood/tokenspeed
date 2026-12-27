@@ -221,6 +221,7 @@ def w4v_kernel(
     RPC: gl.constexpr = 0,
     BAR=None,
     BAR_P2: gl.constexpr = 1,
+    CONV_EPI: gl.constexpr = 0,
 ):
     # Grid (NB row blocks of 64, KC K chunks); each CTA: SPLIT waves over its K chunk. KC > 1: fp32 partials in P,
     # the last-arriving CTA of a row block (counter CNT[blk], self-resetting) sums them.
@@ -305,6 +306,7 @@ def w4v_kernel(
                 RPC,
                 BAR,
                 BAR_P2,
+                CONV_EPI,
             )
         else:
             _main(
@@ -368,6 +370,7 @@ def w4v_kernel(
                 RPC,
                 BAR,
                 BAR_P2,
+                CONV_EPI,
             )
     else:
         _main(
@@ -431,6 +434,7 @@ def w4v_kernel(
             RPC,
             BAR,
             BAR_P2,
+            CONV_EPI,
         )
 
 
@@ -496,6 +500,7 @@ def _main(
     RPC: gl.constexpr = 0,
     BAR=None,
     BAR_P2: gl.constexpr = 1,
+    CONV_EPI: gl.constexpr = 0,
 ):
     G: gl.constexpr = K // 32
     WT: gl.constexpr = SPLIT * KC
@@ -561,6 +566,32 @@ def _main(
     qb1 = gl.load(qbase + qoff + g1 * QST + 128)
     sa1 = gl.load(sbase + soff + g1 * SST)
     sb1 = gl.load(sbase + soff + g1 * SST + 32)
+    if CONV and CONV_EPI == 1:
+        # TSW7_CONV_EPI1: the conv's metadata, taps and history rows are loaded here, behind the first weight tiles,
+        # so their (dependent) latency hides under the K loop instead of following it.
+        cpre = _conv_prefetch(
+            blk,
+            CONVC,
+            SPLIT,
+            CW,
+            CB,
+            HAS_CB,
+            RING,
+            rs0,
+            rs1,
+            CS,
+            cs0,
+            cs1,
+            cs2,
+            QSL,
+            RD,
+            LV,
+            SLT,
+            HD,
+            pages,
+            nslots,
+            RR,
+        )
     if GATED_NORM:
         _gated_norm_store(nx, ng, nwn, nc3, nt3, nm3, X, XM, eps, NHD)
         # Every CTA's rows are in X once the grid barrier passes; g0 (all activation addresses) is ordered after it.
@@ -729,7 +760,7 @@ def _main(
                 act.to(gl.bfloat16),
                 mask=(col < N // 2) & (t < MT),
             )
-    if CONV:
+    if CONV and CONV_EPI == 0:
         # The conv epilogue below rewrites some of these Out elements from the same (replicated) threads, so this
         # store keeps the per-accumulator layout to stay ordered before it.
         for i in gl.static_range(16):
@@ -743,29 +774,19 @@ def _main(
                 )
             else:
                 gl.store(P + ((blk * KC + kc) * 16 + i) * 32 + ln, gl.sum(v, 0))
+    elif CONV:
+        # TSW7_CONV_EPI1: the conv row blocks (blk * 64 < CONVC) store no raw projection, since _conv_window
+        # overwrites every one of their Out elements (rows t < MT, all 64 channels; CONVC % 64 == 0); the other row
+        # blocks take the single-pass store.
+        gl.static_assert(KC == 1)
+        if blk * 64 >= CONVC:
+            _store16(red, blk, kc, Out, P, N, SPLIT, KC, MT)
     elif not SWIGLU:
-        # All 16 accumulators in one pass over red viewed as [accumulator, wave, lane]: each thread sums one
-        # accumulator of one lane over the SPLIT waves in-thread (the same per-thread reduction as the per-accumulator
-        # layout conversion above, so bitwise equal to it) without 16 rounds of LDS layout conversion and barriers.
-        R3: gl.constexpr = gl.BlockedLayout(
-            [1, SPLIT, 1], [1, 1, 32], [SPLIT, 1, 1], [2, 1, 0]
-        )
-        red3 = red.reinterpret(
-            shape=[16, SPLIT, 32], layout=gl.SwizzledSharedLayout(1, 1, 1, [2, 1, 0])
-        )
-        acc16 = gl.sum(red3.load(R3), 1)
-        i16 = gl.arange(0, 16, gl.SliceLayout(1, gl.SliceLayout(1, R3)))[:, None]
-        l16 = gl.arange(0, 32, gl.SliceLayout(0, gl.SliceLayout(1, R3)))[None, :]
-        row16 = blk * 64 + (i16 // 8) * 32 + l16
-        if KC == 1:
-            gl.store(
-                Out + (i16 % 8) * N + row16,
-                acc16.to(gl.bfloat16),
-                mask=(row16 < N) & (i16 % 8 < MT),
-            )
-        else:
-            gl.store(P + ((blk * KC + kc) * 16 + i16) * 32 + l16, acc16)
-    if CONV:
+        _store16(red, blk, kc, Out, P, N, SPLIT, KC, MT)
+    if CONV and CONV_EPI == 1:
+        if blk * 64 < CONVC:
+            _conv_window(red, Out, N, SPLIT, RING, rs1, cpre, RR, SILU, MT)
+    elif CONV:
         if blk * 64 < CONVC:
             _conv_epi(
                 red,
@@ -962,6 +983,191 @@ def _xraw(
         .to(gl.bfloat16)
         .to(gl.float32)
     )
+
+
+@gluon.jit
+def _store16(
+    red, blk, kc, Out, P, N, SPLIT: gl.constexpr, KC: gl.constexpr, MT: gl.constexpr
+):
+    # All 16 accumulators in one pass over red viewed as [accumulator, wave, lane]: each thread sums one
+    # accumulator of one lane over the SPLIT waves in-thread (the same per-thread reduction as the per-accumulator
+    # layout conversion, so bitwise equal to it) without 16 rounds of LDS layout conversion and barriers.
+    R3: gl.constexpr = gl.BlockedLayout(
+        [1, SPLIT, 1], [1, 1, 32], [SPLIT, 1, 1], [2, 1, 0]
+    )
+    red3 = red.reinterpret(
+        shape=[16, SPLIT, 32], layout=gl.SwizzledSharedLayout(1, 1, 1, [2, 1, 0])
+    )
+    acc16 = gl.sum(red3.load(R3), 1)
+    i16 = gl.arange(0, 16, gl.SliceLayout(1, gl.SliceLayout(1, R3)))[:, None]
+    l16 = gl.arange(0, 32, gl.SliceLayout(0, gl.SliceLayout(1, R3)))[None, :]
+    row16 = blk * 64 + (i16 // 8) * 32 + l16
+    if KC == 1:
+        gl.store(
+            Out + (i16 % 8) * N + row16,
+            acc16.to(gl.bfloat16),
+            mask=(row16 < N) & (i16 % 8 < MT),
+        )
+    else:
+        gl.store(P + ((blk * KC + kc) * 16 + i16) * 32 + l16, acc16)
+
+
+@gluon.jit
+def _conv_layout(SPLIT: gl.constexpr):
+    # [hh, t, lane] over the CTA's 64 conv channels (c = blk * 64 + hh * 32 + lane) and 8 window rows: 4 adjacent
+    # channels per thread (8-byte bf16 stores), 4 rows per wave, waves over (hh, row halves).
+    return gl.BlockedLayout([1, 1, 4], [1, 4, 8], [2, SPLIT // 2, 1], [2, 1, 0])
+
+
+@gluon.jit
+def _conv_prefetch(
+    blk,
+    CONVC: gl.constexpr,
+    SPLIT: gl.constexpr,
+    CW,
+    CB,
+    HAS_CB: gl.constexpr,
+    RING,
+    rs0,
+    rs1,
+    CS,
+    cs0,
+    cs1,
+    cs2,
+    QSL,
+    RD,
+    LV,
+    SLT,
+    HD,
+    pages,
+    nslots,
+    RR: gl.constexpr,
+):
+    # _conv_epi's loads in _conv_layout, masked off for the row blocks past CONVC (no conv there): taps / bias as
+    # [2, 8, 32] (same value on every row) and the 3 history rows as rows 1..3 of a [2, 4, 32] tensor (row 0 unused,
+    # zero): conv_state taps when the ring is seeded (head 0), else the ring rows before the window.
+    LC: gl.constexpr = _conv_layout(SPLIT)
+    on = blk * 64 < CONVC
+    begin = gl.load(QSL).to(gl.int64)
+    end = gl.load(QSL + 1).to(gl.int64)
+    nval = end - begin
+    b_read = gl.load(RD).to(gl.int64)
+    b_live = gl.load(LV).to(gl.int64)
+    slot = gl.load(SLT).to(gl.int64)
+    head0 = gl.load(HD).to(gl.int32)
+    seed = head0 == 0
+    head = gl.where(seed, 3, head0 - 1)
+    has_ring = (b_live > 0) & (b_live < pages) & (slot > 0) & (slot < nslots - 1)
+    rd_ok = (b_read > 0) & (b_read < pages)
+    slot_rows = RING + slot * rs0
+    hh = gl.arange(0, 2, gl.SliceLayout(1, gl.SliceLayout(2, LC)))[:, None, None]
+    ll = gl.arange(0, 32, gl.SliceLayout(0, gl.SliceLayout(1, LC)))[None, None, :]
+    tt = gl.arange(0, 8, gl.SliceLayout(0, gl.SliceLayout(2, LC)))[None, :, None]
+    r4 = gl.arange(0, 4, gl.SliceLayout(0, gl.SliceLayout(2, LC)))[None, :, None]
+    c = blk * 64 + hh * 32 + ll
+    c8 = c + tt * 0
+    c4 = c + r4 * 0
+    # history row r (1..3) = window position r - 4: ring row head - 4 + r, or conv_state tap r - 1 when seeding.
+    pr = head - 4 + r4
+    pr = gl.where(pr < 0, pr + RR, pr)
+    ring_h = gl.load(
+        slot_rows + pr * rs1 + c4,
+        mask=on & has_ring & (seed == 0) & (r4 >= 1),
+        other=0.0,
+    )
+    st_h = gl.load(
+        CS + b_read * cs0 + c4 * cs1 + (r4 - 1) * cs2,
+        mask=on & has_ring & seed & rd_ok & (r4 >= 1),
+        other=0.0,
+    )
+    hist = gl.where(seed, st_h.to(gl.float32), ring_h.to(gl.float32))
+    w0 = gl.load(CW + c8 * 4 + 0, mask=on, other=0.0)
+    w1 = gl.load(CW + c8 * 4 + 1, mask=on, other=0.0)
+    w2 = gl.load(CW + c8 * 4 + 2, mask=on, other=0.0)
+    w3 = gl.load(CW + c8 * 4 + 3, mask=on, other=0.0)
+    if HAS_CB:
+        bias = gl.load(CB + c8, mask=on, other=0.0).to(gl.float32)
+    else:
+        bias = c8.to(gl.float32) * 0.0
+    return nval, head, seed, has_ring, slot_rows, hist, w0, w1, w2, w3, bias
+
+
+@gluon.jit
+def _conv_window(
+    red,
+    Out,
+    N,
+    SPLIT: gl.constexpr,
+    RING,
+    rs1,
+    cpre,
+    RR: gl.constexpr,
+    SILU: gl.constexpr,
+    MT: gl.constexpr,
+):
+    # TSW7_CONV_EPI1: _conv_epi without its ~100 per-accumulator LDS layout conversions and with each output
+    # computed once per CTA. The reduced raw rows (one pass over red, bf16-rounded as _xraw) and the history go to
+    # one LDS window xs[hh, row, lane]: rows 5..7 = history (window positions -3..-1), rows 8..15 = raw rows
+    # t = 0..7, so window position j is row 5 + j and tap w of output row t gathers row t + w + 5. The arithmetic
+    # runs in _conv_layout (each output on one thread, 4 adjacent channels per thread, 8-byte stores) with
+    # _conv_epi's per-element operations (bias, taps 0..3, SiLU), so every Out and ring element is bitwise equal.
+    gl.static_assert(SPLIT >= 2)
+    LC: gl.constexpr = _conv_layout(SPLIT)
+    nval, head, seed, has_ring, slot_rows, hist, w0, w1, w2, w3, acc = cpre
+    blk = gl.program_id(0)
+    xs = gl.allocate_shared_memory(
+        gl.float32, [2, 16, 32], gl.SwizzledSharedLayout(1, 1, 1, [2, 1, 0])
+    )
+    xs.slice(4, 4, dim=1).store(hist)
+    R3: gl.constexpr = gl.BlockedLayout(
+        [1, SPLIT, 1], [1, 1, 32], [SPLIT, 1, 1], [2, 1, 0]
+    )
+    red3 = red.reinterpret(
+        shape=[16, SPLIT, 32], layout=gl.SwizzledSharedLayout(1, 1, 1, [2, 1, 0])
+    )
+    x16 = gl.sum(red3.load(R3), 1).to(gl.bfloat16).to(gl.float32)
+    xs.slice(8, 8, dim=1).store(gl.reshape(x16, [2, 8, 32]))
+    gl.barrier()
+    hh = gl.arange(0, 2, gl.SliceLayout(1, gl.SliceLayout(2, LC)))[:, None, None]
+    ll = gl.arange(0, 32, gl.SliceLayout(0, gl.SliceLayout(1, LC)))[None, None, :]
+    tt = gl.arange(0, 8, gl.SliceLayout(0, gl.SliceLayout(2, LC)))[None, :, None]
+    r4 = gl.arange(0, 4, gl.SliceLayout(0, gl.SliceLayout(2, LC)))[None, :, None]
+    rows = tt + 5 + hh * 0 + ll * 0
+    x0 = xs.gather(rows, 1)
+    x1 = xs.gather(rows + 1, 1)
+    x2 = xs.gather(rows + 2, 1)
+    x3 = xs.gather(rows + 3, 1)
+    acc = _conv_tap(w0, x0, acc)
+    acc = _conv_tap(w1, x1, acc)
+    acc = _conv_tap(w2, x2, acc)
+    acc = _conv_tap(w3, x3, acc)
+    c = blk * 64 + hh * 32 + ll
+    if nval > 0:
+        if seed & has_ring:
+            gl.store(
+                slot_rows + (r4 - 1) * rs1 + c,
+                hist.to(RING.dtype.element_ty),
+                mask=(r4 >= 1) & (c >= 0),
+            )
+    ik = head + tt
+    ik = gl.where(ik >= RR, ik - RR, ik)
+    gl.store(
+        slot_rows + ik * rs1 + c,
+        x3.to(RING.dtype.element_ty),
+        mask=(tt < nval) & has_ring & (c >= 0),
+    )
+    if SILU:
+        acc = acc * (1.0 / (1.0 + gl.exp(-acc)))
+    gl.store(
+        Out + tt * N + c,
+        gl.where(tt < nval, acc, 0.0).to(gl.bfloat16),
+        mask=(tt < MT) & (c >= 0),
+    )
+
+
+@gluon.jit
+def _conv_tap(w, xv, acc):
+    return acc + w.to(gl.float32) * xv
 
 
 @gluon.jit
@@ -1230,6 +1436,7 @@ def w4v(
     conv=None,
     swiglu=False,
     gated_norm=None,
+    conv_epi=1,
 ):
     m, k = x.shape
     assert 1 <= m <= 8 and x.stride(1) == 1
@@ -1272,6 +1479,8 @@ def w4v(
         m,
         *_conv_args(conv),
         SWIGLU=swiglu,
+        # conv epilogue: 1 = _conv_window (TSW7_CONV_EPI1), 0 = the original 16-round store + _conv_epi (A/B only).
+        CONV_EPI=conv_epi if conv is not None else 0,
         **(gated_norm or {}),
         num_warps=split,
     )

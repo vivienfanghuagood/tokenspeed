@@ -1,0 +1,22 @@
+# full GSM run w40f1 (first attempt; this GPU had an unrelated probe page fault 18 min before the server started)
+# request order: accepted request 1 = warm-up, request 549 = GSM8K test problem i=547; input token counts per request match the w38 run
+request 547 input_tokens=86
+request 548 input_tokens=100
+request 549 input_tokens=99
+request 550 input_tokens=84
+# decode batches from 18:31:15 (every 8th after the first 8; requests 545-549, request 549 accepted 18:31:18.21): normal acceptance, then avg_accept_len 1.00 until max_tokens (1536), then HTTP 500 on that response
+2026-12-27T18:31:15.230880Z  #running-req: 1, avg_seq_len: 264.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 316.66, avg_accept_len: 4.29, accept_rate: 0.47, #queue-req: 0
+2026-12-27T18:31:15.662828Z  #running-req: 1, avg_seq_len: 453.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 437.56, avg_accept_len: 4.72, accept_rate: 0.53, #queue-req: 0
+2026-12-27T18:31:16.200946Z  #running-req: 1, avg_seq_len: 163.0, #pages(active/cached/total): 8/283/292, page ratio: 0.03, gen throughput (token/s): 362.37, avg_accept_len: 5.00, accept_rate: 0.57, #queue-req: 0
+2026-12-27T18:31:16.748367Z  #running-req: 1, avg_seq_len: 106.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 431.11, avg_accept_len: 6.05, accept_rate: 0.72, #queue-req: 0
+2026-12-27T18:31:17.181605Z  #running-req: 1, avg_seq_len: 309.0, #pages(active/cached/total): 9/282/292, page ratio: 0.03, gen throughput (token/s): 468.57, avg_accept_len: 5.08, accept_rate: 0.58, #queue-req: 0
+2026-12-27T18:31:17.825619Z  #running-req: 1, avg_seq_len: 100.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 226.70, avg_accept_len: 3.84, accept_rate: 0.41, #queue-req: 0
+2026-12-27T18:31:18.462229Z  #running-req: 1, avg_seq_len: 137.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 259.19, avg_accept_len: 4.34, accept_rate: 0.48, #queue-req: 0
+2026-12-27T18:31:18.865067Z  #running-req: 1, avg_seq_len: 279.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 352.50, avg_accept_len: 3.55, accept_rate: 0.36, #queue-req: 0
+2026-12-27T18:31:21.465668Z  #running-req: 1, avg_seq_len: 687.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 126.51, avg_accept_len: 1.00, accept_rate: 0.00, #queue-req: 0
+2026-12-27T18:31:24.003034Z  #running-req: 1, avg_seq_len: 1007.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 126.79, avg_accept_len: 1.00, accept_rate: 0.00, #queue-req: 0
+2026-12-27T18:31:26.545411Z  #running-req: 1, avg_seq_len: 1327.0, #pages(active/cached/total): 10/281/292, page ratio: 0.03, gen throughput (token/s): 126.29, avg_accept_len: 1.00, accept_rate: 0.00, #queue-req: 0
+# gateway
+[smg] 2026-12-27 18:31:28 ERROR smg::routers::grpc::pipeline:  Stage ChatGenerateResponseProcessing failed with status 500 Internal Server Error
+[smg] 2026-12-27 18:31:28 ERROR smg::routers::grpc::pipeline:  pipeline attempt failed attempt=0 status=500 Internal Server Error
+[smg] 2026-12-27 18:31:28 ERROR smg::response:  request failed with server error

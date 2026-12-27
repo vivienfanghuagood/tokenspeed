@@ -644,6 +644,20 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   3 x 60 clean, flushed stress 600k launches clean; full GSM8K (1319, one request at a time) paired against the
   previous build: 1262 both, 12 only the new build, 8 only the old.
 
+- **GDN in_proj: the conv epilogue in one LDS window** (`gdn_conv_epi_check.txt`,
+  `tools/w7900d/bench/gdn_conv_bench.py`). The in_proj GEMV (N=12352, K=2048) applies the depthwise conv and SiLU in
+  its epilogue; that epilogue converted every accumulator through LDS on its own. It now writes the reduced rows and
+  the 3 history rows into one LDS window, computes each output once per CTA, and loads the conv taps and history behind
+  the first weight tiles. Out, ring and conv_state are bitwise equal to the previous kernel (48 of 48 checks: keep 8 /
+  3, ring head 5 / 0). Graph-timed 30.97 -> 27.51 us per layer at 8 kept rows. Step period 8.638 -> 8.528 ms
+  (`gdn_conv_epi`, 8 vs 8, t 12.7); gate 180 and guard 3 x 60 clean. The first full GSM8K run hit one degenerate
+  request (problem 547: normal decoding, then acceptance 1.00 to the token limit and an HTTP 500; see
+  `gsm_w40f1_event.txt`) on a GPU where an unrelated probe had page-faulted 18 minutes before. Three more full GSM8K
+  runs (1272, 1280, 1268 / 1319; 0 errors, 0 truncated, paired against the previous build p >= 0.24) and problem 547
+  replayed 20 times per GPU on 3 GPUs with the guard on (60 of 60 stop, 0 bad slots; the previous build the same) did
+  not reproduce it. Greedy outputs are not run-to-run identical on either build (19-20 distinct outputs of 20), so the
+  exact trajectory cannot be replayed; the event stays recorded as unexplained.
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

@@ -252,6 +252,13 @@ LEVERS = [
         "b",
         "kept (gate 180, guard 3x60, full GSM8K paired: 12 vs 8)",
     ),
+    (
+        "GDN in_proj: the conv epilogue in one LDS window (bitwise equal)",
+        "gdn_conv_epi",
+        "a",
+        "b",
+        "kept (gate 180, guard 3x60, full GSM8K x3, problem-547 replay; see lab notes)",
+    ),
 ]
 
 

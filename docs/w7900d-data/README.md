@@ -104,6 +104,11 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   `runs/hc3v1061.tsv`: a = that build, b = + hc3 V=1061 (8 vs 8). `runs/gsmfull_w33.jsonl` / `gsmfull_w38.jsonl`:
   per-problem full GSM8K results (`tools/w7900d/bench/gsm_full.py`, one request at a time) of the base and the final
   build. In `runs/answers/hard30.tsv`, k = the final build (current headline).
+- `runs/gdn_conv_epi.tsv`: a = that build, b = + the GDN in_proj conv epilogue in one LDS window (8 vs 8);
+  `gdn_conv_epi_check.txt`: its isolated bitwise check and timing. `runs/gsmfull_w40r0..2.jsonl`: three full GSM8K runs
+  of that build (3 GPUs); `gsm_w40f1_event.txt`: the degenerate request of the first (aborted) run;
+  `runs/r547/{w40,w38}_gpu{0,1,2}.jsonl`: GSM8K problem 547 replayed 20 times per GPU with the guard on
+  (`tools/w7900d/bench/gsm_rep.py`), new and previous build.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
   community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
   252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.
