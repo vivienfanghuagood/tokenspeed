@@ -425,6 +425,12 @@ class GatedResidualSimple(nn.Module):
             tuple(_out2.shape) != (rows, self.hidden_size) or _out2.stride(1) != 1
         ):
             _out2 = None
+        # TSW7_HC3_ROUTE: router arguments left by the decoder layer for this (pre-MoE) mix; not with the tap store.
+        _rreq = (
+            _tsw7_walk.HC3_ROUTE_PENDING.pop("req", None)
+            if _tsw7_walk.HC3_ROUTE and _out2 is None
+            else None
+        )
         _res = _hc3(
             block_output.contiguous(),
             hyper_input.contiguous(),
@@ -445,8 +451,11 @@ class GatedResidualSimple(nn.Module):
             tm=_tm,
             outs=self._tsw7_hc_outs(rows, hyper_input) if _tm is not None else None,
             **({"out2": _out2} if _out2 is not None else {}),
+            **({"route": _rreq} if _rreq is not None else {}),
         )
         mixed, combined, inject = _res[:3]
+        if _rreq is not None and _res[3] is not None:
+            _tsw7_walk.HC3_ROUTE_PENDING["out"] = (mixed, _res[3])
         if _out2 is not None and _res[3]:
             _tsw7_walk.TAP_PENDING["done"] = True
         return mixed.to(self.config.params_dtype), (combined, None, inject)

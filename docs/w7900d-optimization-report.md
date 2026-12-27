@@ -560,6 +560,11 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   consumes it (row-per-CTA norm and int8 quantisation, grid barrier, GEMV); 9 launches fewer per step; bitwise equal;
   step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12).
 
+- **TSW7_HC3_ROUTE** (after the review): the MoE router (GEMV over 256 experts, A8 quantisation of the MoE input,
+  top-8) runs as extra phases of the pre-MLP hc3, on the CTAs that have no phase-B tile, after a counter wait; one
+  launch fewer per MoE layer (40 per step). Router outputs bitwise equal; step period 9.545 -> 9.325 ms (`hcroute`,
+  12 vs 12); GSM8K 290/300.
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

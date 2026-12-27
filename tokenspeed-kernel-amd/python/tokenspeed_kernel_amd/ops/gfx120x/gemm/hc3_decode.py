@@ -24,6 +24,11 @@ import os
 
 import torch
 from tokenspeed_kernel_amd._triton import gl, gluon, triton
+from tokenspeed_kernel_amd.ops.gfx120x.moe.route_decode import (
+    _dot2,
+    _quant_unit,
+    _softmax_topk,
+)
 
 
 @gluon.jit
@@ -235,6 +240,170 @@ def _ld_norm3(
 
 
 @gluon.jit
+def _uniform(x):
+    return gl.inline_asm_elementwise(
+        "v_readfirstlane_b32 $0, $1", "=s,v", [x], dtype=gl.int32, is_pure=True, pack=1
+    )
+
+
+@gluon.jit
+def _wait_count(CNT, target, wid):
+    # Wave 0 of the CTA spins (s_sleep backoff) on K$-bypassing scalar loads until CNT[0] - target >= 0; s_barrier
+    # then releases the CTA's other waves. Returns 0 (fold it into a later value to order work after the wait).
+    c = gl.inline_asm_elementwise(
+        "v_readfirstlane_b32 $1, $4\n"
+        "\ts_mov_b32 $0, 0\n"
+        "\ts_cmp_lg_u32 $3, 0\n"
+        "\ts_cbranch_scc1 .Lwcdone${:uid}\n"
+        ".Lwcpoll${:uid}:\n"
+        "\ts_load_b32 $0, $2, 0x0 glc dlc\n"
+        "\ts_waitcnt lgkmcnt(0)\n"
+        "\ts_sub_i32 $0, $0, $1\n"
+        "\ts_cmp_lt_i32 $0, 0\n"
+        "\ts_cbranch_scc0 .Lwcdone${:uid}\n"
+        "\ts_sleep 1\n"
+        "\ts_branch .Lwcpoll${:uid}\n"
+        ".Lwcdone${:uid}:\n"
+        "\ts_barrier\n"
+        "\ts_mov_b32 $0, 0",
+        "=&s,=&s,s,s,v,~{scc}",
+        [CNT + wid * 0, wid, target + wid * 0],
+        dtype=(gl.int32, gl.int32),
+        is_pure=False,
+        pack=1,
+    )
+    return c[0]
+
+
+@gluon.jit
+def _hc3_route(
+    X,
+    XB,
+    W,
+    Out,
+    M,
+    XW,
+    XS,
+    CNT,
+    IDS,
+    WTS,
+    rid,
+    NPB: gl.constexpr,
+    K: gl.constexpr,
+    N: gl.constexpr,
+    TOPK: gl.constexpr,
+    BE: gl.constexpr,
+    RENORM: gl.constexpr,
+    SCALE: gl.constexpr,
+    K32: gl.constexpr,
+):
+    # TSW7_HC3_ROUTE: route_decode.route() on the hc3 CTAs without a phase-B tile (rid = pid - ntiles). CTA rid < N/4
+    # computes the logits of experts 4 rid .. 4 rid + 3, the next M * NU CTAs quantize x (`mixed`) to the A8 MoE
+    # layout. Both wait until the NPB phase-B CTAs counted their `mixed` stores in CNT[0]; the last of them to arrive
+    # at CNT[32] resets both counters and runs the softmax top-k. Logits are bitwise those of route_kernel: the K
+    # split (TK lanes x WK warps, VW words per lane per step, the same 4 steps) and so every per-logit sum and its
+    # reduction tree are route_kernel's; only the other 2 warps split the 8 rows instead of the experts, so each x
+    # value is read once per CTA (route_kernel's layout reads x twice: ~0.7 us more here, where x comes from L2).
+    # The body runs twice from one copy of the code: pass 0 (while phase B still runs) has the x loads collapsed onto
+    # one line and every store and logit load masked off, and only pulls the code into the instruction cache; pass 1
+    # does the work. Cold, the GEMV and the top-k tail cost ~2 us each in instruction fetches. (The quantization
+    # units, off the critical path, run only in pass 1.)
+    MP: gl.constexpr = 8
+    R: gl.constexpr = 4
+    VW: gl.constexpr = 4
+    TK: gl.constexpr = 32
+    WK: gl.constexpr = 2
+    WM: gl.constexpr = 2
+    NW: gl.constexpr = WM * WK
+    gl.static_assert(gl.num_warps() == NW)
+    L: gl.constexpr = gl.BlockedLayout(
+        [MP // WM, R, 1, VW], [1, 1, TK, 1], [WM, 1, WK, 1], [3, 2, 1, 0]
+    )
+    WL: gl.constexpr = gl.SliceLayout(0, L)
+    AL: gl.constexpr = gl.SliceLayout(1, L)
+    ACL: gl.constexpr = gl.SliceLayout(3, L)
+    OL: gl.constexpr = gl.SliceLayout(2, ACL)
+    BLOCK_N: gl.constexpr = R
+    KL: gl.constexpr = TK * WK
+    KW: gl.constexpr = K // 2
+    BKW: gl.constexpr = KL * VW
+    gl.static_assert(KW == 4 * BKW)
+    NRT: gl.constexpr = N // BLOCK_N
+    NU: gl.constexpr = (K // 32 + 31) // 32
+    ZL: gl.constexpr = gl.BlockedLayout([1], [32], [NW], [0])
+    wid = _uniform(gl.arange(0, 32 * NW, ZL) // 32)
+    nq = M * NU
+    if rid < NRT + nq:
+        isg = rid < NRT
+        # Router weights first: they stream from DRAM while phase B runs (quantization CTAs load none).
+        rn = gl.arange(0, BLOCK_N, gl.SliceLayout(1, gl.SliceLayout(2, WL)))
+        rl = gl.arange(0, KL, gl.SliceLayout(0, gl.SliceLayout(2, WL)))
+        rv = gl.arange(0, VW, gl.SliceLayout(0, gl.SliceLayout(1, WL)))
+        wr = gl.minimum(rid * BLOCK_N + rn, N - 1)
+        wp = W + wr[:, None, None] * KW + rl[None, :, None] * VW + rv[None, None, :]
+        wm = (rn < BLOCK_N)[:, None, None] & isg
+        w0 = gl.load(wp, mask=wm, other=0)
+        w1 = gl.load(wp + BKW, mask=wm, other=0)
+        w2 = gl.load(wp + 2 * BKW, mask=wm, other=0)
+        w3 = gl.load(wp + 3 * BKW, mask=wm, other=0)
+        am = gl.minimum(
+            gl.arange(0, MP, gl.SliceLayout(1, gl.SliceLayout(2, AL))), M - 1
+        )
+        al = gl.arange(0, KL, gl.SliceLayout(0, gl.SliceLayout(2, AL)))
+        av = gl.arange(0, VW, gl.SliceLayout(0, gl.SliceLayout(1, AL)))
+        xoff = am[:, None, None] * KW + al[None, :, None] * VW + av[None, None, :]
+        # Two passes; the trip count is opaque to the compiler so the loop body (and the code) stays one copy.
+        npass = 2 + (rid >> 30)
+        for ps in range(npass):
+            live = ps + 1 == npass
+            if live:
+                c = _wait_count(CNT, NPB, wid)
+                _inv_l01(gl.zeros([1], gl.int32, ZL) + c)
+            if isg:
+                xo = xoff * live.to(gl.int32)
+                acc = gl.zeros([MP, BLOCK_N, KL], gl.float32, ACL)
+                a0 = gl.load(X + xo)
+                a1 = gl.load(X + xo + BKW)
+                a4, w4 = gl.broadcast(a0[:, None, :, :], w0[None, :, :, :])
+                acc += gl.sum(_dot2(a4, w4), 3)
+                a2 = gl.load(X + xo + 2 * BKW)
+                a4, w4 = gl.broadcast(a1[:, None, :, :], w1[None, :, :, :])
+                acc += gl.sum(_dot2(a4, w4), 3)
+                a3 = gl.load(X + xo + 3 * BKW)
+                a4, w4 = gl.broadcast(a2[:, None, :, :], w2[None, :, :, :])
+                acc += gl.sum(_dot2(a4, w4), 3)
+                a4, w4 = gl.broadcast(a3[:, None, :, :], w3[None, :, :, :])
+                acc += gl.sum(_dot2(a4, w4), 3)
+                y = gl.sum(acc, 2).to(gl.bfloat16)
+                om = gl.arange(0, MP, gl.SliceLayout(1, OL))
+                on = rid * BLOCK_N + gl.arange(0, BLOCK_N, gl.SliceLayout(0, OL))
+                gl.store(
+                    Out + om[:, None] * N + on[None, :],
+                    y,
+                    mask=(om[:, None] < M) & (on[None, :] < N) & live,
+                )
+            else:
+                if live:
+                    u = rid - NRT
+                    _quant_unit(
+                        XB, K, XW, K // 4, XS, K // 32, u // NU, (u % NU) * 32, K
+                    )
+            last = True
+            if live:
+                gl.barrier()
+                old = gl.atomic_add(CNT + 32, 1, sem="acq_rel", scope="gpu")
+                last = old == NRT + nq - 1
+                if last:
+                    gl.atomic_xchg(CNT + 32, 0, sem="relaxed", scope="gpu")
+                    gl.atomic_xchg(CNT, 0, sem="relaxed", scope="gpu")
+                    _inv_l01(gl.zeros([1], gl.int32, ZL))
+            if last:
+                _softmax_topk(
+                    Out, M, N, IDS, WTS, live, MP, TOPK, BE, RENORM, SCALE, 0, K32
+                )
+
+
+@gluon.jit
 def hc3_kernel(
     RES,
     BO,
@@ -281,12 +450,29 @@ def hc3_kernel(
     OUT2=None,
     O2S=0,
     HAS_OUT2: gl.constexpr = False,
+    RT: gl.constexpr = False,
+    RX=None,
+    RW=None,
+    RLG=None,
+    RXW=None,
+    RXS=None,
+    RCNT=None,
+    RIDS=None,
+    RWTS=None,
+    RN: gl.constexpr = 256,
+    RTOPK: gl.constexpr = 8,
+    RBE: gl.constexpr = 256,
+    RRENORM: gl.constexpr = True,
+    RSCALE: gl.constexpr = 1.0,
+    RK32: gl.constexpr = True,
 ):
     # One launch: phase A (combine + split-K projection partials, atomics into PACC/SS of this call's buffer; zero the
     # other parity's buffer ZBUF), grid barrier, phase B (hc_mix tile pid with P = bf16(sum_s rs_s PACC_s) and
     # normalized recomputed from COMB). B's up weights are loaded before phase A so their DRAM latency overlaps it.
+    # RT (TSW7_HC3_ROUTE, GS=4 only): the CTAs without a phase-B tile then run the MoE router on `mixed` (_hc3_route).
     pid = gl.program_id(0)
     nprog = gl.num_programs(0)
+    TALL = T  # the router covers every row, like route() on the whole `mixed`
     if HAS_TMK:
         # TSW7_HC3_TM: rows past the kept prefix (TSW7_DCONF) are never accepted -> both phases skip them.
         kt = gl.load(TMK)
@@ -482,6 +668,28 @@ def hc3_kernel(
         elif (GS == 4) & (pid >= ntiles):
             # TSW7_HC3_GS=4: a CTA without a phase-B tile only arrives; it does not wait for the others.
             _grid_arrive(SYNC, nprog)
+            if RT:
+                _hc3_route(
+                    RX,
+                    OUT,
+                    RW,
+                    RLG,
+                    TALL,
+                    RXW,
+                    RXS,
+                    RCNT,
+                    RIDS,
+                    RWTS,
+                    pid - ntiles,
+                    ntiles,
+                    H,
+                    RN,
+                    RTOPK,
+                    RBE,
+                    RRENORM,
+                    RSCALE,
+                    RK32,
+                )
             return
         else:
             _grid_sync(SYNC, nprog, 32 if GS == 2 else 1, GS == 2)
@@ -705,6 +913,10 @@ def hc3_kernel(
                     norm = norm_next
                     if TSE:
                         _ts(TSB, pid, 4 + c, gl.sum(gl.sum(mixed, 1), 0).to(gl.int32))
+        if RT:
+            # This CTA's `mixed` stores are in L2 (vscnt 0 in every wave), then it counts itself (no-return atomic).
+            _bar_st(gl.zeros([1], gl.int32, gl.BlockedLayout([1], [32], [WN], [0])))
+            gl.atomic_add(RCNT, 1, sem="relaxed", scope="gpu")
 
 
 _BUF = {}
@@ -757,9 +969,14 @@ def hc3(
     tm=None,
     outs=None,
     out2=None,
+    route=None,
 ):
     """Fused combine + projection + mix. Returns (mixed [T, hidden], combined [T, hc*hidden], inject [T, hc]).
     Buffer parity alternates per call; both parity buffers must be zero at the start of a call sequence.
+    route (TSW7_HC3_ROUTE): (router weight [E, hidden] bf16, top_k, renormalize, scale); the same launch then also
+    runs moe/route_decode.route() on `mixed` and the call returns (mixed, combined, inject, routed) with routed =
+    (logits, weights, ids, (xw, xs)) as route() returns them, or None when the merged launch does not apply (the
+    caller then runs route() itself).
     """
     t = residual.shape[0]
     np_ = proj_q.shape[0]
@@ -882,6 +1099,14 @@ def hc3(
             )
         if not ok:
             tm = None
+    if route is not None:
+        assert out2 is None
+        routed = _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden)
+        if routed is None:
+            hc3.last = hc3_kernel[(nprog,)](
+                *args, gs, tm, tm is not None, num_warps=_WN
+            )
+        return mixed, comb, inj, routed
     if out2 is not None:
         # TSW7_TAP_HC3: a second store of the mixed rows; check the register budget once per variant.
         assert out2.shape == mixed.shape and out2.stride(1) == 1
@@ -927,3 +1152,94 @@ def hc3(
     if out2 is not None:
         return mixed, comb, inj, False
     return mixed, comb, inj
+
+
+_RCNT = {}
+
+
+def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden):
+    # TSW7_HC3_ROUTE: launch hc3 with the router phase (see _hc3_route); None if it does not apply here.
+    w, topk, renormalize, scale = route
+    t = mixed.shape[0]
+    n, k = w.shape
+    ntiles = hidden // (4 * _WN)  # phase-B tiles (HB = R * TR * WN with R = 1, TR = 4)
+    nu = (k // 32 + 31) // 32
+    if not (
+        gs == 4  # the router CTAs are the ones GS=4 lets exit after phase A
+        and _WN == 4
+        and k == hidden
+        and k % 512 == 0
+        and n % 4 == 0
+        and 32 <= n <= 1024
+        and topk <= 8
+        and w.dtype == torch.bfloat16
+        and w.is_contiguous()
+        and mixed.is_contiguous()
+        and nprog >= ntiles + n // 4 + t * nu
+        and args[32] == 0  # abl
+        and args[34] is None  # tsb
+        and args[37] == 0  # lb
+    ):
+        return None
+    dev = mixed.device
+    cnt = _RCNT.get(str(dev))
+    if cnt is None:
+        # [0]: phase-B CTAs done, [32]: router CTAs done (own 128-byte lines); the last router CTA resets both.
+        cnt = _RCNT[str(dev)] = torch.zeros(64, dtype=torch.int32, device=dev)
+    logits = torch.empty((t, n), dtype=torch.bfloat16, device=dev)
+    ids = torch.empty((t, topk), dtype=torch.int32, device=dev)
+    weights = torch.empty((t, topk), dtype=torch.float32, device=dev)
+    xw = torch.empty((t, k // 4), dtype=torch.int32, device=dev)
+    xs = torch.empty((t, k // 32), dtype=torch.uint8, device=dev)
+    kw = dict(
+        RT=True,
+        RX=mixed.view(torch.int32),
+        RW=w.view(torch.int32),
+        RLG=logits,
+        RXW=xw,
+        RXS=xs,
+        RCNT=cnt,
+        RIDS=ids,
+        RWTS=weights,
+        RN=n,
+        RTOPK=topk,
+        RBE=triton.next_power_of_2(n),
+        RRENORM=bool(renormalize),
+        RSCALE=float(scale),
+        RK32=os.environ.get("TSW7_ROUTE_K32", "1") == "1" and n < 65536,
+    )
+    # The grid barrier needs every program resident: the same 240-register budget as the GS check above.
+    key = (
+        "route",
+        str(dev),
+        t,
+        gs,
+        tm is not None,
+        args[33],  # fast
+        args[36],  # blate
+        args[38],  # dp
+        args[23],  # ck
+        args[24],  # rb
+        args[20],  # np
+        hidden,
+        args[22],  # hc
+        n,
+        topk,
+        bool(renormalize),
+        float(scale),
+    )
+    ok = _GSOK.get(key)
+    if ok is None:
+        kc = hc3_kernel.warmup(
+            *args, gs, tm, tm is not None, grid=(nprog,), num_warps=_WN, **kw
+        )
+        kc._init_handles()
+        ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
+        print(
+            f"TSW7_HC3_ROUTE regs {kc.n_regs} spills {kc.n_spills} -> {'on' if ok else 'off'}",
+            flush=True,
+        )
+    if not ok:
+        return None
+    hc3.last = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=_WN, **kw)
+    return logits, weights, ids, (xw, xs)

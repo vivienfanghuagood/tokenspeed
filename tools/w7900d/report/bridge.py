@@ -217,6 +217,13 @@ LEVERS = [
         "b",
         "kept (bitwise equal)",
     ),
+    (
+        "HC3_ROUTE: MoE router (GEMV, A8 quantize, top-k) as extra phases of the pre-MLP hc3",
+        "hcroute",
+        "a",
+        "b",
+        "kept",
+    ),
 ]
 
 

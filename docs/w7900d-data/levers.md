@@ -38,3 +38,4 @@
 | W4V_SWIGLU: SwiGLU epilogue in the drafter gate_up GEMV (on the round-4 final set) | swig | 12/12 | 9.545 -> 9.519 | -0.026 | 260.7 -> 256.1 | 238.9 -> 242.1 | 0.190 -> 0.187 | 9.642 -> 9.618 | 2.661 -> 2.659 | kept (bitwise equal) |
 | GDN_CHAIN: gated RMSNorm inside the w4v out_proj (norm phase, grid barrier, GEMV) | gdnchain | 12/12 | 9.550 -> 9.440 | -0.110 | 257.5 -> 259.7 | 240.2 -> 240.3 | 0.188 -> 0.187 | 9.625 -> 9.536 | 2.634 -> 2.646 | kept (bitwise equal) |
 | DRAFT_NORM_GEMV: drafter residual + RMSNorm inside the next w8a8f GEMV | dnorm | 12/12 | 9.434 -> 9.402 | -0.032 | 260.8 -> 264.6 | 244.9 -> 238.8 | 0.188 -> 0.187 | 9.532 -> 9.508 | 2.636 -> 2.656 | kept (bitwise equal) |
+| HC3_ROUTE: MoE router (GEMV, A8 quantize, top-k) as extra phases of the pre-MLP hc3 | hcroute | 12/12 | 9.449 -> 9.234 | -0.215 | 250.2 -> 267.1 | 238.0 -> 243.8 | 0.188 -> 0.189 | 9.545 -> 9.325 | 2.570 -> 2.644 | kept |

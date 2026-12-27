@@ -68,6 +68,7 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 | finalfive | f | round-4 final set, 4 runs per GPU (pooled with asii b as `round4_final`) |
 | gdnchain | a / b | a = round-4 final set + W4V_SWIGLU; b = + TSW7_GDN_CHAIN=1 (gated RMSNorm inside the out_proj GEMV) |
 | dnorm | a / b | a = round-4 final set + W4V_SWIGLU + GDN_CHAIN; b = + TSW7_DRAFT_NORM_GEMV=1 (drafter norm inside the next w8a8f GEMV) |
+| hcroute | a / b | a = round-4 set incl. GDN_CHAIN (DRAFT_NORM_GEMV off in both arms); b = + TSW7_HC3_ROUTE=1 (router inside hc3) |
 | swig | a / b | a = round-4 final set; b = + TSW7_W4V_SWIGLU=1 (drafter gate_up GEMV with the SwiGLU epilogue) |
 
 ## Other files

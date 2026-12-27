@@ -72,6 +72,8 @@
 | hc_tm_vs_dvocab | base | 4 | 10.898 | 220.2 | 215.3 | 1.79 |  |  |  |  |
 | hc_tm_vs_dvocab | dv | 4 | 10.607 | 234.0 | 211.0 | 1.74 |  |  |  |  |
 | hc_tm_vs_dvocab | hc | 4 | 10.633 | 237.0 | 213.9 | 1.77 |  |  |  |  |
+| hcroute | a | 12 | 9.449 | 250.2 | 238.0 |  | 0.188 | 9.545 | 2.570 | 2.498 |
+| hcroute | b | 12 | 9.234 | 267.1 | 243.8 |  | 0.189 | 9.325 | 2.644 | 2.518 |
 | moe_cfg | off | 6 | 10.137 | 251.5 | 221.9 |  |  |  |  |  |
 | moe_cfg | on | 6 | 10.113 | 246.1 | 234.1 |  |  |  |  |  |
 | moe_livefirst | a | 6 | 9.793 | 251.2 | 225.1 |  | 0.190 |  |  |  |
@@ -118,5 +120,5 @@
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 1362 | 1361 |
-| 16K prompts, all experiments | 1362 | 1362 |
+| 4K prompts, all experiments | 1408 | 1407 |
+| 16K prompts, all experiments | 1406 | 1406 |

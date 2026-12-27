@@ -88,6 +88,91 @@ def _quant_unit(X, XM, XW, XWM, XS, XSM, row, g0, K: gl.constexpr):
     gl.store(XS + row * XSM + g, (e + 128.0).to(gl.int32).to(gl.uint8), valid)
 
 
+@gluon.jit
+def _softmax_topk(
+    Out,
+    M,
+    N,
+    IDS,
+    WTS,
+    st,
+    MP: gl.constexpr,
+    TOPK: gl.constexpr,
+    BE: gl.constexpr,
+    RENORM: gl.constexpr,
+    SCALE: gl.constexpr,
+    EV: gl.constexpr,
+    K32: gl.constexpr,
+):
+    # Softmax top-k over the BF16 logits Out[M, N] (row stride N) -> IDS/WTS [M, TOPK]: route_kernel's tail as a
+    # function for hc3_decode (TSW7_HC3_ROUTE), same ops in the same order. st False masks the logit loads and the
+    # stores (hc3_decode runs it once that way to warm the instruction cache). route_kernel keeps its inline copy:
+    # calling this function from it measured ~0.4 us slower per call.
+    NW: gl.constexpr = gl.num_warps()
+    TL: gl.constexpr = gl.BlockedLayout([1, BE // 32], [1, 32], [NW, 1], [1, 0])
+    tm = gl.arange(0, MP, gl.SliceLayout(1, TL))
+    te = gl.arange(0, BE, gl.SliceLayout(0, TL))
+    valid = (te < N)[None, :] & (tm < M)[:, None]
+    lg = gl.load(
+        Out + tm[:, None] * N + te[None, :],
+        mask=valid & st,
+        other=-float("inf"),
+        volatile=True,
+    ).to(gl.float32)
+    lg = gl.where(lg == 0.0, 0.0, lg)
+    bits = lg.to(gl.int32, bitcast=True)
+    # Signed-ordered key (same order as the stock uint32 key), then (key, BE - expert) packed in int64.
+    key = gl.where(bits < 0, bits ^ 0x7FFFFFFF, bits)
+    if K32:
+        # TSW7_ROUTE_K32: the logits are BF16, so the ordered key's top 16 bits are exact and (key >> 16, BE - expert)
+        # fits int32 (same order, same lowest-id ties); the selected logit is decoded from the key instead of a
+        # second reduction. Bitwise identical, ~0.8 us less in the top-k tail at T=8.
+        packed = ((key >> 16) << 16) | (BE - te)[None, :]
+        NEG: gl.constexpr = -2147483647 - 1
+    else:
+        packed = (key.to(gl.int64) << 32) | (BE - te)[None, :].to(gl.int64)
+        NEG: gl.constexpr = -9223372036854775807 - 1
+    packed = gl.where(valid, packed, NEG)
+    kr = gl.arange(0, 8, gl.SliceLayout(0, TL))
+    sel_ids = gl.zeros([MP, 8], gl.int32, TL)
+    sel_lg = gl.full([MP, 8], -float("inf"), gl.float32, TL)
+    for r in gl.static_range(TOPK):
+        best = gl.max(packed, 1)  # [MP]
+        if K32:
+            bid = BE - (best & 0xFFFF)
+            bk = (best >> 16) << 16
+            blg = gl.where(bk < 0, bk ^ 0x7FFF0000, bk).to(gl.float32, bitcast=True)
+        else:
+            bid = BE - (best & 0xFFFFFFFF).to(gl.int32)
+        hit = te[None, :] == bid[:, None]
+        if not K32:
+            blg = gl.max(gl.where(hit, lg, -float("inf")), 1)
+        sel_ids = gl.where(kr[None, :] == r, bid[:, None], sel_ids)
+        sel_lg = gl.where(kr[None, :] == r, blg[:, None], sel_lg)
+        packed = gl.where(hit, NEG, packed)
+    smask = kr[None, :] < TOPK
+    if RENORM:
+        mx = gl.max(sel_lg, 1)
+        if EV % 2 == 1:
+            num = gl.where(
+                smask, gl.exp2((sel_lg - mx[:, None]) * 1.4426950408889634), 0.0
+            )
+        else:
+            num = gl.where(smask, gl.exp(sel_lg - mx[:, None]), 0.0)
+        den = gl.sum(num, 1)
+    else:
+        mx = gl.max(lg, 1)
+        num = gl.where(smask, gl.exp(sel_lg - mx[:, None]), 0.0)
+        den = gl.sum(gl.where(valid, gl.exp(lg - mx[:, None]), 0.0), 1)
+    if EV >= 2:
+        wts = gl.fdiv(num, gl.broadcast(num, den[:, None])[1]) * SCALE
+    else:
+        wts = num / den[:, None] * SCALE
+    omask = smask & (tm < M)[:, None] & st
+    gl.store(IDS + tm[:, None] * TOPK + kr[None, :], sel_ids, mask=omask)
+    gl.store(WTS + tm[:, None] * TOPK + kr[None, :], wts, mask=omask)
+
+
 @gluon.jit(do_not_specialize=("M", "XM"))
 def route_kernel(
     X,

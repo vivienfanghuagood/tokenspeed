@@ -241,6 +241,51 @@ def _tsw7_sh_stash(block, hidden_states):
     return _md._TSW7_SH
 
 
+def _tsw7_route_cfg_ok(block, t):
+    """EXPERIMENT (TSW7_ROUTE=1): whether the decode router kernel computes this block's routing for t rows."""
+    w = block.gate.weight
+    cfg = block.topk.topk_config
+    from tokenspeed.runtime.layers.moe.topk import TopKOutputFormat
+
+    return not (
+        not 1 <= t <= 8
+        or w.dtype != torch.bfloat16
+        or not w.is_contiguous()
+        or w.shape[0] > 1024
+        or cfg.top_k > 8
+        or (cfg.output_format or TopKOutputFormat.STANDARD) != TopKOutputFormat.STANDARD
+        or cfg.use_grouped_topk
+        or cfg.correction_bias is not None
+        or cfg.custom_routing_function is not None
+        or cfg.num_fused_shared_experts
+        or cfg.zero_expert_num
+        or cfg.num_sink_experts
+        or cfg.topk_indices_dtype != torch.int32
+        or cfg.topk_weights_dtype != torch.float32
+        or block.topk.simulate_routing
+        or getattr(block, "_tsw7_route_off", False)
+    )
+
+
+def _tsw7_route_args(block):
+    cfg = block.topk.topk_config
+    scale = (
+        1.0 if cfg.routed_scaling_factor is None else float(cfg.routed_scaling_factor)
+    )
+    return block.gate.weight, cfg.top_k, cfg.renormalize, scale
+
+
+def tsw7_hc3_route_request(block, t):
+    """EXPERIMENT (TSW7_HC3_ROUTE=1): router arguments (w, top_k, renormalize, scale) for the hc3 launch that
+    produces this MoE block's t input rows (gemm/hc3_decode.py runs route() in the same launch), or None.
+    """
+    import os
+
+    if os.environ.get("TSW7_ROUTE") != "1" or not _tsw7_route_cfg_ok(block, t):
+        return None
+    return _tsw7_route_args(block)
+
+
 def _tsw7_route(block, hidden_states):
     """EXPERIMENT (TSW7_ROUTE=1): router GEMV + A8 quantization of x + softmax top-k in one launch
     (gfx120x moe/route_decode.py). Returns (router_logits, StandardTopKOutput, (xw, xs)) or None.
@@ -304,12 +349,21 @@ def _tsw7_route(block, hidden_states):
         )
     from tokenspeed_kernel_amd.ops.gfx120x.moe.route_decode import route as _route
 
-    scale = (
-        1.0 if cfg.routed_scaling_factor is None else float(cfg.routed_scaling_factor)
-    )
-    lg, wts, ids, xq = _route(
-        hidden_states, w, cfg.top_k, renormalize=cfg.renormalize, scale=scale
-    )
+    from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_HC3_ROUTE
+
+    _pre = _tsw7_walk.HC3_ROUTE_PENDING.pop("out", None)
+    if (
+        _pre is not None
+        and _pre[0].data_ptr() == hidden_states.data_ptr()
+        and _pre[0].shape == hidden_states.shape
+    ):
+        # TSW7_HC3_ROUTE: the hc3 launch that produced hidden_states already ran route() on it.
+        lg, wts, ids, xq = _pre[1]
+    else:
+        _, top_k, renormalize, scale = _tsw7_route_args(block)
+        lg, wts, ids, xq = _route(
+            hidden_states, w, top_k, renormalize=renormalize, scale=scale
+        )
     if (
         not getattr(block, "_tsw7_route_checked", False)
         and not torch.cuda.is_current_stream_capturing()

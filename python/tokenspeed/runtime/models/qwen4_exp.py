@@ -257,7 +257,23 @@ class _Qwen4ExpDecoderMixin:
             residuals = self.attn_hyper_connection.norm_for(residual, residuals)
         # The MLP consumes this updated residual immediately, so inject the
         # attention output in the MLP's grouped norm before its mix projection.
-        return self.mlp_hyper_connection.combine_mix(attention_output, residuals, ctx)
+        from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_HC3_ROUTE
+
+        if not _tsw7_walk.HC3_ROUTE:
+            return self.mlp_hyper_connection.combine_mix(
+                attention_output, residuals, ctx
+            )
+        # EXPERIMENT (TSW7_HC3_ROUTE=1): ask the hc3 launch of this mix to run the MoE router too.
+        _tsw7_walk.HC3_ROUTE_PENDING.clear()
+        if self.is_moe and not ctx.forward_mode.is_idle():
+            from tokenspeed.runtime.models.qwen3_5_moe import tsw7_hc3_route_request
+
+            req = tsw7_hc3_route_request(self.mlp, attention_output.shape[0])
+            if req is not None:
+                _tsw7_walk.HC3_ROUTE_PENDING["req"] = req
+        out = self.mlp_hyper_connection.combine_mix(attention_output, residuals, ctx)
+        _tsw7_walk.HC3_ROUTE_PENDING.pop("req", None)
+        return out
 
     def _run_mlp(self, mixed: torch.Tensor, residuals, ctx: ForwardContext):
         num_global_tokens, max_tokens_per_gpu = self.comm_manager.get_num_tokens(ctx)
