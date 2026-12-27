@@ -556,6 +556,10 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   node), then the unchanged GEMV. One launch fewer per GDN layer (30 per step); bitwise equal; step period 9.625 ->
   9.536 ms (`gdnchain`, 12 vs 12).
 
+- **TSW7_DRAFT_NORM_GEMV** (after the review): the drafter's residual + RMSNorm runs inside the w8a8f GEMV that
+  consumes it (row-per-CTA norm and int8 quantisation, grid barrier, GEMV); 9 launches fewer per step; bitwise equal;
+  step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

@@ -358,6 +358,39 @@ def _tsw7_conv_norm(pending, hidden_states, residual, norm):
     )
 
 
+def _tsw7_conv_norm_prepare(pending, hidden_states, residual, norm, conv):
+    """TSW7_DRAFT_NORM_GEMV: _tsw7_conv_norm followed by conv.prepare, with the norm merged into the kernel_projection
+    GEMV (one launch less). Returns (hidden_states, coefficients, residual) as the two would, or None when the merged
+    kernel does not apply."""
+    from tokenspeed.runtime import tsw7_walk as _tsw7_walk
+
+    if not _tsw7_walk.DRAFT_NORM_GEMV_ON:
+        return None
+    pconv, pcoefficients = pending
+    fused = _tsw7_walk.conv_add_rmsnorm_proj(
+        hidden_states,
+        pcoefficients,
+        pconv.base_kernel[1],
+        pconv.block_size,
+        pconv.group_size,
+        residual,
+        norm.weight.data,
+        norm.variance_epsilon,
+        conv.kernel_projection,
+    )
+    if fused is None:
+        return None
+    projection, hidden_states, residual = fused
+    coefficients = projection.reshape(
+        hidden_states.shape[0], 2, conv.taps, conv.num_groups
+    )
+    return (
+        conv._convolve(hidden_states, coefficients[:, 0], 0),
+        coefficients[:, 1],
+        residual,
+    )
+
+
 class DFlash2DecoderLayer(DFlashDecoderLayer):
     # TSW7_DCONV_FUSE: dict shared by the model's layers (set by the model); carries a pending MLP conv to the next norm.
     _tsw7_shared: dict | None = None
@@ -460,14 +493,23 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
             and self._tsw7_shared is not None
         )
         pending = self._tsw7_shared.pop("conv", None) if dconv else None
+        fused = None
         if residual is None:
             residual = hidden_states
             hidden_states = self.input_layernorm(hidden_states)
         elif pending is not None:
             # The previous layer left its MLP conv to this norm.
-            hidden_states, residual = _tsw7_conv_norm(
-                pending, hidden_states, residual, self.input_layernorm
+            fused = _tsw7_conv_norm_prepare(
+                pending,
+                hidden_states,
+                residual,
+                self.input_layernorm,
+                self.attention_conv,
             )
+            if fused is None:
+                hidden_states, residual = _tsw7_conv_norm(
+                    pending, hidden_states, residual, self.input_layernorm
+                )
         else:
             # Every layer is handed a shard-local partial: borrowed
             # vocab-parallel embeddings at layer 0, the preceding MLP conv
@@ -482,7 +524,10 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
                 self.fused_reduce_norm,
             )
 
-        hidden_states, coefficients = self.attention_conv.prepare(hidden_states)
+        if fused is not None:
+            hidden_states, coefficients, residual = fused
+        else:
+            hidden_states, coefficients = self.attention_conv.prepare(hidden_states)
         attention_kwargs = dict(
             positions=positions,
             hidden_states=hidden_states,
@@ -491,13 +536,22 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
         if self.comm_manager is not None:
             attention_kwargs["comm_manager"] = self.comm_manager
         hidden_states = self.self_attn(**attention_kwargs)
+        fused = None
         if dconv:
-            hidden_states, residual = _tsw7_conv_norm(
+            fused = _tsw7_conv_norm_prepare(
                 (self.attention_conv, coefficients),
                 hidden_states,
                 residual,
                 self.post_attention_layernorm,
+                self.mlp_conv,
             )
+            if fused is None:
+                hidden_states, residual = _tsw7_conv_norm(
+                    (self.attention_conv, coefficients),
+                    hidden_states,
+                    residual,
+                    self.post_attention_layernorm,
+                )
         else:
             hidden_states = self.attention_conv.finish(hidden_states, coefficients)
             hidden_states, residual = _reduce_norm(
@@ -508,7 +562,10 @@ class DFlash2DecoderLayer(DFlashDecoderLayer):
                 self.fused_reduce_norm,
             )
 
-        hidden_states, coefficients = self.mlp_conv.prepare(hidden_states)
+        if fused is not None:
+            hidden_states, coefficients, residual = fused
+        else:
+            hidden_states, coefficients = self.mlp_conv.prepare(hidden_states)
         hidden_states = self.mlp(hidden_states)
         if dconv:
             # The next layer's input norm (or the model's final norm) applies this conv.

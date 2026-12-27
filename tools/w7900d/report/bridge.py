@@ -210,6 +210,13 @@ LEVERS = [
         "b",
         "kept (bitwise equal)",
     ),
+    (
+        "DRAFT_NORM_GEMV: drafter residual + RMSNorm inside the next w8a8f GEMV",
+        "dnorm",
+        "a",
+        "b",
+        "kept (bitwise equal)",
+    ),
 ]
 
 

@@ -238,6 +238,10 @@ multi-prompt: runs/multi_prompt/)
   of the 256 (token, head) rows, a grid barrier (non-returning arrive atomic, one cache-bypassing poller per CTA, norm
   loads issued before the weight tiles), then the unchanged GEMV. Bitwise equal; 152 VGPRs, no spills. Graph-timed
   verify -> norm -> out_proj 34.37 -> 32.07 us; in the model (12 vs 12) step period 9.625 -> 9.536 ms (t 6.1). Kept.
+- TSW7_DRAFT_NORM_GEMV (dnorm): the drafter's residual + RMSNorm (9 per step that feed a w8a8f GEMV) runs inside that
+  GEMV: CTA r normalises row r and writes it quantised (int8 + scales), the CTAs without a row arrive at entry, grid
+  barrier, then every CTA copies the quantised rows into LDS. Bitwise equal; 173 VGPRs; graph-timed pair 9.29 -> 6.26
+  us; in the model (12 vs 12) step period 9.532 -> 9.508 ms (t 2.0). Kept.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

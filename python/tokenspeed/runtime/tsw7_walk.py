@@ -350,6 +350,57 @@ def conv_add_rmsnorm(x, delta, base, block_size, group_size, residual, weight, e
     return out, residual_out
 
 
+# EXPERIMENT (TSW7_DRAFT_NORM_GEMV=1): conv_add_rmsnorm and the w8a8f GEMV that consumes it (the next DFlash2 conv's
+# kernel_projection) as one launch: w8a8_decode.conv_add_rmsnorm_w8a8 (norm rows -> grid barrier -> GEMV), bitwise
+# equal to conv_add_rmsnorm -> the gemm dispatch (draftnorm/dn_bench.py: 9.3 -> 6.4 us per boundary, 9 per step).
+DRAFT_NORM_GEMV_ON = os.environ.get("TSW7_DRAFT_NORM_GEMV") == "1"
+
+
+def conv_add_rmsnorm_proj(
+    x, delta, base, block_size, group_size, residual, weight, eps, proj
+):
+    """(proj(out)[0], out, residual_out) for conv_add_rmsnorm's (out, residual_out) when the gemm dispatch would run
+    this ReplicatedLinear on w8a8f (tokenspeed_kernel.ops.gemm.mm: W8 copy, no W4 copy, TSW7_W8A8=1) and the merged
+    kernel takes the shape; else None."""
+    w = getattr(proj, "weight", None)
+    w8 = getattr(w, "_tsw7_w8", None)
+    qm = getattr(proj, "quant_method", None)
+    if (
+        w8 is None
+        or w8[2] != 32
+        or getattr(w, "_tsw7_w4", None) is not None
+        or os.environ.get("TSW7_W8A8") != "1"
+        or getattr(proj, "bias", None) is not None
+        or type(qm).__name__ != "UnquantizedLinearMethod"
+        or getattr(qm, "batch_invariant", False)
+        or x.dtype != torch.bfloat16
+        or x.stride(1) != 1
+        or delta.stride(2) != 1
+        or not residual.is_contiguous()
+    ):
+        return None
+    from tokenspeed_kernel.selection import resolve_kernel_override
+    from tokenspeed_kernel_amd.ops.gfx120x.gemm import w8a8_decode as _w8a8
+
+    if resolve_kernel_override("gemm", "mm", None) is not None:
+        return None
+    m, k = x.shape
+    if not _w8a8.norm_gemv_supported(m, w8[0].shape[0], k, base.shape[0], x.device):
+        return None
+    return _w8a8.conv_add_rmsnorm_w8a8(
+        x,
+        delta,
+        base,
+        block_size,
+        group_size,
+        residual,
+        weight.contiguous(),
+        eps,
+        w8[0],
+        w8[1],
+    )
+
+
 # EXPERIMENT (TSW7_GLUE2=1): two-op tails as one launch each: the drafter's anchor ids (cast + clamp) and the accepted
 # lengths the drafter continues from (clone + clamp of the decode rows).
 GLUE2_ON = os.environ.get("TSW7_GLUE2") == "1"
@@ -408,3 +459,9 @@ def nop_nodes(device):
 # removes the tap copy kernel. The model loop puts the target view here; hc3 consumes it and marks "done".
 TAP_HC3 = os.environ.get("TSW7_TAP_HC3") == "1"
 TAP_PENDING: dict = {}
+
+# EXPERIMENT (TSW7_HC3_ROUTE=1, with TSW7_HC3 + TSW7_ROUTE): a MoE layer's pre-MLP hc3 also runs the router
+# (gemm/hc3_decode.py, one launch less per MoE layer). The decoder layer puts the router arguments here ("req"); hc3
+# consumes them and leaves "out" = (mixed, routed) for the MoE block's _tsw7_route, which matches it by data pointer.
+HC3_ROUTE = os.environ.get("TSW7_HC3_ROUTE") == "1"
+HC3_ROUTE_PENDING: dict = {}

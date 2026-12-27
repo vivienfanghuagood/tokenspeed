@@ -34,6 +34,8 @@
 | dconf_sweep4_partial | 0.28 | 3 |  | 249.2 | 226.4 |  |  |  |  |  |
 | dconv_fuse | a | 6 | 9.757 | 249.3 | 227.8 |  | 0.190 |  |  |  |
 | dconv_fuse | b | 6 | 9.757 | 264.6 | 234.4 |  | 0.188 |  |  |  |
+| dnorm | a | 12 | 9.434 | 260.8 | 244.9 |  | 0.188 | 9.532 | 2.636 | 2.578 |
+| dnorm | b | 12 | 9.402 | 264.6 | 238.8 |  | 0.187 | 9.508 | 2.656 | 2.493 |
 | draft_overlap | a | 6 | 9.743 | 253.9 | 236.0 |  | 0.183 | 9.880 |  |  |
 | draft_overlap | b | 6 | 9.803 | 250.6 | 232.5 |  | 0.187 | 9.873 |  |  |
 | draft_overlap | c | 6 | 9.492 | 238.3 | 228.9 |  | 0.720 | 10.142 |  |  |
@@ -116,5 +118,5 @@
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 1314 | 1313 |
-| 16K prompts, all experiments | 1314 | 1314 |
+| 4K prompts, all experiments | 1362 | 1361 |
+| 16K prompts, all experiments | 1362 | 1362 |
