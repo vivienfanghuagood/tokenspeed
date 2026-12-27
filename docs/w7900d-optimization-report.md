@@ -104,14 +104,18 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | round-4 final set, WGP-mode hc3 | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
 | round-4 final set, CU-mode hc3 (hardened) | 4K | 90 | 238.7 | 2.438 | 3 | 90 | 0/90 |
 | round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
+| hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
+| hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
+| hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
+| hardened build + HC3_ROUTE | 16K | 90 | 238.2 | 2.454 | 3 | 90 | 9/90 |
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-**Headline: 238.7 tok/s at 4K and 234.2 tok/s at 16K** (round-4 final set on the hardened build, 30 prompts per
-length, 3 servers, 180 requests without an invalid token). The earlier 237.0 / 236.5 came from the WGP-mode build,
-which corrupts an hc3 output tile about once in 15M launches under the flush stress (section 11). The hardened build
-assumes one stream per GPU: its hc3 grid can deadlock beside another queue's kernels, which the watchdog then reports
-as an error.
+**Headline: 244.2 tok/s at 4K and 239.5 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE and
+DRAFT_NORM_GEMV, 30 prompts per length, 3 servers, 180 requests without an invalid token). With HC3_ROUTE only:
+241.9 / 238.2; the hardened build without either: 238.7 / 234.2. The earlier 237.0 / 236.5 came from the WGP-mode build, which corrupts an hc3 output tile about once in
+15M launches under the flush stress (section 11). The hardened build assumes one stream per GPU: its hc3 grid can
+deadlock beside another queue's kernels, which the host watchdog then reports by aborting.
 Refusals: branch 2/60 prompts (4K seed 1, 16K seed 22, on every server) vs upstream 1/60 (4K seed 19), different
 prompts; refusals go both ways, so they are first-token near-ties (gate passed with one prompt of excess over upstream).
 
@@ -567,14 +571,16 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   consumes it (row-per-CTA norm and int8 quantisation, grid barrier, GEMV); 9 launches fewer per step; bitwise equal;
   step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12). Taken off after a 30-prompt run with it and HC3_ROUTE produced
   invalid token ids; the bisect cleared it (DRAFT_NORM_GEMV alone: 60 + 60 + 60 requests on the 30-prompt set, no
-  invalid token; `oov_hc3route.txt`). Re-added only with the next measured flag set.
+  invalid token; `oov_hc3route.txt`). Re-measured on the CU-mode build with HC3_ROUTE: 9.390 -> 9.344 ms (`dnorm_cu`,
+  20 vs 20, t 4.1, the same sign on all 4 GPUs), GSM8K 291/300, two 180-request gates clean; kept.
 
 - **TSW7_HC3_ROUTE** (after the review): the MoE router (GEMV over 256 experts, A8 quantisation of the MoE input,
   top-8) runs as extra phases of the pre-MLP hc3, on the CTAs that have no phase-B tile, after a counter wait; one
   launch fewer per MoE layer (40 per step). Router outputs bitwise equal; step period 9.545 -> 9.325 ms (`hcroute`,
   12 vs 12); GSM8K 290/300. **Withdrawn, then reworked:** it exposed the invalid token ids (248319) on the
   30-prompt set (cause below). The router CTAs no longer run their instruction-cache warm-up pass beside phase B;
-  they only prefetch and wait. Off in the flag set until its ABBA and GSM are redone on the final build.
+  they only prefetch and wait. Re-measured on the CU-mode build: step period 9.537 -> 9.387 ms (`hcroute_cu`, 8 vs 8),
+  GSM8K 291/300, 180-request gate and 3 x 60 guard requests clean; kept.
 
 - **Invalid tokens: cause and fixes.** A NaN in an hc3 output reached the logits; the greedy sampler then returned
   INT32_MAX, which the engine clamped to 248319. A debug guard (TSW7_GUARD=1: in-graph NaN/Inf checkpoints per layer

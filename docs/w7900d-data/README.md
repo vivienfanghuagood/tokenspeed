@@ -96,7 +96,11 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 - `runs/answers/wide30b.tsv`: `wide30.tsv` plus g = the round-4 final set with W4V_SWIGLU and GDN_CHAIN (3 servers, 30
   prompts per length, WGP-mode hc3); table `answers_wide30b.md`.
 - `runs/answers/hard30.tsv`: `wide30b.tsv` plus h = the round-4 final set on the hardened build (every hc3 launch in CU
-  mode, 3 servers, 30 prompts per length), the current headline; table `answers_hard30.md`.
+  mode, 3 servers, 30 prompts per length), r = the same plus HC3_ROUTE, n = plus HC3_ROUTE and DRAFT_NORM_GEMV (the
+  current headline); table
+  `answers_hard30.md`.
+- `runs/hcroute_cu.tsv`: a = hardened build, b = + TSW7_HC3_ROUTE=1 (router CTAs idle during phase B), 8 vs 8.
+- `runs/dnorm_cu.tsv`: a = hardened build + HC3_ROUTE, d = + TSW7_DRAFT_NORM_GEMV=1, 20 vs 20 on 4 GPUs.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
   community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
   252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.

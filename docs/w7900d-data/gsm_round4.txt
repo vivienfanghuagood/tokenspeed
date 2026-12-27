@@ -30,3 +30,10 @@ GSM 290/300 tokens 58006 truncated 0
 GSM 288/300 tokens 58033 truncated 0
 # round-4 final set + W4V_SWIGLU + GDN_CHAIN + DRAFT_NORM_GEMV + HC3_ROUTE (router inside hc3)
 GSM 290/300 tokens 58087 truncated 0
+# CU-mode hc3 build (hardened, code warm-up on), round-4 final set
+GSM 289/300 tokens 58484 truncated 0
+# + HC3_ROUTE (router CTAs idle during phase B)
+GSM 291/300 tokens 58026 truncated 0
+GSM 291/300 tokens 57340 truncated 0
+# + HC3_ROUTE + DRAFT_NORM_GEMV
+GSM 291/300 tokens 57844 truncated 0

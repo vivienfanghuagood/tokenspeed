@@ -287,6 +287,10 @@ multi-prompt: runs/multi_prompt/)
   TSW7_WATCHDOG_S (60 s). Note: the WGP + code-warm-up-off 3/3 failures were on a tree with the in-kernel watchdog;
   only the base tree's 1 of 3 is clean evidence for that cell. Lesson: the synthetic stress (0 in 10.2M) missed what the model hit within 600 steps; hc3 changes need an
   in-model guard run and the 180 gate on the exact artefact.
+- On the final build (CU mode, code warm-up on, host watchdog): HC3_ROUTE (no warm pass) 9.537 -> 9.387 ms (8 vs 8,
+  t 7.1), GSM 291, gate 180, guard 3 x 60 clean -> kept; DRAFT_NORM_GEMV on top 9.390 -> 9.344 ms (20 vs 20, t 4.1, all
+  4 GPUs the same sign), GSM 291, two 180 gates -> kept. Headline 244.2 / 239.5 tok/s (241.9 / 238.2 with HC3_ROUTE
+  only, 238.7 / 234.2 without either).
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

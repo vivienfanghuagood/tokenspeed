@@ -222,7 +222,21 @@ LEVERS = [
         "hcroute",
         "a",
         "b",
-        "caused the invalid tokens; corruption mechanism unexplained, mitigated by idle router CTAs; gain not counted",
+        "WGP-mode build; exposed the invalid tokens (warm pass), reworked",
+    ),
+    (
+        "HC3_ROUTE (router CTAs idle during phase B) on the CU-mode build",
+        "hcroute_cu",
+        "a",
+        "b",
+        "kept (gate 180, guard 3x60, GSM 291)",
+    ),
+    (
+        "DRAFT_NORM_GEMV on the CU-mode build with HC3_ROUTE",
+        "dnorm_cu",
+        "a",
+        "d",
+        "kept (2 gates of 180, GSM 291; 20 vs 20, t 4.1)",
     ),
 ]
 
