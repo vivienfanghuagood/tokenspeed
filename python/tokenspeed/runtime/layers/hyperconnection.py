@@ -431,6 +431,29 @@ class GatedResidualSimple(nn.Module):
             if _tsw7_walk.HC3_ROUTE and _out2 is None
             else None
         )
+        from tokenspeed.runtime import tsw7_guard as _g  # TSW7_GUARD
+
+        if _g.ON:
+            # DEBUG: the hc3 state this launch starts from: its accumulator half (picked by the generation's parity)
+            # must be all zero, the arrival count 0, and the router counters 0.
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm import hc3_decode as _H3
+
+            if getattr(self, "_tsw7_gname", None) is None:
+                _HCN[0] += 1
+                self._tsw7_gname = f"hc{_HCN[0] - 1}"
+            _gb, _gs, _gn = _H3._bufs(
+                block_output.device, self.hc_count, pw[0].shape[0]
+            )
+            _act = torch.where(_gs[1] % 2 == 0, _gb[0], _gb[1])
+            nm = self._tsw7_gname
+            _g._set(nm + ".pre_dirty", (_act != 0).sum())
+            _g._set(nm + ".pre_sync0", _gs[0])
+            _gr = _H3._RCNT.get(str(block_output.device))
+            if _gr is not None:
+                _g._set(nm + ".pre_rcnt", _gr[0] * 1000 + _gr[32])
+            _g.finite(nm + ".in_bo", block_output)
+            _g.finite(nm + ".in_res", hyper_input)
+            _g.finite(nm + ".in_inj", inject_logits)
         _res = _hc3(
             block_output.contiguous(),
             hyper_input.contiguous(),
@@ -454,6 +477,15 @@ class GatedResidualSimple(nn.Module):
             **({"route": _rreq} if _rreq is not None else {}),
         )
         mixed, combined, inject = _res[:3]
+        if _g.ON:
+            nm = self._tsw7_gname + (
+                ".rt" if _rreq is not None and _res[3] is not None else ""
+            )
+            _g.finite(nm + ".mixed", mixed)
+            _g._set(nm + ".post_sync0", _gs[0])
+            _gr = _H3._RCNT.get(str(block_output.device))
+            if _gr is not None:
+                _g._set(nm + ".post_rcnt", _gr[0] * 1000 + _gr[32])
         if _rreq is not None and _res[3] is not None:
             _tsw7_walk.HC3_ROUTE_PENDING["out"] = (mixed, _res[3])
         if _out2 is not None and _res[3]:
@@ -556,6 +588,9 @@ __all__ = [
     "HyperConnectionConfig",
     "prepare_gated_residual_prefill_weights",
 ]
+
+
+_HCN = [0]  # TSW7_GUARD: hc3 call-site names in first-call order
 
 
 def _tsw7_hc_tmask(rows):

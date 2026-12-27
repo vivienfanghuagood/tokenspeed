@@ -215,14 +215,14 @@ LEVERS = [
         "dnorm",
         "a",
         "b",
-        "withdrawn (invalid tokens on the 30-prompt set, under investigation)",
+        "cleared by the bisect (180 requests, no invalid token); off until re-measured",
     ),
     (
         "HC3_ROUTE: MoE router (GEMV, A8 quantize, top-k) as extra phases of the pre-MLP hc3",
         "hcroute",
         "a",
         "b",
-        "withdrawn (invalid tokens on the 30-prompt set, under investigation)",
+        "caused the invalid tokens; corruption mechanism unexplained, mitigated by idle router CTAs; gain not counted",
     ),
 ]
 

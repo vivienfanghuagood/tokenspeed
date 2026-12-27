@@ -248,8 +248,28 @@ multi-prompt: runs/multi_prompt/)
   bitwise equal to route(); 232 VGPRs. Graph-timed hc3 + route 30.1-30.8 -> 27.8-28.6 us (8 kept rows); in the model
   (12 vs 12) step period 9.545 -> 9.325 ms (t 21.5), more than the bench's 2.26 us per node predicts. GSM 290/300. Withdrawn: see below.
 - 30-prompt run with W4V_SWIGLU + GDN_CHAIN + DRAFT_NORM_GEMV + HC3_ROUTE (wide30c): all 3 servers stopped after 14-50
-  of 60 requests with "unknown token id 248319" (garbage logits). DRAFT_NORM_GEMV and HC3_ROUTE are off until the cause
-  is found; bisect runs in progress.
+  of 60 requests with "unknown token id 248319" (garbage logits). DRAFT_NORM_GEMV and HC3_ROUTE went off.
+- Invalid tokens, cause (data: oov_hc3route.txt). Bisect on the 30-prompt set: HC3_ROUTE alone fails (request 24 on one
+  of two servers), DRAFT_NORM_GEMV alone passes 60 + 60 + 60. Debug guard (TSW7_GUARD=1: per-stage NaN/Inf checks and
+  hc3 state checks inside the graphs, merged router outputs compared with route() every step, sampled ids checked): the
+  first bad tensor is the `mixed` output of one merged hc3 launch, with finite inputs, a zeroed accumulator half and
+  zero counters at entry; the NaN reaches the logits, the greedy sampler returns INT32_MAX and the engine clamps it to
+  248319. Standalone (tools/w7900d/bench/hc3_route_stress.py, 40 launches per graph, 192 MiB copy between launches):
+  14-35 bad launches per 600k, none in the non-route hc3 launches or without the copy. Each bad launch has one phase-B
+  tile (16 columns) wrong for every kept row of its first 4-row chunk, one row NaN; per-CTA checksums show that CTA
+  read chunk-0 activations from LDS that differ from every other CTA's, while chunk 1 (same rows when fewer than 8 are
+  kept) matches. Variants per 600k: router CTAs idle 0; no warm pass 0; warm pass without its `mixed` reads, without
+  the GEMV or without the top-k 0; router without the wait 1. With the warm pass on: CU mode 0, VOPD off 12,
+  amdgpu-waitcnt-forcezero 119, vm_vsrc wait after the activation stores still failing. The mechanism is not explained
+  (not VOPD, not lgkmcnt ordering, not a VGPR-source reuse after the stores; needs WGP mode and router CTAs computing
+  next to phase B). Mitigation: the router CTAs only prefetch and wait while phase B runs (no warm pass): 0 in 2.4M
+  launches; merged launch 1.2-2.0 us/layer faster than the pair (was 1.9-2.6). 30-prompt gate with the fix: 60 + 60 +
+  60 requests, no invalid token. Fix under the 10M-launch stress: 0 in 10.2M merged launches; but the interleaved
+  plain hc3 launches (the attention-side mix, in every flag set since round 2) had 2 non-finite outputs in 10.2M (about
+  2 in 30M over all runs): the fault is in hc3 phase B itself, and the warm pass only made it ~100x more frequent.
+  Every hc3 launch now compiles in CU mode: with the warm pass on as amplifier, 0 in 2 x 600k (WGP mode: 18-35 per
+  600k). Graph-timed pair +1.2 us per hc3 launch at 8 kept rows. Side-stream GEMM load did not change the rate (23 per
+  600k, warm pass on).
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

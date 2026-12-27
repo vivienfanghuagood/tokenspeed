@@ -558,14 +558,28 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
 
 - **TSW7_DRAFT_NORM_GEMV** (after the review): the drafter's residual + RMSNorm runs inside the w8a8f GEMV that
   consumes it (row-per-CTA norm and int8 quantisation, grid barrier, GEMV); 9 launches fewer per step; bitwise equal;
-  step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12). **Withdrawn:** with DRAFT_NORM_GEMV and HC3_ROUTE together, 30-prompt runs produced
-  invalid token ids (248319, garbage logits) on all 3 servers; both are off until the cause is found.
+  step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12). Taken off after a 30-prompt run with it and HC3_ROUTE produced
+  invalid token ids; the bisect cleared it (DRAFT_NORM_GEMV alone: 60 + 60 + 60 requests on the 30-prompt set, no
+  invalid token; `oov_hc3route.txt`). Re-added only with the next measured flag set.
 
 - **TSW7_HC3_ROUTE** (after the review): the MoE router (GEMV over 256 experts, A8 quantisation of the MoE input,
   top-8) runs as extra phases of the pre-MLP hc3, on the CTAs that have no phase-B tile, after a counter wait; one
   launch fewer per MoE layer (40 per step). Router outputs bitwise equal; step period 9.545 -> 9.325 ms (`hcroute`,
-  12 vs 12); GSM8K 290/300. **Withdrawn:** with DRAFT_NORM_GEMV and HC3_ROUTE together, 30-prompt runs produced
-  invalid token ids (248319, garbage logits) on all 3 servers; both are off until the cause is found.
+  12 vs 12); GSM8K 290/300. **Withdrawn, then reworked:** it caused the invalid token ids (248319) on the 30-prompt
+  set. One phase-B CTA of a merged launch occasionally read wrong activations for its first row chunk from LDS, so
+  16 columns of the hc3 output went wrong (one row NaN); the NaN reached the logits, the greedy sampler returned
+  INT32_MAX and the engine clamped it to 248319. It needs WGP mode and router CTAs computing beside phase B (their
+  masked instruction-cache warm-up pass); the mechanism is not explained (not VOPD, not the lgkmcnt waits, not a VGPR
+  reuse after the LDS stores). Now the router CTAs only prefetch and wait while phase B runs, and every hc3 launch is
+  compiled in CU mode (below). Corruption mechanism unexplained; mitigated by idle router CTAs. Its step-time gain is
+  not counted until its ABBA and GSM are redone on the hardened build. Data: `oov_hc3route.txt`.
+
+- **hc3 in CU mode (hardening, all hc3 launches):** the same stress (`tools/w7900d/bench/hc3_route_stress.py`, 192
+  MiB copy between launches) found the plain hc3 (in every flag set since round 2) wrong 2 times in about 30M
+  launches in WGP mode, the same first-chunk pattern. Compiled in CU mode (a workgroup's waves stay on one CU), the
+  amplified case (router warm pass on) went from 18-35 to 0 per 600k launches (0 in 1.2M). Cost in the graph-timed
+  pair: about +1.2 us per hc3 launch at 8 kept rows. The published 237.0 / 236.5 tok/s came from the WGP-mode build;
+  the 30-prompt headline is re-measured on the CU-mode build. TSW7_HC3_WGP=1 restores WGP mode.
 
 ### Benchmark composition
 

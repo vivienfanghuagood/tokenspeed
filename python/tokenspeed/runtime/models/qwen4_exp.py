@@ -173,6 +173,7 @@ class _Qwen4ExpDecoderMixin:
         quant_config: QuantizationConfig | None,
         prefix: str,
     ) -> None:
+        self._tsw7_gid = layer_id  # TSW7_GUARD names
         self.hc_count = int(config.hc_count)
         self.hidden_size = int(config.hidden_size)
         hc_config = HyperConnectionConfig(
@@ -198,6 +199,16 @@ class _Qwen4ExpDecoderMixin:
                 quant_config=quant_config,
                 prefix=add_prefix("ple", layer_prefix),
             )
+
+    def _tsw7_guard(self, stage, *ts):
+        # DEBUG (TSW7_GUARD=1): NaN/Inf checkpoint of this layer's stage outputs (runtime/tsw7_guard.py).
+        from tokenspeed.runtime import tsw7_guard as _g
+
+        if _g.ON:
+            lid = getattr(self, "_tsw7_gid", getattr(self, "layer_id", -1))
+            for i, t in enumerate(ts):
+                if isinstance(t, torch.Tensor) and t.is_floating_point():
+                    _g.finite(f"L{lid}.{stage}{i}", t)
 
     def can_combine_before_attention(self) -> bool:
         """Whether injection and the attention mixer have no intervening gather or PLE."""
@@ -414,8 +425,14 @@ class Qwen4ExpLinearDecoderLayer(_Qwen4ExpDecoderMixin, Qwen3_5LinearDecoderLaye
 
         if _tsw7_walk.NOP_NODES:
             _tsw7_walk.nop_nodes(attention_output.device)
+        self._tsw7_guard("gdn_in", mixed)
+        self._tsw7_guard("gdn_out", attention_output)
+        self._tsw7_guard("res_in", *residuals)
         mixed, residuals = self._finish_attention(attention_output, residuals, ctx)
-        return self._run_mlp(mixed, residuals, ctx)
+        self._tsw7_guard("mlp_in", mixed, *residuals)
+        out = self._run_mlp(mixed, residuals, ctx)
+        self._tsw7_guard("mlp_out", out[0])
+        return out
 
 
 class Qwen4ExpAttentionDecoderLayer(
@@ -562,8 +579,14 @@ class Qwen4ExpAttentionDecoderLayer(
             if ctx.forward_mode.is_idle()
             else self.self_attention(positions, mixed, ctx)
         )
+        self._tsw7_guard("attn_in", mixed)
+        self._tsw7_guard("attn_out", attention_output)
+        self._tsw7_guard("res_in", *residuals)
         mixed, residuals = self._finish_attention(attention_output, residuals, ctx)
-        return self._run_mlp(mixed, residuals, ctx)
+        self._tsw7_guard("mlp_in", mixed, *residuals)
+        out = self._run_mlp(mixed, residuals, ctx)
+        self._tsw7_guard("mlp_out", out[0])
+        return out
 
 
 class Qwen4ExpMonokernelLinearDecoderLayer(

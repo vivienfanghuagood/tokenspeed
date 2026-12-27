@@ -2451,6 +2451,19 @@ class ModelExecutor:
             accept_lengths = torch.ones(bs, dtype=torch.int32, device=self.device)
             return output_tokens, accept_lengths, None, None
 
+        from tokenspeed.runtime import tsw7_guard as _tsw7_g  # TSW7_GUARD
+
+        if _tsw7_g.ON:
+            from tokenspeed.runtime import tsw7_dconf as _tsw7_dcg
+
+            _s = _tsw7_dcg._st.get("s")
+            if _s is not None and "tokmask" in _s:
+                _tsw7_g.value("kept_rows", _s["tokmask"][:8].sum().to(torch.int32))
+            _tsw7_g.after_forward(
+                logits_output.next_token_logits,
+                f" mode {ctx.forward_mode.name} bs {ctx.bs}",
+                key=ctx.bs,
+            )
         # Flag NaN per request and sanitize in place, before any sampling kernel.
         self.nan_guard.audit_logits(logits_output, ctx)
         if logits_output.input_token_logprobs is not None:
@@ -2503,6 +2516,10 @@ class ModelExecutor:
         # so the output processor can terminate it. Covers sampler/verify kernel
         # corruption and DP-sharded steps that audit_logits cannot attribute.
         self.nan_guard.merge_oov(output_tokens, ctx, self.runtime_states.vocab_size)
+        if _tsw7_g.ON:
+            _tsw7_g.after_sample(
+                logits_output.next_token_logits, output_tokens, key=ctx.bs
+            )
 
         # Fork sampler-output D2H onto the grammar side stream so the
         # next step's host node can advance the matcher.

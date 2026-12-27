@@ -1,0 +1,376 @@
+# Invalid-token (248319) investigation, raw lines from the run logs (pod paths relative to the work dir)
+
+## 30-prompt runs (client_sweep --reps 30, 4096 + 16384 tokens): requests completed, first error
+# bis248: r = HC3_ROUTE, d = DRAFT_NORM_GEMV, x = both; dn2/dn3: DRAFT_NORM_GEMV; grd*: HC3_ROUTE + TSW7_GUARD; grd3: TSW7_GUARD without HC3_ROUTE; fixgate: HC3_ROUTE with idle router CTAs
+ab/bis248/bis-d1-g1.out requests 60
+ab/bis248/bis-r1-g0.out requests 60
+ab/bis248/bis-r1-g3.out requests 24 unknown token id 248319
+ab/bis248/bis-x1-g2.out requests 11 unknown token id 248319
+ab/dn2/dn2-d1-g3.out requests 60
+ab/dn3/dn3-d1-g3.out requests 60
+ab/grd/grd-g1-g0.out requests 9 unknown token id 248319
+ab/grd/grd-g1-g1.out requests 43 unknown token id 248319
+ab/grd/grd-g1-g2.out requests 60
+ab/grd2/grd2-g1-g0.out requests 60
+ab/grd2/grd2-g1-g1.out requests 24 unknown token id 248319
+ab/grd2/grd2-g1-g3.out requests 60
+ab/grd3/grd3-n1-g2.out requests 60
+ab/grd5/grd5-g1-g0.out requests 60
+ab/grd5/grd5-g1-g1.out requests 60
+ab/grd5/grd5-g1-g3.out requests 1 unknown token id 248319
+ab/fixgate/fixg-f1-g0.out requests 60
+ab/fixgate/fixg-f1-g1.out requests 60
+ab/fixgate/fixg-f1-g2.out requests 60
+
+## TSW7_GUARD reports with bad slots or out-of-vocabulary samples (first 3 per server; grd: logits check keyed per batch size, so its unwritten-rows field is not meaningful)
+runs/ab-grd-g1-g0/server.log: TSW7_GUARD step 1404 mode DECODE bs 1 graph rows 8: bad slots 2 first ['L39.mlp_in0', 'L39.mlp_out0'] logits rows unwritten [0, 1, 2, 3, 4, 5, 6, 7] nonfinite [] argmax>=vocab []
+runs/ab-grd-g1-g0/server.log: TSW7_GUARD step 1404: sampled ids outside the vocabulary at [0]: [2147483647]
+runs/ab-grd-g1-g0/server.log: TSW7_GUARD step 1405 mode DECODE bs 1 graph rows 8: bad slots 1 first ['L39.mlp_in0'] logits rows unwritten [0, 1, 2, 3, 4, 5, 6, 7] nonfinite [] argmax>=vocab []
+runs/ab-grd-g1-g1/server.log: TSW7_GUARD step 4991 mode DECODE bs 1 graph rows 8: bad slots 98 first ['L23.mlp_in0', 'L23.mlp_out0', 'L24.gdn_in0', 'L24.gdn_out0', 'L24.mlp_in0', 'L24.mlp_in1', 'L24.mlp_in3', 'L24.mlp_out0', 'L25.gdn_in0', 'L25.gdn_out0', 'L25.mlp_in0', 'L25.mlp_in1'] logits rows unwritten [0, 1, 2, 3, 4, 5, 6, 7] nonfinite [] argmax>=vocab []
+runs/ab-grd-g1-g1/server.log: TSW7_GUARD step 4991: sampled ids outside the vocabulary at [0]: [2147483647]
+runs/ab-grd-g1-g1/server.log: TSW7_GUARD step 4992 mode DECODE bs 1 graph rows 8: bad slots 95 first ['L23.mlp_in0', 'L24.gdn_in0', 'L24.mlp_in0', 'L24.mlp_in1', 'L24.mlp_in3', 'L25.gdn_in0', 'L25.gdn_out0', 'L25.mlp_in0', 'L25.mlp_in1', 'L25.mlp_in3', 'L25.mlp_out0', 'L26.gdn_in0'] logits rows unwritten [0, 1, 2, 3, 4, 5, 6, 7] nonfinite [] argmax>=vocab []
+runs/ab-grd2-g1-g1/server.log: TSW7_GUARD step 98 mode DECODE bs 1 rows 8: bad slots 146 first ['L21.mlp_in0=0x1', 'L21.mlp_out0=0x1', 'L22.gdn_in0=0x1', 'L22.gdn_out0=0x1', 'L22.res_in0=0x1', 'L22.res_in2=0x1', 'L22.mlp_in0=0x1', 'L22.mlp_in1=0x1', 'L22.mlp_in3=0x1', 'L22.mlp_out0=0x1', 'L23.attn_in0=0x1', 'L23.attn_out0=0x1', 'L23.res_in0=0x1', 'L23.res_in2=0x1', 'L23.mlp_in0=0x1', 'L23.mlp_in1=0x1'] logits rows unwritten [] nonfinite [0] argmax>=vocab [] values {'kept_rows': 8}
+runs/ab-grd2-g1-g1/server.log: TSW7_GUARD step 131 mode DECODE bs 1 rows 8: bad slots 146 first ['L21.mlp_in0=0x1', 'L21.mlp_out0=0x1', 'L22.gdn_in0=0x1', 'L22.gdn_out0=0x1', 'L22.res_in0=0x1', 'L22.res_in2=0x1', 'L22.mlp_in0=0x1', 'L22.mlp_in1=0x1', 'L22.mlp_in3=0x1', 'L22.mlp_out0=0x1', 'L23.attn_in0=0x1', 'L23.attn_out0=0x1', 'L23.res_in0=0x1', 'L23.res_in2=0x1', 'L23.mlp_in0=0x1', 'L23.mlp_in1=0x1'] logits rows unwritten [] nonfinite [0] argmax>=vocab [] values {'kept_rows': 8}
+runs/ab-grd2-g1-g1/server.log: TSW7_GUARD step 131: sampled ids outside the vocabulary at [0]: [248320]
+runs/ab-grd5-g1-g0/server.log: TSW7_GUARD step 1 mode DECODE bs 1 rows 8: bad slots 433 first ['L12.mlp_in0=0x20', 'L12.mlp_out0=0x20', 'L13.gdn_in0=0x20', 'L13.gdn_out0=0x20', 'L13.res_in0=0x20', 'L13.res_in2=0x20', 'L13.mlp_in0=0x20', 'L13.mlp_in1=0x20', 'L13.mlp_in3=0x20', 'L13.mlp_out0=0x20', 'L14.gdn_in0=0x20', 'L14.gdn_out0=0x20', 'L14.res_in0=0x20', 'L14.res_in2=0x20', 'L14.mlp_in0=0x20', 'L14.mlp_in1=0x20'] hc ['hc23.rt.mixed=0x20', 'hc24.in_bo=0x20', 'hc24.mixed=0x20', 'hc25.in_bo=0x20', 'hc25.in_res=0x20', 'hc25.in_inj=0x20', 'hc25.rt.mixed=0x20', 'hc26.in_bo=0x20', 'hc26.in_res=0x20', 'hc26.in_inj=0x20', 'hc26.mixed=0x20', 'hc27.in_bo=0x20', 'hc27.in_res=0x20', 'hc27.in_inj=0x20', 'hc27.rt.mixed=0x20', 'hc28.in_bo=0x20', 'hc28.in_res=0x20', 'hc28.in_inj=0x20', 'hc28.mixed=0x20', 'hc29.in_bo=0x20', 'hc29.in_res=0x20', 'hc29.in_inj=0x20', 'hc29.rt.mixed=0x20', 'hc30.in_bo=0x20']
+runs/ab-grd5-g1-g3/server.log: TSW7_GUARD step 531 mode DECODE bs 1 graph rows 8: bad slots 513 first ['L7.mlp_in0=0x7', 'L7.mlp_out0=0x7', 'L8.gdn_in0=0x7', 'L8.gdn_out0=0xf', 'L8.res_in0=0x7', 'L8.res_in2=0x7', 'L8.mlp_in0=0x7', 'L8.mlp_in1=0x7', 'L8.mlp_in3=0x7', 'L8.mlp_out0=0x7', 'L9.gdn_in0=0x7', 'L9.gdn_out0=0xf', 'L9.res_in0=0x7', 'L9.res_in2=0x7', 'L9.mlp_in0=0x7', 'L9.mlp_in1=0x7'] hc ['hc13.rt.mixed=0x7', 'hc14.in_bo=0x7', 'hc14.mixed=0x7', 'hc15.in_bo=0xf', 'hc15.in_res=0x7', 'hc15.in_inj=0x7', 'hc15.rt.mixed=0x7', 'hc16.in_bo=0x7', 'hc16.in_res=0x7', 'hc16.in_inj=0x7', 'hc16.mixed=0x7', 'hc17.in_bo=0xf', 'hc17.in_res=0x7', 'hc17.in_inj=0x7', 'hc17.rt.mixed=0x7', 'hc18.in_bo=0x7', 'hc18.in_res=0x7', 'hc18.in_inj=0x7', 'hc18.mixed=0x7', 'hc19.in_bo=0xf', 'hc19.in_res=0x7', 'hc19.in_inj=0x7', 'hc19.rt.mixed=0x7', 'hc20.in_bo=0x7'] logits rows unwritten [] nonfinite [0, 1, 2] ar
+runs/ab-grd5-g1-g3/server.log: TSW7_GUARD step 531: sampled ids outside the vocabulary at [0]: [2147483647]
+runs/ab-grd5-g1-g3/server.log: TSW7_GUARD step 532 mode DECODE bs 1 graph rows 8: bad slots 511 first ['L7.mlp_in0=0x6', 'L8.gdn_in0=0x6', 'L8.gdn_out0=0xf', 'L8.res_in0=0x6', 'L8.res_in2=0x6', 'L8.mlp_in0=0x7', 'L8.mlp_in1=0x7', 'L8.mlp_in3=0x7', 'L8.mlp_out0=0x1', 'L9.gdn_in0=0x7', 'L9.gdn_out0=0xf', 'L9.res_in0=0x7', 'L9.res_in2=0x7', 'L9.mlp_in0=0x7', 'L9.mlp_in1=0x7', 'L9.mlp_in3=0x7'] hc ['hc13.rt.mixed=0x6', 'hc14.mixed=0x6', 'hc15.in_bo=0xf', 'hc15.in_res=0x6', 'hc15.in_inj=0x6', 'hc15.rt.mixed=0x7', 'hc16.in_bo=0x1', 'hc16.in_res=0x7', 'hc16.in_inj=0x7', 'hc16.mixed=0x7', 'hc17.in_bo=0xf', 'hc17.in_res=0x7', 'hc17.in_inj=0x7', 'hc17.rt.mixed=0x7', 'hc18.in_bo=0x1', 'hc18.in_res=0x7', 'hc18.in_inj=0x7', 'hc18.mixed=0x7', 'hc19.in_bo=0xf', 'hc19.in_res=0x7', 'hc19.in_inj=0x7', 'hc19.rt.mixed=0x7', 'hc20.in_bo=0x1', 'hc20.in_res=0x7'] logits rows unwritten [] nonfinite [0, 1, 2] ar
+
+## hc3_route_stress summaries (each block: log, command, result lines)
+# Harness: tools/w7900d/bench/hc3_route_stress.py. Variant kernel: hc3_route_variants.patch (against the HC3_ROUTE
+# commit). TSW7_RTV: 0 = as committed (masked warm pass, then wait and work); 1 = router CTAs skip all router work;
+# 2 = no counter wait (router runs at once beside phase B); 3 = no warm pass (the fix); 4 = warm pass without its
+# `mixed` loads; 5 = warm pass without the GEMV; 6 = warm pass without the top-k; 7 = 0 + 8 KB unused LDS;
+# 8 = 0 + per-CTA checksums of the LDS activations (DBG rows). TSW7_RT_CLOPT / TSW7_RT_CUMODE: LLVM options / CU mode
+# for the merged launch only; TSW7_HC3_CUMODE=1: every hc3 launch in CU mode. "mismatching" counts launches with a
+# router output differing bitwise from route() on the same `mixed`, an id out of range, or a non-finite `mixed`.
+### runs/hc3stress/run1.log
+cmd=bash -c source runs/hc3stress/penv.sh; LOAD=none REPS=3000 timeout 1400 venv/bin/python runs/hc3stress/stress.py; LOAD=side REPS=3000 timeout 1400 venv/bin/python runs/hc3stress/stress.py
+LOAD=none NL=10 REPS=3000 launches 30000 in 5s kept-count hist [0, 373, 373, 369, 422, 361, 390, 354, 358]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+LOAD=side NL=10 REPS=3000 launches 30000 in 21s kept-count hist [0, 373, 373, 369, 422, 361, 390, 354, 358]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+### runs/hc3stress/run5.log
+cmd=bash -c source runs/hc3stress/penv.sh; MIX=1 NL=40 REPS=5000 timeout 900 venv/bin/python runs/hc3stress/stress.py; MIX=1 NL=40 FLUSH=192 REPS=1500 timeout 1200 venv/bin/python runs/hc3stress/stress.py
+FLUSH=0 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=5000 launches 200000 in 43s kept-count hist [0, 604, 604, 618, 687, 611, 645, 623, 608]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=1500 launches 60000 in 48s kept-count hist [0, 192, 187, 181, 213, 181, 196, 182, 168]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 4}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run7-rtv0.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=0 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 483s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 35}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run7-rtv1.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 479s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 600000, 'weights': 600000, 'ids': 600000, 'xw': 600000, 'xs': 600000, 'idrange': 600000, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run7-rtv2.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=2 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 477s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 600000, 'weights': 600000, 'ids': 600000, 'xw': 600000, 'xs': 599999, 'idrange': 0, 'mixed_nonfinite': 1}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run7-rtv3.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=3 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 485s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run8-rtv0.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=0 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 478s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 27}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run8-rtv4.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=4 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 483s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run8-rtv5.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=5 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 483s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run8-rtv6.log
+cmd=bash -c source runs/hc3stress/penv17.sh; TSW7_RTV=6 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 480s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run9-g0.log
+cmd=bash -c source runs/hc3stress/penv17.sh; DETAIL=1 TSW7_RTV=0 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 2440 launch 30 kept 8: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 115]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0781, differing tiles [[0, 115], [3, 115]]
+  rep 2949 launch 29 kept 7: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0.113, differing tiles [[0, 57], [1, 57]]
+  rep 3487 launch 38 kept 6: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 74]] n_tiles 1; finite kept elements vs recomputed: max diff 0.223, differing tiles [[0, 74]]
+  rep 4213 launch 36 kept 6: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 61]] n_tiles 1; finite kept elements vs recomputed: max diff 0.171, differing tiles [[0, 61], [3, 61]]
+  rep 4617 launch 4 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 68]] n_tiles 1; finite kept elements vs recomputed: max diff 0.223, differing tiles [[0, 68], [3, 68]]
+  rep 6857 launch 21 kept 7: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 55]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0935, differing tiles [[1, 55], [3, 55]]
+  rep 7775 launch 18 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 67]] n_tiles 1; finite kept elements vs recomputed: max diff 0.133, differing tiles [[1, 67]]
+  rep 7863 launch 3 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 78]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0391, differing tiles []
+  rep 8584 launch 0 kept 7: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 49]] n_tiles 1; finite kept elements vs recomputed: max diff 0.121, differing tiles [[0, 49], [1, 49]]
+  rep 9733 launch 7 kept 7: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 52]] n_tiles 1; finite kept elements vs recomputed: max diff 0.127, differing tiles [[2, 52]]
+  rep 9884 launch 3 kept 8: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 49]] n_tiles 1; finite kept elements vs recomputed: max diff 0.33, differing tiles [[1, 49]]
+  rep 11573 launch 3 kept 3: nonfinite rows [0, 1, 2] nan 48 inf 0 (row,tile16) [[0, 60], [1, 60], [2, 60]] n_tiles 3; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 13073 launch 28 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 65]] n_tiles 1; finite kept elements vs recomputed: max diff 0.218, differing tiles [[3, 65]]
+  rep 13417 launch 30 kept 7: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 52]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0859, differing tiles [[0, 52], [2, 52]]
+### runs/hc3stress/run9-g1.log
+cmd=bash -c source runs/hc3stress/penv17.sh; DETAIL=1 TSW7_RTV=0 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 295 launch 37 kept 5: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 76]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0391, differing tiles []
+  rep 296 launch 37 kept 3: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 76]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1665 launch 7 kept 6: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 79]] n_tiles 1; finite kept elements vs recomputed: max diff 0.082, differing tiles [[2, 79]]
+  rep 3557 launch 4 kept 7: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 71]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0573, differing tiles [[1, 71]]
+  rep 5795 launch 31 kept 7: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 55]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0373, differing tiles []
+  rep 5952 launch 27 kept 6: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 121]] n_tiles 1; finite kept elements vs recomputed: max diff 0.232, differing tiles [[1, 121], [3, 121]]
+  rep 8352 launch 11 kept 4: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 67]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0963, differing tiles [[2, 67]]
+  rep 8413 launch 5 kept 5: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0.139, differing tiles [[2, 51]]
+  rep 8414 launch 5 kept 1: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 9521 launch 26 kept 2: nonfinite rows [0, 1] nan 32 inf 0 (row,tile16) [[0, 8], [1, 8]] n_tiles 2; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 10314 launch 20 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 49]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0312, differing tiles []
+  rep 11227 launch 35 kept 8: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0747, differing tiles [[1, 57]]
+  rep 11228 launch 35 kept 1: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 12506 launch 37 kept 8: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 125]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0391, differing tiles []
+### runs/hc3stress/run10-g2.log
+cmd=bash -c source runs/hc3stress/penv17.sh; DETAIL=1 TSW7_RTV=7 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 7814 launch 28 kept 8: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0.215, differing tiles [[0, 57], [1, 57], [3, 57]]
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 480s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 1}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run10-g3.log
+cmd=bash -c source runs/hc3stress/penv17.sh; DETAIL=1 TSW7_RTV=7 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 2323 launch 20 kept 4: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 56]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0566, differing tiles [[1, 56]]
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 480s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 1}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run13-g0.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+    tile 10: a0 DIFF (CTAs off mode [10]); sa0 DIFF (CTAs off mode [10]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 1.3456 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 10: a0 DIFF (CTAs off mode [10]); sa0 DIFF (CTAs off mode [10]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 1.3456 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 2931 launch 1 kept 4: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 10], [1, 10], [2, 10], [3, 10]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 10: a0 ok (CTAs off mode [94]); sa0 ok (CTAs off mode [94]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 16.17 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 10: a0 ok (CTAs off mode [94]); sa0 ok (CTAs off mode [94]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 16.17 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 2932 launch 1 kept 1: nonfinite rows [1, 2, 3] nan 48 inf 0 (row,tile16) [[1, 10], [2, 10], [3, 10]] n_tiles 3; finite kept elements vs recomputed: max diff 0.0508, differing tiles [[0, 94]]
+    tile 13: a0 DIFF (CTAs off mode [13]); sa0 DIFF (CTAs off mode [13]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -1.3048 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 13: a0 DIFF (CTAs off mode [13]); sa0 DIFF (CTAs off mode [13]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -1.3048 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 4615 launch 19 kept 3: nonfinite rows [0, 1, 2] nan 48 inf 0 (row,tile16) [[0, 13], [1, 13], [2, 13]] n_tiles 3; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 10: a0 DIFF (CTAs off mode [10]); sa0 DIFF (CTAs off mode [10]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 23.737 chunk1 35.05; q/s sums [0, 0] first replay [0, 0]
+    tile 10: a0 DIFF (CTAs off mode [10]); sa0 DIFF (CTAs off mode [10]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 23.737 chunk1 35.05; q/s sums [0, 0] first replay [0, 0]
+  rep 6290 launch 0 kept 5: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 10], [1, 10], [2, 10], [3, 10]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 10: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -43.615 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 10: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -43.615 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+### runs/hc3stress/run13-g1.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+    tile 15: a0 DIFF (CTAs off mode [15]); sa0 DIFF (CTAs off mode [15]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 1.7549 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 15: a0 DIFF (CTAs off mode [15]); sa0 DIFF (CTAs off mode [15]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 1.7549 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 4037 launch 38 kept 2: nonfinite rows [0, 1] nan 32 inf 0 (row,tile16) [[0, 15], [1, 15]] n_tiles 2; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 89: a0 ok (CTAs off mode []); sa0 DIFF (CTAs off mode [89]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -7.4353 chunk1 -14.691; q/s sums [0, 0] first replay [0, 0]
+    tile 89: a0 ok (CTAs off mode []); sa0 DIFF (CTAs off mode [89]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -7.4353 chunk1 -14.691; q/s sums [0, 0] first replay [0, 0]
+  rep 10180 launch 6 kept 6: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 89], [1, 89], [2, 89], [3, 89]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 3: a0 DIFF (CTAs off mode [3]); sa0 DIFF (CTAs off mode [3]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -2.231 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 3: a0 DIFF (CTAs off mode [3]); sa0 DIFF (CTAs off mode [3]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -2.231 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 12556 launch 25 kept 2: nonfinite rows [0, 1] nan 32 inf 0 (row,tile16) [[0, 3], [1, 3]] n_tiles 2; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 11: a0 DIFF (CTAs off mode [11]); sa0 DIFF (CTAs off mode [11]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 23.964 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 11: a0 DIFF (CTAs off mode [11]); sa0 DIFF (CTAs off mode [11]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 23.964 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 13343 launch 19 kept 2: nonfinite rows [0, 1] nan 32 inf 0 (row,tile16) [[0, 11], [1, 11]] n_tiles 2; finite kept elements vs recomputed: max diff 0, differing tiles []
+### runs/hc3stress/run13-g2.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+    tile 11: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 DIFF (CTAs off mode [11]); sa1 DIFF (CTAs off mode [11]); norm-sum chunk0 -0.069672 chunk1 -26.617; q/s sums [0, 0] first replay [0, 0]
+    tile 11: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 DIFF (CTAs off mode [11]); sa1 DIFF (CTAs off mode [11]); norm-sum chunk0 -0.069672 chunk1 -26.617; q/s sums [0, 0] first replay [0, 0]
+  rep 5197 launch 37 kept 7: nonfinite rows [4, 5, 6] nan 48 inf 0 (row,tile16) [[4, 11], [5, 11], [6, 11]] n_tiles 3; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 11: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 7.288 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 11: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 7.288 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 5198 launch 37 kept 4: nonfinite rows [4, 5, 6] nan 48 inf 0 (row,tile16) [[4, 11], [5, 11], [6, 11]] n_tiles 3; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 61: a0 ok (CTAs off mode []); sa0 DIFF (CTAs off mode [61]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 29.243 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 6158 launch 8 kept 1: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 61]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+### runs/hc3stress/run13-g3.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+    tile 12: a0 DIFF (CTAs off mode [12]); sa0 DIFF (CTAs off mode [12]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 8.4307 chunk1 -44.465; q/s sums [0, 0] first replay [0, 0]
+    tile 12: a0 DIFF (CTAs off mode [12]); sa0 DIFF (CTAs off mode [12]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 8.4307 chunk1 -44.465; q/s sums [0, 0] first replay [0, 0]
+  rep 883 launch 12 kept 6: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 12], [1, 12], [2, 12], [3, 12]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 83: a0 DIFF (CTAs off mode [83]); sa0 DIFF (CTAs off mode [83]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 4.5192 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 83: a0 DIFF (CTAs off mode [83]); sa0 DIFF (CTAs off mode [83]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 4.5192 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 5335 launch 12 kept 4: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 83], [1, 83], [2, 83], [3, 83]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 3: a0 DIFF (CTAs off mode [3]); sa0 DIFF (CTAs off mode [3]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -45.883 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+    tile 3: a0 DIFF (CTAs off mode [3]); sa0 DIFF (CTAs off mode [3]); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 -45.883 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 8867 launch 22 kept 4: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 3], [1, 3], [2, 3], [3, 3]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+    tile 3: a0 ok (CTAs off mode []); sa0 ok (CTAs off mode []); a1 ok (CTAs off mode []); sa1 ok (CTAs off mode []); norm-sum chunk0 45.724 chunk1 0; q/s sums [0, 0] first replay [0, 0]
+  rep 8868 launch 22 kept 3: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 3]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+### runs/hc3stress/run14-g0.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 487s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run14-g1.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 489s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run14-g2.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 482s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/run14-g3.log
+cmd=bash -c source runs/hc3stress/penv18.sh; DETAIL=1 TSW7_RTV=8 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 488s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/mech-e0ctl.log
+cmd=bash -c source runs/hc3stress/penv18.sh; export TSW7_RTV=0; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 571 launch 29 kept 8: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 66]] n_tiles 1; finite kept elements vs recomputed: max diff 0.082, differing tiles [[7, 66]]
+  rep 572 launch 29 kept 4: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 66]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 918 launch 16 kept 5: nonfinite rows [0, 1, 2, 3] nan 64 inf 0 (row,tile16) [[0, 59], [1, 59], [2, 59], [3, 59]] n_tiles 4; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 919 launch 16 kept 2: nonfinite rows [2, 3] nan 32 inf 0 (row,tile16) [[2, 59], [3, 59]] n_tiles 2; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1070 launch 0 kept 8: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0664, differing tiles [[5, 75]]
+  rep 1071 launch 0 kept 5: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1072 launch 0 kept 6: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1073 launch 0 kept 1: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1074 launch 0 kept 3: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1075 launch 0 kept 2: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1076 launch 0 kept 6: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 4363 launch 26 kept 4: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 63]] n_tiles 1; finite kept elements vs recomputed: max diff 0.043, differing tiles []
+  rep 5425 launch 5 kept 6: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0.295, differing tiles [[0, 51], [2, 51], [3, 51]]
+  rep 5721 launch 2 kept 5: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 67]] n_tiles 1; finite kept elements vs recomputed: max diff 0.249, differing tiles [[1, 67], [3, 67]]
+### runs/hc3stress/mech-e1vopd.log
+cmd=bash -c source runs/hc3stress/penv18.sh; export TSW7_RT_CLOPT=amdgpu-enable-vopd=false; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 2834 launch 11 kept 7: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 108]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0117, differing tiles []
+  rep 2835 launch 11 kept 1: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 108]] n_tiles 1; finite kept elements vs recomputed: max diff 0.00195, differing tiles []
+  rep 6494 launch 31 kept 7: nonfinite rows [4, 5, 6] nan 48 inf 0 (row,tile16) [[4, 51], [5, 51], [6, 51]] n_tiles 3; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 7330 launch 2 kept 6: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 63]] n_tiles 1; finite kept elements vs recomputed: max diff 0.344, differing tiles [[1, 63], [2, 63]]
+  rep 10342 launch 4 kept 8: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 107]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0293, differing tiles []
+  rep 11258 launch 16 kept 8: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0.279, differing tiles [[6, 1]]
+  rep 11259 launch 16 kept 4: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 11260 launch 16 kept 5: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 11261 launch 16 kept 3: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 11262 launch 16 kept 4: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0117, differing tiles []
+  rep 11263 launch 16 kept 5: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 11264 launch 16 kept 5: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 1]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 486s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 12}
+### runs/hc3stress/mech-e2cu.log
+cmd=bash -c source runs/hc3stress/penv18.sh; export TSW7_RT_CUMODE=cu; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 485s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/mech-e3fz.log
+cmd=bash -c source runs/hc3stress/penv18.sh; export TSW7_RT_CLOPT=amdgpu-waitcnt-forcezero=true; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 763 launch 15 kept 6: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 89]] n_tiles 1; finite kept elements vs recomputed: max diff 0.246, differing tiles [[5, 89]]
+  rep 764 launch 15 kept 4: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 89]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 765 launch 15 kept 3: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 89]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1039 launch 6 kept 6: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 94]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0938, differing tiles [[0, 94], [1, 94], [2, 94]]
+  rep 1949 launch 18 kept 8: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 88]] n_tiles 1; finite kept elements vs recomputed: max diff 0.301, differing tiles [[0, 88], [3, 88]]
+  rep 2250 launch 36 kept 8: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 80]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0742, differing tiles [[4, 80]]
+  rep 2251 launch 36 kept 4: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 80]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 2252 launch 36 kept 2: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 80]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 2422 launch 25 kept 4: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 93]] n_tiles 1; finite kept elements vs recomputed: max diff 0.209, differing tiles [[1, 93]]
+  rep 2770 launch 5 kept 5: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 92]] n_tiles 1; finite kept elements vs recomputed: max diff 0.342, differing tiles [[1, 92], [2, 92]]
+  rep 2771 launch 5 kept 1: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 92]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 3516 launch 9 kept 5: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 86]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0566, differing tiles [[2, 86]]
+  rep 4009 launch 17 kept 5: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 80]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0391, differing tiles []
+  rep 4773 launch 6 kept 5: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 84]] n_tiles 1; finite kept elements vs recomputed: max diff 0.104, differing tiles [[2, 84]]
+### runs/hc3stress/mech-e4vsrc.log
+cmd=bash -c source runs/hc3stress/penv21.sh; export TSW7_RTV=9; venv/bin/python runs/hc3stress/dump_asm.py runs/hc3stress/rtv9.s 2>&1 | grep regs; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+  rep 3093 launch 2 kept 6: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 70]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0938, differing tiles [[2, 70]]
+  rep 4057 launch 9 kept 6: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 120]] n_tiles 1; finite kept elements vs recomputed: max diff 0.312, differing tiles [[1, 120], [2, 120]]
+  rep 4058 launch 9 kept 1: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 120]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 4059 launch 9 kept 3: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 120]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 4927 launch 30 kept 7: nonfinite rows [2] nan 16 inf 0 (row,tile16) [[2, 65]] n_tiles 1; finite kept elements vs recomputed: max diff 0.18, differing tiles [[1, 65]]
+  rep 5392 launch 26 kept 6: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 104]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0781, differing tiles [[2, 104], [3, 104]]
+  rep 5541 launch 6 kept 7: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 63]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0488, differing tiles []
+  rep 7161 launch 31 kept 6: nonfinite rows [0] nan 16 inf 0 (row,tile16) [[0, 75]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0703, differing tiles [[2, 75]]
+  rep 8307 launch 7 kept 7: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0566, differing tiles [[4, 57], [5, 57]]
+  rep 8308 launch 7 kept 2: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 8309 launch 7 kept 3: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 8310 launch 7 kept 4: nonfinite rows [6] nan 16 inf 0 (row,tile16) [[6, 57]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 11002 launch 10 kept 8: nonfinite rows [7] nan 16 inf 0 (row,tile16) [[7, 67]] n_tiles 1; finite kept elements vs recomputed: max diff 0.121, differing tiles [[5, 67], [6, 67]]
+  rep 11003 launch 10 kept 2: nonfinite rows [7] nan 16 inf 0 (row,tile16) [[7, 67]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+### runs/hc3stress/fix1-g0.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 488s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix1-g1.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 488s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix1-g2.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 487s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix1-g3.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 487s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix10m-g1.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 timeout 4000 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2768s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix10m-g2.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 timeout 4000 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2756s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/fix10m-g3.log
+cmd=bash -c source runs/hc3stress/penv19.sh; DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=85000 timeout 4000 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=85000 launches 3400000 in 2744s kept-count hist [0, 10500, 10535, 10573, 10773, 10697, 10725, 10664, 10533]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 2
+### runs/hc3stress/sideload.log
+cmd=bash -c source runs/hc3stress/penv21.sh; for RV in 0 3; do echo RTV=$RV LOAD=side; TSW7_RTV=$RV LOAD=side DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2700 venv/bin/python runs/hc3stress/stress.py; done
+RTV=0 LOAD=side
+  rep 382 launch 39 kept 6: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 48]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0405, differing tiles []
+  rep 383 launch 39 kept 3: nonfinite rows [5] nan 16 inf 0 (row,tile16) [[5, 48]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1252 launch 13 kept 8: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 56]] n_tiles 1; finite kept elements vs recomputed: max diff 0.124, differing tiles [[2, 56]]
+  rep 1458 launch 13 kept 7: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0596, differing tiles [[6, 51]]
+  rep 1459 launch 13 kept 1: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1460 launch 13 kept 2: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1461 launch 13 kept 1: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1462 launch 13 kept 2: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 1463 launch 13 kept 2: nonfinite rows [4] nan 16 inf 0 (row,tile16) [[4, 51]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 2591 launch 31 kept 4: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 73]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0586, differing tiles [[0, 73], [2, 73]]
+  rep 2592 launch 31 kept 3: nonfinite rows [3] nan 16 inf 0 (row,tile16) [[3, 73]] n_tiles 1; finite kept elements vs recomputed: max diff 0, differing tiles []
+  rep 4815 launch 18 kept 7: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 49]] n_tiles 1; finite kept elements vs recomputed: max diff 0.439, differing tiles [[0, 49], [2, 49]]
+  rep 5764 launch 37 kept 4: nonfinite rows [1] nan 16 inf 0 (row,tile16) [[1, 52]] n_tiles 1; finite kept elements vs recomputed: max diff 0.0469, differing tiles []
+### runs/hc3stress/cuall-warm-g1.log
+cmd=bash -c source runs/hc3stress/penv22.sh; TSW7_RTV=0 TSW7_HC3_CUMODE=1 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 488s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+### runs/hc3stress/cuall-warm-g2.log
+cmd=bash -c source runs/hc3stress/penv22.sh; TSW7_RTV=0 TSW7_HC3_CUMODE=1 DETAIL=1 MIX=1 NL=40 FLUSH=192 REPS=15000 timeout 2400 venv/bin/python runs/hc3stress/stress.py
+FLUSH=192 MIX=1 LOAD=none FILL=0 IDLE=0.0 NL=40 REPS=15000 launches 600000 in 485s kept-count hist [0, 1888, 1958, 1816, 1908, 1843, 1880, 1838, 1869]
+mismatching launches per output: {'logits': 0, 'weights': 0, 'ids': 0, 'xw': 0, 'xs': 0, 'idrange': 0, 'mixed_nonfinite': 0}
+attention-side (non-route) hc3 launches with non-finite mixed: 0
+
+## Graph-timed hc3 + router (tools: hc3route test, `[bench]` lines as printed; separate = hc3 then route(), merged = one launch)
+# warm pass on (as first merged) vs off (the fix), WGP mode
+RTV=3 (no warm pass)
+[bench] T=8 keep=8: separate 30.50 us/pair, merged 29.07 us -> 1.43 us/layer, x40 = 0.057 ms/step  (all runs {'sep': [30.62, 30.5, 30.54, 30.55], 'mrg': [29.13, 29.07, 29.13, 29.16]})
+[bench] T=8 keep=4: separate 28.77 us/pair, merged 26.73 us -> 2.04 us/layer, x40 = 0.082 ms/step  (all runs {'sep': [28.81, 28.87, 28.9, 28.77], 'mrg': [26.73, 26.74, 26.73, 26.76]})
+RTV=0 (warm pass)
+[bench] T=8 keep=8: separate 30.57 us/pair, merged 28.67 us -> 1.90 us/layer, x40 = 0.076 ms/step  (all runs {'sep': [30.63, 30.66, 31.1, 30.57], 'mrg': [28.67, 28.71, 28.67, 28.68]})
+[bench] T=8 keep=4: separate 28.84 us/pair, merged 26.25 us -> 2.59 us/layer, x40 = 0.104 ms/step  (all runs {'sep': [28.84, 28.92, 28.89, 29.0], 'mrg': [26.26, 26.25, 26.28, 26.27]})
+RTV=3 (no warm pass)
+[bench] T=8 keep=8: separate 30.21 us/pair, merged 29.04 us -> 1.17 us/layer, x40 = 0.047 ms/step  (all runs {'sep': [30.72, 30.35, 30.31, 30.21], 'mrg': [29.04, 29.07, 29.09, 29.06]})
+[bench] T=8 keep=4: separate 28.61 us/pair, merged 26.77 us -> 1.84 us/layer, x40 = 0.074 ms/step  (all runs {'sep': [28.61, 28.74, 28.64, 28.72], 'mrg': [26.77, 26.77, 26.81, 26.8]})
+RTV=0 (warm pass)
+[bench] T=8 keep=8: separate 30.58 us/pair, merged 28.64 us -> 1.94 us/layer, x40 = 0.078 ms/step  (all runs {'sep': [30.58, 30.95, 30.6, 30.59], 'mrg': [28.66, 28.69, 28.64, 28.64]})
+[bench] T=8 keep=4: separate 28.82 us/pair, merged 26.26 us -> 2.56 us/layer, x40 = 0.102 ms/step  (all runs {'sep': [28.82, 28.86, 28.88, 28.93], 'mrg': [26.29, 26.26, 26.29, 26.28]})
+# no warm pass; every hc3 launch in WGP mode (HC3_CUMODE=0) or CU mode (HC3_CUMODE=1)
+HC3_CUMODE=0
+[bench] T=8 keep=8: separate 30.36 us/pair, merged 28.92 us -> 1.44 us/layer, x40 = 0.058 ms/step  (all runs {'sep': [30.36, 30.45, 30.47, 30.49], 'mrg': [28.92, 28.92, 28.94, 28.93]})
+[bench] T=8 keep=4: separate 28.61 us/pair, merged 26.58 us -> 2.03 us/layer, x40 = 0.081 ms/step  (all runs {'sep': [28.81, 28.74, 28.61, 28.72], 'mrg': [26.58, 26.61, 26.62, 26.59]})
+HC3_CUMODE=1
+[bench] T=8 keep=8: separate 31.40 us/pair, merged 29.61 us -> 1.79 us/layer, x40 = 0.072 ms/step  (all runs {'sep': [31.47, 31.4, 31.46, 31.48], 'mrg': [29.61, 29.66, 29.62, 29.61]})
+[bench] T=8 keep=4: separate 28.88 us/pair, merged 26.68 us -> 2.20 us/layer, x40 = 0.088 ms/step  (all runs {'sep': [28.89, 28.88, 28.9, 28.92], 'mrg': [26.71, 26.68, 26.72, 26.68]})
+HC3_CUMODE=0
+[bench] T=8 keep=8: separate 30.17 us/pair, merged 28.96 us -> 1.22 us/layer, x40 = 0.049 ms/step  (all runs {'sep': [30.37, 30.17, 30.27, 30.37], 'mrg': [28.99, 29.01, 28.96, 28.98]})
+[bench] T=8 keep=4: separate 28.73 us/pair, merged 26.56 us -> 2.17 us/layer, x40 = 0.087 ms/step  (all runs {'sep': [28.77, 28.85, 28.73, 28.78], 'mrg': [26.66, 26.61, 26.62, 26.56]})
+HC3_CUMODE=1
+[bench] T=8 keep=8: separate 31.59 us/pair, merged 29.67 us -> 1.93 us/layer, x40 = 0.077 ms/step  (all runs {'sep': [31.59, 31.61, 31.6, 31.63], 'mrg': [29.69, 29.74, 29.69, 29.67]})
+[bench] T=8 keep=4: separate 28.86 us/pair, merged 26.68 us -> 2.18 us/layer, x40 = 0.087 ms/step  (all runs {'sep': [28.93, 28.86, 28.92, 28.88], 'mrg': [26.68, 26.69, 26.7, 26.7]})

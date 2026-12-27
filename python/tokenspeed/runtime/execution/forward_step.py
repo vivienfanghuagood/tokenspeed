@@ -1161,8 +1161,12 @@ class ForwardStepRunner:
                 if self.draft_overlap is not None
                 else nullcontext()
             )
+            from tokenspeed.runtime import tsw7_guard as _tsw7_g  # TSW7_GUARD
+
+            _tsw7_g.CUR["key"] = id(graph)
             with overlap_capture, capture_session(graph), graph_capture:
                 out = run_once()
+            _tsw7_g.CUR["key"] = None
             # Attention-only variants reuse the sampler and drafter's default graphs.
             if (
                 self.drafter is not None
@@ -1756,6 +1760,10 @@ class ForwardStepRunner:
                     if _tsw7_t:
                         _tsw7_ev[1].record()
                         _tsw7_step_timing(_tsw7_ev, padded_bs)
+                    from tokenspeed.runtime import tsw7_guard as _tsw7_g  # TSW7_GUARD
+
+                    if _tsw7_g.ON:
+                        _tsw7_g.post_replay(id(graph))
             finally:
                 # Even after a failed replay: later eager forwards must not
                 # skip live rows, in MegaMoE or in the expert load counters.

@@ -85,6 +85,9 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   prompt files and hashes.
 - `runs/answers/wide30.tsv`: the same with 30 prompts per length (seeds 0-29; f = round-4 final set on 3 servers,
   u = upstream path on 1); table `answers_wide30.md`.
+- `oov_hc3route.txt`: the invalid-token investigation (30-prompt bisect and gate runs, TSW7_GUARD reports,
+  `tools/w7900d/bench/hc3_route_stress.py` results per kernel variant, graph-timed hc3 + router); the variants are in
+  `hc3_route_variants.patch` (debug knobs on the hc3 kernel, not part of the branch code).
 - `runs/answers/wide30b.tsv`: `wide30.tsv` plus g = the round-4 final set with W4V_SWIGLU and GDN_CHAIN (3 servers, 30
   prompts per length), the current headline; table `answers_wide30b.md`.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the

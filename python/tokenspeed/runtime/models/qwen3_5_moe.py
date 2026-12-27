@@ -349,6 +349,7 @@ def _tsw7_route(block, hidden_states):
         )
     from tokenspeed_kernel_amd.ops.gfx120x.moe.route_decode import route as _route
 
+    from tokenspeed.runtime import tsw7_guard as _g  # TSW7_GUARD
     from tokenspeed.runtime import tsw7_walk as _tsw7_walk  # TSW7_HC3_ROUTE
 
     _pre = _tsw7_walk.HC3_ROUTE_PENDING.pop("out", None)
@@ -359,11 +360,24 @@ def _tsw7_route(block, hidden_states):
     ):
         # TSW7_HC3_ROUTE: the hc3 launch that produced hidden_states already ran route() on it.
         lg, wts, ids, xq = _pre[1]
+        if _g.ON:
+            # DEBUG: the merged launch's router outputs against route() on the same rows, every step.
+            _, top_k, renormalize, scale = _tsw7_route_args(block)
+            r = _route(hidden_states, w, top_k, renormalize=renormalize, scale=scale)
+            nm = f"L{block.layer_index}.hc3route"
+            _g.same(nm + ".logits", lg, r[0])
+            _g.same(nm + ".weights", wts, r[1])
+            _g.same(nm + ".ids", ids, r[2])
+            _g.same(nm + ".xw", xq[0], r[3][0])
+            _g.same(nm + ".xs", xq[1].view(torch.uint8), r[3][1].view(torch.uint8))
+            _g.in_range(nm + ".idrange", ids, 0, w.shape[0])
     else:
         _, top_k, renormalize, scale = _tsw7_route_args(block)
         lg, wts, ids, xq = _route(
             hidden_states, w, top_k, renormalize=renormalize, scale=scale
         )
+        _g.in_range(f"L{block.layer_index}.route.idrange", ids, 0, w.shape[0])
+        _g.finite(f"L{block.layer_index}.route.weights", wts)
     if (
         not getattr(block, "_tsw7_route_checked", False)
         and not torch.cuda.is_current_stream_capturing()

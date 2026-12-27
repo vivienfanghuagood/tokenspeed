@@ -304,10 +304,11 @@ def _hc3_route(
     # split (TK lanes x WK warps, VW words per lane per step, the same 4 steps) and so every per-logit sum and its
     # reduction tree are route_kernel's; only the other 2 warps split the 8 rows instead of the experts, so each x
     # value is read once per CTA (route_kernel's layout reads x twice: ~0.7 us more here, where x comes from L2).
-    # The body runs twice from one copy of the code: pass 0 (while phase B still runs) has the x loads collapsed onto
-    # one line and every store and logit load masked off, and only pulls the code into the instruction cache; pass 1
-    # does the work. Cold, the GEMV and the top-k tail cost ~2 us each in instruction fetches. (The quantization
-    # units, off the critical path, run only in pass 1.)
+    # The router CTAs do no work while phase B runs: they only prefetch the router weights, then wait. An earlier
+    # version first ran the body once masked (instruction-cache warm-up, ~0.5 us/layer faster). With that pass
+    # computing beside phase B, one phase-B CTA in about 17k-43k launches read wrong activations for its first row
+    # chunk from LDS (16 `mixed` columns wrong, one row NaN; tools/w7900d/bench/hc3_route_stress.py with FLUSH=192).
+    # The mechanism is not explained; idle router CTAs only avoid it (0 in 2.4M launches of the same test).
     MP: gl.constexpr = 8
     R: gl.constexpr = 4
     VW: gl.constexpr = 4
@@ -352,8 +353,8 @@ def _hc3_route(
         al = gl.arange(0, KL, gl.SliceLayout(0, gl.SliceLayout(2, AL)))
         av = gl.arange(0, VW, gl.SliceLayout(0, gl.SliceLayout(1, AL)))
         xoff = am[:, None, None] * KW + al[None, :, None] * VW + av[None, None, :]
-        # Two passes; the trip count is opaque to the compiler so the loop body (and the code) stays one copy.
-        npass = 2 + (rid >> 30)
+        # One pass (the opaque trip count keeps the code as validated; see above for why there is no warm pass).
+        npass = 1 + (rid >> 30)
         for ps in range(npass):
             live = ps + 1 == npass
             if live:
@@ -921,6 +922,11 @@ def hc3_kernel(
 
 _BUF = {}
 _GSOK = {}
+# Every hc3 launch compiles in CU mode (a workgroup's waves stay on one CU). In WGP mode a phase-B CTA rarely reads
+# wrong first-chunk activations (about 2 in 30M launches under tools/w7900d/bench/hc3_route_stress.py with a 192 MiB
+# flush between launches; ~100x more often with co-resident router CTAs computing beside phase B); CU mode removed
+# it in the amplified test. Mechanism not explained. TSW7_HC3_WGP=1 restores WGP mode.
+_MODE = {} if os.environ.get("TSW7_HC3_WGP") == "1" else {"wgp_cu_mode": "cu"}
 _PAR = [0]
 
 
@@ -1065,7 +1071,7 @@ def hc3(
         )
         ok = _GSOK.get(key)
         if ok is None:
-            kc = hc3_kernel.warmup(*args, gs, grid=(nprog,), num_warps=_WN)
+            kc = hc3_kernel.warmup(*args, gs, grid=(nprog,), num_warps=_WN, **_MODE)
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
         if not ok:
@@ -1090,7 +1096,9 @@ def hc3(
         )
         ok = _GSOK.get(key)
         if ok is None:
-            kc = hc3_kernel.warmup(*args, gs, tm, True, grid=(nprog,), num_warps=_WN)
+            kc = hc3_kernel.warmup(
+                *args, gs, tm, True, grid=(nprog,), num_warps=_WN, **_MODE
+            )
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
             print(
@@ -1104,7 +1112,7 @@ def hc3(
         routed = _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden)
         if routed is None:
             hc3.last = hc3_kernel[(nprog,)](
-                *args, gs, tm, tm is not None, num_warps=_WN
+                *args, gs, tm, tm is not None, num_warps=_WN, **_MODE
             )
         return mixed, comb, inj, routed
     if out2 is not None:
@@ -1134,6 +1142,7 @@ def hc3(
                 True,
                 grid=(nprog,),
                 num_warps=_WN,
+                **_MODE,
             )
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
@@ -1143,11 +1152,19 @@ def hc3(
             )
         if ok:
             k = hc3_kernel[(nprog,)](
-                *args, gs, tm, tm is not None, out2, out2.stride(0), True, num_warps=_WN
+                *args,
+                gs,
+                tm,
+                tm is not None,
+                out2,
+                out2.stride(0),
+                True,
+                num_warps=_WN,
+                **_MODE,
             )
             hc3.last = k
             return mixed, comb, inj, True
-    k = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=_WN)
+    k = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=_WN, **_MODE)
     hc3.last = k
     if out2 is not None:
         return mixed, comb, inj, False
@@ -1231,7 +1248,7 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden):
     ok = _GSOK.get(key)
     if ok is None:
         kc = hc3_kernel.warmup(
-            *args, gs, tm, tm is not None, grid=(nprog,), num_warps=_WN, **kw
+            *args, gs, tm, tm is not None, grid=(nprog,), num_warps=_WN, **kw, **_MODE
         )
         kc._init_handles()
         ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
@@ -1241,5 +1258,7 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden):
         )
     if not ok:
         return None
-    hc3.last = hc3_kernel[(nprog,)](*args, gs, tm, tm is not None, num_warps=_WN, **kw)
+    hc3.last = hc3_kernel[(nprog,)](
+        *args, gs, tm, tm is not None, num_warps=_WN, **kw, **_MODE
+    )
     return logits, weights, ids, (xw, xs)
