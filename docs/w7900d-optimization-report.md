@@ -538,6 +538,12 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   so each lane of the w4v GEMV holds the gate and the up row of one column and the epilogue writes silu(gate) x up;
   the separate activation launch (5 per step) goes. Bitwise equal; step period 9.642 -> 9.618 ms (`swig`, 12 vs 12).
 
+- **TSW7_GDN_CHAIN** (after the review): the gated RMSNorm of each GDN layer runs inside the w4v out_proj GEMV. Every
+  CTA normalises 8 of the 256 (token, head) rows, then a grid barrier (a non-returning arrive atomic and one
+  cache-bypassing poller per CTA; a cross-CTA hand-off costs 0.6-0.9 us inside a graph, against 2.3-2.9 us per graph
+  node), then the unchanged GEMV. One launch fewer per GDN layer (30 per step); bitwise equal; step period 9.625 ->
+  9.536 ms (`gdnchain`, 12 vs 12).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

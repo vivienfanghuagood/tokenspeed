@@ -234,6 +234,10 @@ multi-prompt: runs/multi_prompt/)
   Down configs on recorded routing are flat (best 33.8 vs 34.8 us at 4 kept tokens). Expert-major down saves 2.6 us at
   4 kept tokens (6.2 at 8) but forming the MoE output from 9 per-route rows in hc3 adds 4.4-4.6 us per call: no-go.
   The x quantize is already inside the router kernel in the model.
+- TSW7_GDN_CHAIN (gdnchain): the gated RMSNorm of each GDN layer runs inside the w4v out_proj: every CTA normalises 8
+  of the 256 (token, head) rows, a grid barrier (non-returning arrive atomic, one cache-bypassing poller per CTA, norm
+  loads issued before the weight tiles), then the unchanged GEMV. Bitwise equal; 152 VGPRs, no spills. Graph-timed
+  verify -> norm -> out_proj 34.37 -> 32.07 us; in the model (12 vs 12) step period 9.625 -> 9.536 ms (t 6.1). Kept.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

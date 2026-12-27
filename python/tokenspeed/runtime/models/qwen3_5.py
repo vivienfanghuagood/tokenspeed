@@ -665,6 +665,15 @@ class Qwen3_5GatedDeltaNet(nn.Module):
             if self.norm.sigmoid_gate and not packs_fp8_output
             else None
         )
+        # EXPERIMENT (TSW7_GDN_CHAIN=1): the w4v out_proj applies this norm itself (one launch for norm + out_proj),
+        # so the backend returns the raw core output.
+        chain_prep = (
+            _gdn_chain_prep(self.out_proj, z, self.norm.weight.shape[0])
+            if output_norm is not None and _GDN_CHAIN
+            else None
+        )
+        if chain_prep is not None:
+            output_norm = None
         kwargs = {
             "mixed_qkv": mixed_qkv,
             "conv_weights": self.conv_weights,
@@ -697,6 +706,18 @@ class Qwen3_5GatedDeltaNet(nn.Module):
         )
 
         core_attn_out = core_attn_out.reshape(seq_len, -1)
+        if chain_prep is not None:
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4a8_decode as _w4a8
+            from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4v_decode as _w4vd
+
+            return _w4vd.w4v_decode_gated_norm(
+                core_attn_out,
+                z,
+                self.norm.weight,
+                self.norm.eps,
+                chain_prep,
+                tmask=_w4a8._tsw7_tmask(8),
+            )
         if output_norm is not None:
             output, _ = self.out_proj(core_attn_out)
             return output
@@ -717,6 +738,31 @@ class Qwen3_5GatedDeltaNet(nn.Module):
         core_attn_out = self.norm(core_attn_out, z)
         output, _ = self.out_proj(core_attn_out)
         return output
+
+
+_GDN_CHAIN = __import__("os").environ.get("TSW7_GDN_CHAIN") == "1"
+
+
+def _gdn_chain_prep(out_proj: nn.Module, z: torch.Tensor, head_dim: int):
+    """EXPERIMENT (TSW7_GDN_CHAIN=1): the out_proj's w4v weights when the gemm dispatch would run this M=8 projection
+    on w4v (tokenspeed_kernel.ops.gemm, TSW7_W4V) and w4v_decode_gated_norm takes the shape; else None.
+    """
+    weight = out_proj.weight
+    prep = getattr(weight, "_tsw7_w4v", None)
+    rows = getattr(weight, "_tsw7_w4_rows", None)
+    if (
+        prep is None
+        or z.shape[0] != 8
+        or (rows is not None and 8 not in rows)
+        or z.dtype != torch.bfloat16
+        or z.stride(-1) != 1
+    ):
+        return None
+    from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4v_decode as _w4vd
+
+    if not _w4vd.gated_norm_supported(8, z.shape[1], head_dim, prep, z.device):
+        return None
+    return prep
 
 
 def _qwen3_5_uses_sparse_moe(config: Qwen3_5TextConfig) -> bool:

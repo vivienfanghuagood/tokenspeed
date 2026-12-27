@@ -54,6 +54,8 @@
 | finalfour | f | 12 | 9.588 | 267.6 | 238.1 |  | 0.189 | 9.693 | 2.714 | 2.522 |
 | fresh_vs_measured | fresh | 9 | 10.438 | 249.3 | 227.0 |  |  |  |  |  |
 | fresh_vs_measured | meas | 6 | 9.975 | 251.7 | 224.5 |  |  |  |  |  |
+| gdnchain | a | 12 | 9.550 | 257.5 | 240.2 |  | 0.188 | 9.625 | 2.634 | 2.548 |
+| gdnchain | b | 12 | 9.440 | 259.7 | 240.3 |  | 0.187 | 9.536 | 2.646 | 2.519 |
 | glue_fuse | a | 6 | 9.808 | 254.8 | 233.5 |  | 0.190 |  |  |  |
 | glue_fuse | b | 6 | 9.738 | 257.2 | 232.7 |  | 0.188 |  |  |  |
 | hc3_ckrb_dnswap | a | 6 | 9.928 | 241.8 | 228.1 |  |  |  |  |  |
@@ -114,5 +116,5 @@
 
 | retrieval check | requests | pass |
 |---|---|---|
-| 4K prompts, all experiments | 1266 | 1265 |
-| 16K prompts, all experiments | 1266 | 1266 |
+| 4K prompts, all experiments | 1314 | 1313 |
+| 16K prompts, all experiments | 1314 | 1314 |

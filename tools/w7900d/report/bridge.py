@@ -203,6 +203,13 @@ LEVERS = [
         "b",
         "kept (bitwise equal)",
     ),
+    (
+        "GDN_CHAIN: gated RMSNorm inside the w4v out_proj (norm phase, grid barrier, GEMV)",
+        "gdnchain",
+        "a",
+        "b",
+        "kept (bitwise equal)",
+    ),
 ]
 
 

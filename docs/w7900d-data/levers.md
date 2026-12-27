@@ -36,3 +36,4 @@
 | round-4 set: DCONV_FUSE + GLUE2 + TAP_HC3 + QSA_AS + SEL3_SLOTS (vs round-2 final) | rfive | 12/12 | 9.787 -> 9.596 | -0.191 | 252.8 -> 265.6 | 233.6 -> 235.5 | 0.188 -> 0.187 | 9.893 -> 9.702 | 2.611 -> 2.692 | kept |
 | QSA_AS2=192 instead of QSA_AS=64:4 (on the round-4 set) | asii | 12/12 | 9.573 -> 9.541 | -0.032 | 261.8 -> 252.4 | 235.1 -> 237.4 | 0.190 -> 0.188 | 9.690 -> 9.637 | 2.668 -> 2.572 | kept (round-4 final set) |
 | W4V_SWIGLU: SwiGLU epilogue in the drafter gate_up GEMV (on the round-4 final set) | swig | 12/12 | 9.545 -> 9.519 | -0.026 | 260.7 -> 256.1 | 238.9 -> 242.1 | 0.190 -> 0.187 | 9.642 -> 9.618 | 2.661 -> 2.659 | kept (bitwise equal) |
+| GDN_CHAIN: gated RMSNorm inside the w4v out_proj (norm phase, grid barrier, GEMV) | gdnchain | 12/12 | 9.550 -> 9.440 | -0.110 | 257.5 -> 259.7 | 240.2 -> 240.3 | 0.188 -> 0.187 | 9.625 -> 9.536 | 2.634 -> 2.646 | kept (bitwise equal) |

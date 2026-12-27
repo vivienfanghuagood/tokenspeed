@@ -209,6 +209,18 @@ def w4v_kernel(
     RR: gl.constexpr = 11,
     SILU: gl.constexpr = True,
     SWIGLU: gl.constexpr = False,
+    GATED_NORM: gl.constexpr = False,
+    XR=None,
+    xrs=0,
+    GT=None,
+    gts=0,
+    NW=None,
+    eps=0.0,
+    NHD: gl.constexpr = 128,
+    NROWS: gl.constexpr = 0,
+    RPC: gl.constexpr = 0,
+    BAR=None,
+    BAR_P2: gl.constexpr = 1,
 ):
     # Grid (NB row blocks of 64, KC K chunks); each CTA: SPLIT waves over its K chunk. KC > 1: fp32 partials in P,
     # the last-arriving CTA of a row block (counter CNT[blk], self-resetting) sums them.
@@ -281,6 +293,18 @@ def w4v_kernel(
                 RR,
                 SILU,
                 SWIGLU,
+                GATED_NORM,
+                XR,
+                xrs,
+                GT,
+                gts,
+                NW,
+                eps,
+                NHD,
+                NROWS,
+                RPC,
+                BAR,
+                BAR_P2,
             )
         else:
             _main(
@@ -332,6 +356,18 @@ def w4v_kernel(
                 RR,
                 SILU,
                 SWIGLU,
+                GATED_NORM,
+                XR,
+                xrs,
+                GT,
+                gts,
+                NW,
+                eps,
+                NHD,
+                NROWS,
+                RPC,
+                BAR,
+                BAR_P2,
             )
     else:
         _main(
@@ -383,6 +419,18 @@ def w4v_kernel(
             RR,
             SILU,
             SWIGLU,
+            GATED_NORM,
+            XR,
+            xrs,
+            GT,
+            gts,
+            NW,
+            eps,
+            NHD,
+            NROWS,
+            RPC,
+            BAR,
+            BAR_P2,
         )
 
 
@@ -436,6 +484,18 @@ def _main(
     RR: gl.constexpr = 11,
     SILU: gl.constexpr = True,
     SWIGLU: gl.constexpr = False,
+    GATED_NORM: gl.constexpr = False,
+    XR=None,
+    xrs=0,
+    GT=None,
+    gts=0,
+    NW=None,
+    eps=0.0,
+    NHD: gl.constexpr = 128,
+    NROWS: gl.constexpr = 0,
+    RPC: gl.constexpr = 0,
+    BAR=None,
+    BAR_P2: gl.constexpr = 1,
 ):
     G: gl.constexpr = K // 32
     WT: gl.constexpr = SPLIT * KC
@@ -484,6 +544,14 @@ def _main(
     else:
         qoff = (g04[:, None] * 2 * 32 + l4[:, None]) * 4 + v4[None, :]
         soff = g0 * 2 * 32 + l
+    if GATED_NORM:
+        # TSW7_GDN_CHAIN: X is written here as rmsnorm_gated_sigmoid(XR, GT, NW) (see _gated_norm_load). The barrier
+        # counter is read first and this CTA's norm rows next, both ahead of the weight tiles, so their waits do
+        # not cover the weight loads.
+        bar0 = gl.load(BAR, volatile=True, cache_modifier=".cv")
+        nx, ng, nwn, nc3, nt3, nm3 = _gated_norm_load(
+            XR, xrs, GT, gts, NW, SPLIT, NHD, RPC, NROWS, K
+        )
     qa = gl.load(qbase + qoff)
     qb = gl.load(qbase + qoff + 128)
     sa = gl.load(sbase + soff)
@@ -493,6 +561,10 @@ def _main(
     qb1 = gl.load(qbase + qoff + g1 * QST + 128)
     sa1 = gl.load(sbase + soff + g1 * SST)
     sb1 = gl.load(sbase + soff + g1 * SST + 32)
+    if GATED_NORM:
+        _gated_norm_store(nx, ng, nwn, nc3, nt3, nm3, X, XM, eps, NHD)
+        # Every CTA's rows are in X once the grid barrier passes; g0 (all activation addresses) is ordered after it.
+        g0 = _grid_barrier(BAR, BAR_P2, g0, wid % SPLIT, bar0)
     # Per group: lane l loads 8 activations (token l%8, k quarter l//8) and sums them (reduced in the asm).
     XL8: gl.constexpr = gl.BlockedLayout([1, 8], [32, 1], [SPLIT, 1], [1, 0])
     l8 = gl.convert_layout(l, gl.SliceLayout(1, XL8))
@@ -717,6 +789,141 @@ def _main(
                     mask=(row < N) & (i % 8 < MT),
                 )
             gl.atomic_xchg(CNT + blk, 0, sem="relaxed", scope="gpu")
+
+
+@gluon.jit
+def _gated_norm_load(
+    XR,
+    xrs,
+    GT,
+    gts,
+    NW,
+    SPLIT: gl.constexpr,
+    HD: gl.constexpr,
+    RPC: gl.constexpr,
+    NROWS: gl.constexpr,
+    K: gl.constexpr,
+):
+    # TSW7_GDN_CHAIN: this CTA's RPC (<= 2 * SPLIT) of the NROWS = M * heads (token, head) rows, numbered
+    # token * heads + head as _rmsnorm_gated_rows_kernel numbers them; two rows per wave, each row on 16 lanes x 8
+    # values, that kernel's lane layout (HD = 128), so the sums of squares and every output bit match it.
+    gl.static_assert(RPC <= 2 * SPLIT)
+    NH: gl.constexpr = K // HD
+    LN: gl.constexpr = gl.BlockedLayout([1, 1, 8], [1, 2, 16], [SPLIT, 1, 1], [2, 1, 0])
+    LW: gl.constexpr = gl.SliceLayout(1, gl.SliceLayout(2, LN))
+    LJ: gl.constexpr = gl.SliceLayout(0, gl.SliceLayout(2, LN))
+    LD: gl.constexpr = gl.SliceLayout(0, gl.SliceLayout(1, LN))
+    pid = gl.program_id(0) * gl.num_programs(1) + gl.program_id(1)
+    w3 = gl.arange(0, SPLIT, LW)
+    j3 = gl.arange(0, 2, LJ)
+    d3 = gl.arange(0, HD, LD)
+    lr = w3[:, None] * 2 + j3[None, :]
+    row = pid * RPC + lr
+    m2 = (lr < RPC) & (row < NROWS)
+    m3 = m2[:, :, None] & (d3 >= 0)[None, None, :]
+    c3 = ((row % NH) * HD)[:, :, None] + d3[None, None, :]
+    t3 = (row // NH)[:, :, None]
+    wn = gl.load(NW + d3)
+    g = gl.load(GT + t3 * gts + c3, mask=m3, other=0.0)
+    x = gl.load(XR + t3 * xrs + c3, mask=m3, other=0.0)
+    return x, g, wn, c3, t3, m3
+
+
+@gluon.jit
+def _gated_norm_store(x, g, wn, c3, t3, m3, X, XM: gl.constexpr, eps, HD: gl.constexpr):
+    # y = x * rsqrt(mean(x^2) + eps) * w * sigmoid(gate), in _rmsnorm_gated_rows_kernel's operation order. The inputs
+    # pass through an opaque move so the compiler cannot hoist their conversions (and the load wait they need) above
+    # the weight tiles issued in between.
+    x = _opaque(x).to(gl.float32)
+    g = _opaque(g).to(gl.float32)
+    wn = _opaque(wn).to(gl.float32)
+    var = gl.sum(x * x, 2) / HD
+    rsig = gl.rsqrt(var + eps)
+    y = x * rsig[:, :, None] * wn[None, None, :] * (1 / (1 + gl.exp(-g)))
+    gl.store(X + t3 * XM + c3, y.to(X.dtype.element_ty), mask=m3)
+
+
+@gluon.jit
+def _opaque(v):
+    return gl.inline_asm_elementwise(
+        "v_mov_b32 $0, $1", "=v,v", [v], dtype=v.dtype, is_pure=False, pack=2
+    )
+
+
+@gluon.jit
+def _grid_barrier(BAR, P2: gl.constexpr, v, wave, bar0):
+    # TSW7_GDN_CHAIN grid barrier over all CTAs (the launch keeps them co-resident: gated_norm_supported). BAR is a
+    # monotonic int32 counter used by launches with this P2 only; a launch adds P2 (a power of two >= the CTA count):
+    # 1 per CTA plus P2 - P from CTA 0. Every value this launch can see lies in [base, base + P2), base = the counter
+    # read at entry rounded down to P2, so the target is base + P2 (int32 wrap-safe: P2 divides 2^32).
+    # 1) each wave waits for its own stores, s_barrier (not gl.barrier: its release fence also waits for the in-flight
+    #    weight loads); 2) wave 0 arrives with a no-return atomic and spins on K$-bypassing scalar loads, s_barrier
+    #    releases the other waves; 3) every wave drops GL0/GL1/K$ (the GEMV reads X through the scalar cache).
+    pid = gl.program_id(0) * gl.num_programs(1) + gl.program_id(1)
+    v = _store_wait_barrier(v)
+    add = gl.where(pid == 0, P2 - gl.num_programs(0) * gl.num_programs(1) + 1, 1)
+    c = _arrive_poll(BAR, wave, bar0, add + wave * 0, -P2, P2)
+    return _acquire(v + c)
+
+
+@gluon.jit
+def _store_wait_barrier(v):
+    return gl.inline_asm_elementwise(
+        "s_waitcnt_vscnt null, 0x0\n\ts_barrier\n\ts_mov_b32 $0, $1",
+        "=s,s",
+        [v],
+        dtype=gl.int32,
+        is_pure=False,
+        pack=1,
+    )
+
+
+@gluon.jit
+def _arrive_poll(BAR, wave, bar0, add, negp2, p2):
+    # $1 = target, $2 = saved exec, $3/$4 = atomic data/offset; returns 0 in an SGPR.
+    c, t, e, va, vo = gl.inline_asm_elementwise(
+        "v_readfirstlane_b32 $1, $7\n"
+        "\ts_and_b32 $1, $1, $9\n"
+        "\ts_add_u32 $1, $1, $10\n"
+        "\ts_mov_b32 $0, 0\n"
+        "\ts_cmp_lg_u32 $6, 0\n"
+        "\ts_cbranch_scc1 .Lgnb_done${:uid}\n"
+        "\tv_mov_b32 $4, 0\n"
+        "\tv_mov_b32 $3, $8\n"
+        "\ts_mov_b32 $2, exec_lo\n"
+        "\ts_mov_b32 exec_lo, 1\n"
+        "\tglobal_atomic_add_u32 $4, $3, $5\n"
+        "\ts_mov_b32 exec_lo, $2\n"
+        ".Lgnb_poll${:uid}:\n"
+        "\ts_load_b32 $0, $5, 0x0 glc dlc\n"
+        "\ts_waitcnt lgkmcnt(0)\n"
+        "\ts_sub_i32 $0, $0, $1\n"
+        "\ts_cmp_lt_i32 $0, 0\n"
+        "\ts_cbranch_scc0 .Lgnb_done${:uid}\n"
+        "\ts_sleep 1\n"
+        "\ts_branch .Lgnb_poll${:uid}\n"
+        ".Lgnb_done${:uid}:\n"
+        "\ts_barrier\n"
+        "\ts_mov_b32 $0, 0",
+        "=&s,=&s,=&s,=&v,=&v,s,s,v,s,s,s,~{scc}",
+        [BAR + wave * 0, wave, bar0, add, negp2, p2],
+        dtype=(gl.int32, gl.int32, gl.int32, gl.int32, gl.int32),
+        is_pure=False,
+        pack=1,
+    )
+    return c
+
+
+@gluon.jit
+def _acquire(v):
+    return gl.inline_asm_elementwise(
+        "buffer_gl0_inv\n\tbuffer_gl1_inv\n\ts_dcache_inv\n\ts_waitcnt lgkmcnt(0)\n\ts_mov_b32 $0, $1",
+        "=s,s",
+        [v],
+        dtype=gl.int32,
+        is_pure=False,
+        pack=1,
+    )
 
 
 @gluon.jit
@@ -997,6 +1204,7 @@ def w4v(
     tmask=None,
     conv=None,
     swiglu=False,
+    gated_norm=None,
 ):
     m, k = x.shape
     assert 1 <= m <= 8 and x.stride(1) == 1
@@ -1039,6 +1247,7 @@ def w4v(
         m,
         *_conv_args(conv),
         SWIGLU=swiglu,
+        **(gated_norm or {}),
         num_warps=split,
     )
 
@@ -1141,6 +1350,92 @@ def prepare_swiglu(packed, sc):
     lanes = torch.arange(32, device=packed.device).view(1, -1)
     perm = torch.cat([blocks + lanes, half + blocks + lanes], dim=1).reshape(-1)
     return prepare(packed[perm].contiguous(), sc[perm].contiguous())
+
+
+# ---- TSW7_GDN_CHAIN=1: GDN layer tail rmsnorm_gated_sigmoid -> out_proj in one launch (gdnchain/chain_bench.py) ----
+_GN_BARS: dict = {}
+
+
+def _gn_counter(dev, p2):
+    # One monotonic counter per (device, P2) in its own 128-byte line. Allocated on the first (eager, warmup) call.
+    bars = _GN_BARS.get(dev)
+    if bars is None:
+        assert (
+            not torch.cuda.is_current_stream_capturing()
+        ), "w4v gated norm: first call during graph capture"
+        bars = _GN_BARS[dev] = torch.zeros(32 * 32, dtype=torch.int32, device=dev)
+    return bars[32 * (p2.bit_length() - 1) :]
+
+
+def gated_norm_supported(m, k, head_dim, prep, device):
+    """Whether w4v_decode_gated_norm takes [m, k] activations with this out_proj prep (head_dim = norm width)."""
+    if prep is None:
+        return False
+    sp, n = prep[2], prep[4]
+    nb = (n + 63) // 64
+    # Grid barrier: every CTA must be resident at once. One SPLIT(<= 16)-wave CTA fits each reported compute unit
+    # (CU or WGP: <= 8 waves per SIMD at the kernel's ~150 VGPRs, 35 KB LDS), so allow at most that many CTAs.
+    units = torch.cuda.get_device_properties(device).multi_processor_count
+    return (
+        1 <= m <= 8
+        and head_dim == 128
+        and k % head_dim == 0
+        and k // 32 % sp == 0
+        and triton.cdiv(m * (k // head_dim), nb) <= 2 * sp
+        and sp <= 16
+        and nb <= units
+    )
+
+
+def w4v_decode_gated_norm(x, gate, weight, eps, prep, out=None, tmask=None):
+    """out_proj(rmsnorm_gated_sigmoid(x, gate, weight, eps)) in one w4v launch (bitwise equal to the two kernels).
+
+    Args:
+        x: [m, heads * head_dim] bf16 GDN core output, unit inner stride.
+        gate: [m, heads * head_dim] gate logits, unit inner stride (a column view of the input projection is fine).
+        weight: [head_dim] norm weight; eps: norm epsilon.
+        prep: the out_proj's w4v prepare() tuple; out / tmask as w4v_decode.
+
+    Returns:
+        [m, n] bf16 projection output.
+    """
+    Q, S, sp, lay, n = prep
+    m, k = x.shape
+    hd = weight.shape[0]
+    assert gated_norm_supported(m, k, hd, prep, x.device), (m, k, hd, prep[2:])
+    assert x.stride(1) == 1 and gate.stride(1) == 1 and gate.shape == x.shape
+    assert x.dtype == gate.dtype == torch.bfloat16
+    nb = (n + 63) // 64
+    p2 = triton.next_power_of_2(nb)
+    xn = torch.empty((m, k), dtype=torch.bfloat16, device=x.device)
+    if out is None:
+        out = torch.empty((m, n), dtype=torch.bfloat16, device=x.device)
+    w4v(
+        xn,
+        Q,
+        S,
+        n,
+        out=out,
+        split=sp,
+        layout=lay,
+        nb=nb,
+        tmask=tmask,
+        gated_norm=dict(
+            GATED_NORM=True,
+            XR=x,
+            xrs=x.stride(0),
+            GT=gate,
+            gts=gate.stride(0),
+            NW=weight,
+            eps=eps,
+            NHD=hd,
+            NROWS=m * (k // hd),
+            RPC=triton.cdiv(m * (k // hd), nb),
+            BAR=_gn_counter(x.device, p2),
+            BAR_P2=p2,
+        ),
+    )
+    return out
 
 
 PENDING_CONV: dict = {}
