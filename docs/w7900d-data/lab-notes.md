@@ -355,3 +355,15 @@ multi-prompt: runs/multi_prompt/)
   smoke with lowered thresholds fired both triggers (tripwire_check.txt). Default on in flags_best.env. A guard
   snapshot is not taken: guard slots exist only when TSW7_GUARD=1 at graph capture; a trip means rerun that request
   under the guard.
+- hc3 router form without the code warm-up prologue (V bit 65536, router launch only): ABBA 8.505 -> 8.593 ms
+  (runs/hc3_rt_nocw.tsv); rejected. hc3 phase-B work closed.
+- w4v pipelined K loop + activation prefetch + LM-head peel + CU mode on two shapes: bitwise on all 9 shapes in
+  isolation, ABBA 8.516 -> 8.473 ms (runs/w4v_pipe.tsv), gate 180 and guard 3 x 60 clean, but in full GSM8K one of
+  three servers went to invalid tokens at problem 75 and stayed there for the following requests (tripwire records,
+  w4v_pipe_trip.txt); the guarded rerun showed a nonfinite logits row with every hidden-state slot finite (LM head).
+  Rejected.
+- hc3 V=1061 soak (w41 build, guard + tripwire, 3 servers, full GSM8K): one request on one server got a nonfinite
+  hc3 router-form output for row 5 of a 6-row step with finite inputs (hc3v1061_guard_trip.txt); NaN then spreads to
+  the logits and the request emits invalid tokens until the length limit. The GDN conv epilogue's unexplained first-run
+  event has the same signature. V=1061 is off in flags_best.env (TSW7_HC3A_V=0) until the short-step last-row case is
+  found and fixed; the 260.4 / 259.2 headline is withdrawn pending a re-measure on that configuration.

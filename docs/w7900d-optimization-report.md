@@ -113,6 +113,14 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
+> **Status: the 260.4 / 259.2 tok/s headline is withdrawn pending re-measurement.** It was measured on a build with
+> hc3 V=1061, which a later in-model soak showed to corrupt rarely: on 3 servers with the guard on (3941 requests), one
+> request got a nonfinite output from the hc3 router-form launch for the last kept row of a 6-row step while that
+> launch's inputs were finite (`hc3v1061_guard_trip.txt`); the request then emits invalid tokens. The unexplained
+> degenerate request of the GDN conv epilogue's first GSM8K run had the same signature. The recommended configuration
+> is now TSW7_HC3A_V=0 (the earlier hc3 kernel) with the other changes kept; its own gates and measurement will replace
+> the headline. The last headline measured without hc3 V=1061 is 244.2 / 239.5 tok/s.
+
 **Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
 DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without
 an invalid token; full GSM8K 1274/1319 vs 1270/1319 for the build before the last two changes). Before the w4v and hc3

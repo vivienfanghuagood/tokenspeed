@@ -1,4 +1,12 @@
-# Single-user decode of Qwen4-35B-A3B at about 260 tok/s on one Radeon PRO W7900D
+# Single-user decode of Qwen4-35B-A3B on one Radeon PRO W7900D
+
+> **Status: the 260.4 / 259.2 tok/s headline is withdrawn pending re-measurement.** It was measured on a build with
+> hc3 V=1061, which a later in-model soak showed to corrupt rarely: on 3 servers with the guard on (3941 requests), one
+> request got a nonfinite output from the hc3 router-form launch for the last kept row of a 6-row step while that
+> launch's inputs were finite (`hc3v1061_guard_trip.txt`); the request then emits invalid tokens. The unexplained
+> degenerate request of the GDN conv epilogue's first GSM8K run had the same signature. The recommended configuration
+> is now TSW7_HC3A_V=0 (the earlier hc3 kernel) with the other changes kept; its own gates and measurement will replace
+> the headline. The last headline measured without hc3 V=1061 is 244.2 / 239.5 tok/s.
 
 This report explains how tokenspeed reaches about 260 tok/s of single-user decode for Qwen4-35B-A3B (MXFP4) on one
 Radeon PRO W7900D (gfx1100, RDNA3): 260.4 tok/s at 4K and 259.2 tok/s at 16K, averaged over 30 different prompts per

@@ -1,0 +1,13 @@
+# rejected w4v pipelined-K-loop build: full GSM8K on GPU 0 (tripwire records; problem 75 on), and the guarded rerun on GPU 3 (first non-ok guard step)
+TSW7_TRIPWIRE invalid request REQ step 16 run 1 nan_flag None last_tokens [12, 9116, 220, 18, 25, 220, 16, 21, 23985, 220, 17, 283, 220, 18, 17, 248319]
+TSW7_TRIPWIRE run request REQ step 79 run 64 nan_flag None last_tokens [248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319]
+TSW7_TRIPWIRE invalid request REQ step 1 run 1 nan_flag None last_tokens [248319]
+TSW7_TRIPWIRE run request REQ step 64 run 64 nan_flag None last_tokens [248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319]
+TSW7_TRIPWIRE invalid request REQ step 1 run 1 nan_flag None last_tokens [248319]
+TSW7_TRIPWIRE run request REQ step 64 run 64 nan_flag None last_tokens [248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319]
+TSW7_TRIPWIRE invalid request REQ step 1 run 1 nan_flag None last_tokens [248319]
+TSW7_TRIPWIRE run request REQ step 64 run 64 nan_flag None last_tokens [248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319, 248319]
+TSW7_GUARD step 166 mode DECODE bs 4 rows 32: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [11] argmax>=vocab [] values {'kept_rows': 8}
+GPU 0: GSMFULL stopping: 3 consecutive errors GSMFULL 74/78 tokens 14730 truncated 3 errors 3
+GPU 1: GSMFULL 1267/1319 tokens 259596 truncated 2 errors 0
+GPU 3: GSMFULL 1269/1319 tokens 258813 truncated 0 errors 0

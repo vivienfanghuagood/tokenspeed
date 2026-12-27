@@ -111,6 +111,9 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   (`tools/w7900d/bench/gsm_rep.py`), new and previous build.
 - `runs/tripwire.tsv`: a = that build, b = + TSW7_TRIPWIRE=1 (8 vs 8, overhead check); `tripwire_check.txt`: the
   trigger smoke with lowered thresholds.
+- `runs/hc3_rt_nocw.tsv`: a = that build, b = hc3 router form without the code warm-up prologue (rejected).
+  `runs/w4v_pipe.tsv`: a = that build, b = w4v pipelined K loop (rejected; `w4v_pipe_trip.txt`).
+  `hc3v1061_guard_trip.txt`: the guard and tripwire records of the hc3 V=1061 soak failure.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
   community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
   252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.

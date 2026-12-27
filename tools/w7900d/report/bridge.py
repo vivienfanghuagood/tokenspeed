@@ -266,6 +266,20 @@ LEVERS = [
         "b",
         "kept (no cost; logging only)",
     ),
+    (
+        "hc3 router form without the code warm-up prologue (V bit 65536)",
+        "hc3_rt_nocw",
+        "a",
+        "b",
+        "rejected (slower)",
+    ),
+    (
+        "w4v pipelined K loop, activation prefetch, LM-head peel (bitwise in isolation)",
+        "w4v_pipe",
+        "a",
+        "b",
+        "rejected (invalid tokens in full GSM8K; w4v_pipe_trip.txt)",
+    ),
 ]
 
 
