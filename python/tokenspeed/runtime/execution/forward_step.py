@@ -1847,4 +1847,23 @@ def _tsw7_step_timing(ev, padded_bs=None):
         file=_s.stderr,
         flush=True,
     )
+    # Slow-step breakdown inside requests (gaps > 50 ms are idle time between requests): is a long step a long
+    # replay (GPU) or a long gap before the next replay (host work)?
+    _inr = [
+        (p[0].elapsed_time(a[0]), p[0].elapsed_time(p[1]), p[1].elapsed_time(a[0]))
+        for (p, _), (a, _) in zip(_TSW7_EVS, _TSW7_EVS[1:])
+        if p[1].elapsed_time(a[0]) < 50.0
+    ]
+    if _inr:
+        _pp = sorted(x[0] for x in _inr)
+        _rp = sorted(x[1] for x in _inr)
+        _gp = sorted(x[2] for x in _inr)
+        _k = len(_inr)
+        print(
+            f"TSW7_STEP2 n={_k} period mean {sum(_pp) / _k:.3f} p90 {_pp[_k * 9 // 10]:.3f} >12ms {sum(x > 12.0 for x in _pp)}"
+            f" | replay mean {sum(_rp) / _k:.3f} p90 {_rp[_k * 9 // 10]:.3f} max {_rp[-1]:.3f}"
+            f" | gap mean {sum(_gp) / _k:.3f} p90 {_gp[_k * 9 // 10]:.3f} max {_gp[-1]:.3f}",
+            file=_s.stderr,
+            flush=True,
+        )
     _TSW7_EVS.clear()

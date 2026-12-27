@@ -125,6 +125,9 @@ Microbenchmark-only numbers in the report come from these entries; scripts named
   kernel 1:1 cross-CTA mailbox with acquire-atomic polling 23.3 us/stage; volatile-load polling and a full grid
   barrier did not finish (hang). hc3's tuned grid barrier ~4.9 us incl. tail.
   => On gfx1100 the monokernel's launch removal does not transfer: a handoff costs >= a graph node.
+  CORRECTED in round 4 (bench_round4.txt, handoff2.py): that harness timed eager launches. Inside a graph a 1:1
+  hand-off costs 0.58-0.71 us/stage and an all-to-all counter barrier 0.68-0.87 us (48-192 CTAs, data visibility
+  checked, 0 errors) against 2.26 us per graph node, so launch removal does transfer.
 
 ## Round 2: ceiling study and follow-up levers
 - MoE with recorded real routing, cold (wq8/moe_roof.py REAL, 3.2 kept tokens, 21 distinct experts, 35.2 MB): quant 10.3 +
@@ -217,6 +220,11 @@ multi-prompt: runs/multi_prompt/)
   gate and up row of one column and the epilogue writes silu(gate) * up; the silu_and_mul launch (5 per step) goes.
   Bitwise equal; bench 21.2 -> 19.3 us per gate_up + activation; in the model (swig, 12 vs 12) period 9.642 -> 9.618
   ms (t 2.6), tokens/step unchanged. Kept.
+- Step-time distribution inside requests (TSW7_STEP2, chunk timestamps): median ~10.0 ms, mean 10.4-10.7, 13-19 of
+  99 steps at 12-13 ms; the long steps are long replays (gap mean 0.23 ms), most likely the steps with more than 4
+  kept rows (8-token paths). Engine-side 2.428 tok/step / ~10.45 ms mean ~ 232 tok/s matches the client.
+- hc3 go/no-go bench (hc3_bound): no grid sync saves 2.5-2.6 us/call; the cost sits inside the phases (phase A
+  13 us for ~2 MB, 238-245 VGPRs), so a phase-A rewrite, not a barrier change, is the open hc3 lever.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

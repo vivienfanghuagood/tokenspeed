@@ -92,3 +92,30 @@ topktri (TOPK_TRITON off)          r0 'Here are the three audit reference number
 == w4v_swiglu_test.py: TSW7_W4V_SWIGLU (drafter gate_up 12288x2048, M=8): w4v + silu_and_mul vs the SwiGLU epilogue
 n 12288 k 2048: shapes (8, 6144) (8, 6144) bitwise True maxdiff 0.00e+00 mismatches 0/49152
    graph us: gate_up + silu_and_mul 21.2  fused 19.3
+
+== hc3_bound.py: hc3 go/no-go (production config GS=4, CKRB 512:16, token mask, T=8), us per call
+keep=8: full 19.89  no grid sync 17.25  no phase B 9.53 us
+keep=3: full 17.67  no grid sync 15.17  no phase B 9.35 us
+(removing the grid sync entirely, which gives wrong results, saves 2.5-2.6 us/call x 78 calls = at most 0.20 ms/step)
+
+== handoff2.py (replaces the round-1 handoff.py numbers): cross-CTA hand-off inside a graph, us per stage,
+   per-stage cost = (S=32 stages - 1 stage) / 31; every hand-off checks that the producer's data is visible
+P=48: graph nodes: 2.28 us/stage
+P=48: persistent, volatile .cv poll + one acquire: 0.65 us/stage  (visibility errors 0)
+P=48: persistent, atomic RMW poll (old): 0.58 us/stage  (visibility errors 0)
+P=48: persistent, all-to-all counter barrier: 0.68 us/stage  (visibility errors 0)
+P=96: graph nodes: 2.26 us/stage
+P=96: persistent, volatile .cv poll + one acquire: 0.64 us/stage  (visibility errors 0)
+P=96: persistent, atomic RMW poll (old): 0.58 us/stage  (visibility errors 0)
+P=96: persistent, all-to-all counter barrier: 0.69 us/stage  (visibility errors 0)
+P=192: graph nodes: 2.26 us/stage
+P=192: persistent, volatile .cv poll + one acquire: 0.71 us/stage  (visibility errors 0)
+P=192: persistent, atomic RMW poll (old): 0.61 us/stage  (visibility errors 0)
+P=192: persistent, all-to-all counter barrier: 0.87 us/stage  (visibility errors 0)
+
+== chunk_times.py + TSW7_STEP2 (round-4 final set, one server): per-step intervals inside 4K/16K requests
+4K seed 0: decode 240.4 tok/s | interval ms median 10.01 mean 10.40 p90 12.16 max 13.0
+4K seed 5: decode 258.4 tok/s | interval ms median 9.95 mean 10.50 p90 12.78 max 13.1
+16K seed 0: decode 252.5 tok/s | interval ms median 10.49 mean 10.74 p90 12.90 max 13.2
+TSW7_STEP2 n=99 period mean 10.386 p90 12.657 >12ms 15 | replay mean 10.159 p90 12.424 max 12.918 | gap mean 0.226 p90 0.300 max 0.945
+TSW7_STEP2 n=99 period mean 10.581 p90 12.811 >12ms 19 | replay mean 10.353 p90 12.582 max 12.905 | gap mean 0.229 p90 0.300 max 0.955

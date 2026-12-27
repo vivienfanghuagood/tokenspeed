@@ -1,0 +1,27 @@
+# Eager copies per decode step (torch profile with CPU stacks, 6 steps, round-4 final set): copies per step, kind, Python call site.
+  3.2/step  HtoD runtime/execution/input_buffer.py(482): stage_input_buffers <- runtime/execution/input_buffer.py(464): fill_input_buffers
+  1.3/step  DtoD runtime/layers/attention/backends/paged/mha.py(444): refresh <- runtime/layers/attention/backends/paged/router.py(817): refr
+  1.2/step  HtoD runtime/engine/scheduler_utils.py(1204): _expand_packed_wind <- runtime/engine/scheduler_utils.py(958): packed_block_tables_
+  1.2/step  HtoD runtime/execution/input_buffer.py(413): _stage_row_slots <- runtime/execution/input_buffer.py(482): stage_input_buffers
+  1.2/step  HtoD tokenspeed_kernel/ops/metadata/prep_tape.py(286): run <- runtime/execution/input_buffer.py(482): stage_input_buffers
+  1.0/step  DtoD runtime/layers/attention/backends/state/gdn_retained.py(344) <- runtime/layers/attention/backends/state/gdn.py(535): refresh
+  1.0/step  DtoD runtime/execution/forward_step.py(1362): _prepare_decode_met <- runtime/execution/forward_step.py(1519): __call__
+  1.0/step  DtoH runtime/sampling/backends/base.py(927): get_packed_output_d2 <- runtime/execution/model_executor.py(3157): execute_forward_o
+  1.0/step  DtoH runtime/execution/model_executor.py(3157): execute_forward_o <- runtime/execution/device.py(911): _launch_forward
+  0.8/step  DtoD runtime/models/qwen4_exp.py(281): _capture_attention_input <- runtime/models/qwen4_exp.py(380): forward
+  0.5/step  HtoD runtime/execution/runtime_states.py(652): bind_stop_criteria <- runtime/execution/model_executor.py(3157): execute_forward_o
+  0.5/step  DtoD runtime/layers/attention/backends/state/checkpoint.py(243):  <- runtime/layers/attention/backends/state/mamba.py(1046): _cac
+  0.5/step  DtoD runtime/layers/attention/backends/state/checkpoint.py(243):  <- runtime/layers/attention/backends/state/checkpoint.py(215):
+  0.5/step  DtoH
+  0.3/step  HtoD tokenspeed_kernel/ops/kvcache/triton.py(937): _launch_zero_p <- tokenspeed_kernel/ops/kvcache/triton.py(915): triton_zero_pa
+  0.3/step  HtoD runtime/execution/model_executor.py(3115): _write_valid_cach <- runtime/execution/model_executor.py(3073): _reset_valid_cach
+  0.3/step  DtoD runtime/layers/attention/backends/paged/mha.py(332): init_fo <- runtime/layers/attention/backends/paged/qsa.py(186): init_fo
+  0.3/step  DtoD runtime/layers/attention/backends/paged/mha.py(332): init_fo <- runtime/layers/attention/backends/paged/router.py(716): init
+  0.3/step  DtoD runtime/layers/attention/backends/paged/base.py(480): fill_b <- runtime/layers/attention/backends/paged/mha.py(444): refresh
+  0.3/step  DtoD runtime/execution/drafter/dflash.py(738): _accepted_target_r <- runtime/execution/drafter/dflash.py(705): _update_draft_pref
+  0.2/step  HtoD runtime/utils/host_sync.py(47): host_to_device <- runtime/layers/attention/backends/state/mamba.py(1080): init
+  0.2/step  DtoD runtime/layers/attention/backends/specific/qsa_indexer.py(36 <- runtime/layers/attention/backends/specific/qwen4_exp.py(238)
+  0.2/step  DtoD runtime/execution/forward_step.py(224): prepare_draft_extend <- runtime/execution/forward_step.py(1420): _init_forward_metad
+  0.2/step  DtoD runtime/execution/drafter/dflash.py(705): _update_draft_pref <- runtime/execution/drafter/dflash.py(629): _update_native_cac
+  0.2/step  DtoD runtime/execution/drafter/dflash.py(1387): _current_tokens_f <- runtime/execution/drafter/dflash.py(1820): run
+  0.2/step  HtoD runtime/layers/attention/kv_cache/arena.py(655): _upload_blo <- runtime/layers/attention/kv_cache/arena.py(724): copy_blocks
