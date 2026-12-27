@@ -33,6 +33,8 @@ python3 "$here/answers_table.py" "$data/runs/answers/wide.tsv" u u="upstream pat
   r="round-2 final set" f="round-4 final set" t="round-4 final set, TOPK_TRITON off" >"$data/answers_wide.md"
 python3 "$here/answers_table.py" "$data/runs/answers/wide30.tsv" u u="upstream path (no TSW7 switch)" \
   f="round-4 final set" >"$data/answers_wide30.md"
+python3 "$here/answers_table.py" "$data/runs/answers/wide30b.tsv" u u="upstream path (no TSW7 switch)" \
+  f="round-4 final set before W4V_SWIGLU and GDN_CHAIN" g="round-4 final set" >"$data/answers_wide30b.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
 python3 "$here/tech_tables.py" "$data" >/dev/null
 python3 "$here/figures.py" "$data" >/dev/null
