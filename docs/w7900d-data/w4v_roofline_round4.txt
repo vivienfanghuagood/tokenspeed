@@ -1,0 +1,13 @@
+# w4v per-shape decode time (torch profiler, 6 steps of the current build, calls aligned to the captured shape order via the LM head) vs byte floor (Q + scale bytes at 860 GB/s). Shapes from a capture log (W4VSHAPE lines).
+lm-head-like calls 6 [428, 424, 435, 423, 437, 434]
+aligned steps 6
+  30/step median   29.44 us  floor@860   18.38 us  ratio  1.60  us/step   883.2  floor/step   551.5  m=8 n=12352 k=2048 conv
+  30/step median   19.72 us  floor@860    6.10 us  ratio  3.23  us/step   591.6  floor/step   182.9  m=8 n=2048 k=4096 gnorm
+   1/step median  431.02 us  floor@860  369.59 us  ratio  1.17  us/step   431.0  floor/step   369.6  m=8 n=248320 k=2048
+  10/step median   20.24 us  floor@860   13.72 us  ratio  1.48  us/step   202.4  floor/step   137.2  m=8 n=9216 k=2048
+  10/step median   16.44 us  floor@860    6.10 us  ratio  2.70  us/step   164.4  floor/step    61.0  m=8 n=2048 k=4096
+   5/step median   25.78 us  floor@860   18.29 us  ratio  1.41  us/step   128.9  floor/step    91.4  m=8 n=12288 k=2048 swiglu
+   5/step median   18.66 us  floor@860    9.14 us  ratio  2.04  us/step    93.3  floor/step    45.7  m=8 n=2048 k=6144
+   1/step median   28.70 us  floor@860   15.24 us  ratio  1.88  us/step    28.7  floor/step    15.2  m=8 n=2048 k=10240
+   1/step median   23.20 us  floor@860   15.24 us  ratio  1.52  us/step    23.2  floor/step    15.2  m=8 n=10240 k=2048
+sum us/step 2546.6
