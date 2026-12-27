@@ -558,12 +558,14 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
 
 - **TSW7_DRAFT_NORM_GEMV** (after the review): the drafter's residual + RMSNorm runs inside the w8a8f GEMV that
   consumes it (row-per-CTA norm and int8 quantisation, grid barrier, GEMV); 9 launches fewer per step; bitwise equal;
-  step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12).
+  step period 9.532 -> 9.508 ms (`dnorm`, 12 vs 12). **Withdrawn:** with DRAFT_NORM_GEMV and HC3_ROUTE together, 30-prompt runs produced
+  invalid token ids (248319, garbage logits) on all 3 servers; both are off until the cause is found.
 
 - **TSW7_HC3_ROUTE** (after the review): the MoE router (GEMV over 256 experts, A8 quantisation of the MoE input,
   top-8) runs as extra phases of the pre-MLP hc3, on the CTAs that have no phase-B tile, after a counter wait; one
   launch fewer per MoE layer (40 per step). Router outputs bitwise equal; step period 9.545 -> 9.325 ms (`hcroute`,
-  12 vs 12); GSM8K 290/300.
+  12 vs 12); GSM8K 290/300. **Withdrawn:** with DRAFT_NORM_GEMV and HC3_ROUTE together, 30-prompt runs produced
+  invalid token ids (248319, garbage logits) on all 3 servers; both are off until the cause is found.
 
 ### Benchmark composition
 

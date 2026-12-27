@@ -241,12 +241,15 @@ multi-prompt: runs/multi_prompt/)
 - TSW7_DRAFT_NORM_GEMV (dnorm): the drafter's residual + RMSNorm (9 per step that feed a w8a8f GEMV) runs inside that
   GEMV: CTA r normalises row r and writes it quantised (int8 + scales), the CTAs without a row arrive at entry, grid
   barrier, then every CTA copies the quantised rows into LDS. Bitwise equal; 173 VGPRs; graph-timed pair 9.29 -> 6.26
-  us; in the model (12 vs 12) step period 9.532 -> 9.508 ms (t 2.0). Kept.
+  us; in the model (12 vs 12) step period 9.532 -> 9.508 ms (t 2.0). Withdrawn: see below.
 - TSW7_HC3_ROUTE (hcroute): the MoE router runs inside the pre-MLP hc3: the 144 CTAs without a phase-B tile prefetch the
   router weights, wait for phase B (counter), run the router GEMV (rows split across warps) and the A8 quantize; the last
   CTA runs top-k (its code pulled into the instruction cache by a masked first pass during phase B). Router outputs
   bitwise equal to route(); 232 VGPRs. Graph-timed hc3 + route 30.1-30.8 -> 27.8-28.6 us (8 kept rows); in the model
-  (12 vs 12) step period 9.545 -> 9.325 ms (t 21.5), more than the bench's 2.26 us per node predicts. GSM 290/300. Kept.
+  (12 vs 12) step period 9.545 -> 9.325 ms (t 21.5), more than the bench's 2.26 us per node predicts. GSM 290/300. Withdrawn: see below.
+- 30-prompt run with W4V_SWIGLU + GDN_CHAIN + DRAFT_NORM_GEMV + HC3_ROUTE (wide30c): all 3 servers stopped after 14-50
+  of 60 requests with "unknown token id 248319" (garbage logits). DRAFT_NORM_GEMV and HC3_ROUTE are off until the cause
+  is found; bisect runs in progress.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

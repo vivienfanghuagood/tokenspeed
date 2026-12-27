@@ -215,14 +215,14 @@ LEVERS = [
         "dnorm",
         "a",
         "b",
-        "kept (bitwise equal)",
+        "withdrawn (invalid tokens on the 30-prompt set, under investigation)",
     ),
     (
         "HC3_ROUTE: MoE router (GEMV, A8 quantize, top-k) as extra phases of the pre-MLP hc3",
         "hcroute",
         "a",
         "b",
-        "kept",
+        "withdrawn (invalid tokens on the 30-prompt set, under investigation)",
     ),
 ]
 
