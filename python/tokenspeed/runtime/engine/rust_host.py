@@ -77,6 +77,7 @@ from tokenspeed_engine.scheduler import (
 from tokenspeed_kernel.compile_monitor import compile_stats
 from tokenspeed_kernel.ops.tuning import kernel_warmup
 
+from tokenspeed.runtime import tsw7_tripwire as _tsw7_tw  # TSW7_TRIPWIRE
 from tokenspeed.runtime.cache.disk import (
     DiskSettings,
     DiskTierTuning,
@@ -888,6 +889,8 @@ class _Dispatched:
 
     results: ModelExecutionResult
     forward_mode: ForwardMode
+    # TSW7_TRIPWIRE: the forward's request ids and prefill-row count (None when off).
+    tripwire: tuple | None = None
 
 
 class HostDataPlane:
@@ -1225,6 +1228,14 @@ class HostDataPlane:
             ForwardMode.from_num_extends(
                 planned.forward_op.num_extends(), len(planned.forward_op.request_ids)
             ),
+            (
+                (
+                    tuple(planned.forward_op.request_ids),
+                    planned.forward_op.num_extends(),
+                )
+                if _tsw7_tw.ON
+                else None
+            ),
         )
 
     def complete(self, dispatched: _Dispatched) -> tuple:
@@ -1242,6 +1253,19 @@ class HostDataPlane:
         vectors; no per-element Python list is built."""
         results = dispatched.results
         results.sync()
+        if dispatched.tripwire is not None:
+            _tsw7_tw.observe(
+                dispatched.tripwire[0],
+                dispatched.tripwire[1],
+                results,
+                getattr(
+                    getattr(
+                        getattr(self._device, "_executor", None), "runtime_states", None
+                    ),
+                    "vocab_size",
+                    0,
+                ),
+            )
         compiles = compile_stats() if self._report_compiles else None
         return completed_result(
             results,

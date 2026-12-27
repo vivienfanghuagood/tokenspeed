@@ -1,0 +1,9 @@
+# TSW7_TRIPWIRE trigger smoke: tree with the tripwire, thresholds lowered so both triggers must fire
+# (TSW7_TRIPWIRE_RUN=2, TSW7_TRIPWIRE_VOCAB=1000), warm-up + GSM8K problem 0 x 3; one JSON record per trip (fields shown):
+{"trigger": "invalid", "request_steps": 1, "run": 0, "nan_flag": null}
+{"trigger": "invalid", "request_steps": 2, "run": 0, "nan_flag": null}
+{"trigger": "run", "request_steps": 19, "run": 2, "nan_flag": null}
+{"trigger": "invalid", "request_steps": 2, "run": 0, "nan_flag": null}
+{"trigger": "invalid", "request_steps": 2, "run": 0, "nan_flag": null}
+{"trigger": "run", "request_steps": 5, "run": 2, "nan_flag": null}
+# production settings (TSW7_TRIPWIRE=1, defaults) on the 16 b-arm servers of runs/tripwire.tsv: 0 records

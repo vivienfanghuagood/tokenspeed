@@ -259,6 +259,13 @@ LEVERS = [
         "b",
         "kept (gate 180, guard 3x60, full GSM8K x3, problem-547 replay; see lab notes)",
     ),
+    (
+        "TSW7_TRIPWIRE host-side degenerate-decode tripwire (no GPU work)",
+        "tripwire",
+        "a",
+        "b",
+        "kept (no cost; logging only)",
+    ),
 ]
 
 

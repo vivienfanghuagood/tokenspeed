@@ -658,6 +658,11 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   not reproduce it. Greedy outputs are not run-to-run identical on either build (19-20 distinct outputs of 20), so the
   exact trajectory cannot be replayed; the event stays recorded as unexplained.
 
+- **Tripwire for degenerate decodes** (`TSW7_TRIPWIRE=1`, on in `flags_best.env`): the host checks each decode step's
+  already-copied results for an invalid token id or NaN flag, or 64 consecutive steps that keep one token, and logs the
+  request, its last tokens and the flag set, so a recurrence leaves evidence. No GPU work; step period 8.519 -> 8.513 ms
+  (`tripwire`, 8 vs 8, no cost); both triggers fire in a smoke with lowered thresholds (`tripwire_check.txt`).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

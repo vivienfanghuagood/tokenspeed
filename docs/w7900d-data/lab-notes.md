@@ -349,3 +349,9 @@ multi-prompt: runs/multi_prompt/)
   errors, 0 truncated; problem 547 x 20 per GPU with the guard, 3 GPUs, new and previous build: 120 of 120 stop, 0 bad
   slots. Greedy outputs differ run to run on both builds (19-20 distinct of 20), so the trajectory cannot be replayed.
   Adopted; the event is recorded as unexplained, not attributed to the fault.
+- TSW7_TRIPWIRE (tokenspeed/runtime/tsw7_tripwire.py, hooked in the host completion path): checks each decode step's
+  CPU results for an invalid id / NaN flag or 64 consecutive steps keeping one token and logs the request, its last
+  tokens and kept lengths and the TSW7_* flags. No GPU work; ABBA 8 vs 8 shows no cost (runs/tripwire.tsv). Trigger
+  smoke with lowered thresholds fired both triggers (tripwire_check.txt). Default on in flags_best.env. A guard
+  snapshot is not taken: guard slots exist only when TSW7_GUARD=1 at graph capture; a trip means rerun that request
+  under the guard.

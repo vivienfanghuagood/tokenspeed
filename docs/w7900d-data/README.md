@@ -109,6 +109,8 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   of that build (3 GPUs); `gsm_w40f1_event.txt`: the degenerate request of the first (aborted) run;
   `runs/r547/{w40,w38}_gpu{0,1,2}.jsonl`: GSM8K problem 547 replayed 20 times per GPU with the guard on
   (`tools/w7900d/bench/gsm_rep.py`), new and previous build.
+- `runs/tripwire.tsv`: a = that build, b = + TSW7_TRIPWIRE=1 (8 vs 8, overhead check); `tripwire_check.txt`: the
+  trigger smoke with lowered thresholds.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
   community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
   252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.
