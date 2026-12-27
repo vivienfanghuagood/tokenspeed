@@ -88,3 +88,7 @@ vtopk (VTOPK off)                  r0 '## Audit Reference Numbers (in order):'  
 dattngate (DATTN, QSA_GATE off)    r0 '## Audit Reference Numbers (in order):'  r1 'I cannot fulfill the request to write a detailed inventory a'
 topktri (TOPK_TRITON off)          r0 'Here are the three audit reference numbers found in the reco'  r1 'Here are the three audit reference numbers found in the reco'
 (upstream path, baselines stock: both 'Here are the three audit ref...'; cached_tokens 0 and TTFT 1.61 s for both prompts)
+
+== w4v_swiglu_test.py: TSW7_W4V_SWIGLU (drafter gate_up 12288x2048, M=8): w4v + silu_and_mul vs the SwiGLU epilogue
+n 12288 k 2048: shapes (8, 6144) (8, 6144) bitwise True maxdiff 0.00e+00 mismatches 0/49152
+   graph us: gate_up + silu_and_mul 21.2  fused 19.3

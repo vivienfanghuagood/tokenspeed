@@ -196,6 +196,13 @@ LEVERS = [
         "b",
         "kept (round-4 final set)",
     ),
+    (
+        "W4V_SWIGLU: SwiGLU epilogue in the drafter gate_up GEMV (on the round-4 final set)",
+        "swig",
+        "a",
+        "b",
+        "kept (bitwise equal)",
+    ),
 ]
 
 

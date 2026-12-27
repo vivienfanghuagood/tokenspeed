@@ -208,6 +208,10 @@ class GatedMLP(nn.Module):
             )
             output, _ = self.down_proj(activated)
         else:
+            _sw = _tsw7_w4v_swiglu(self, x, x_nvfp4, x_fp8)
+            if _sw is not None:
+                output, _ = self.down_proj(_sw)
+                return output
             gate_up = (
                 self.gate_up_proj(x_nvfp4)[0]
                 if x_nvfp4 is not None
@@ -215,3 +219,29 @@ class GatedMLP(nn.Module):
             )
             output, _ = self.down_proj.forward_with_activation(gate_up, self.act_fn)
         return output
+
+
+_TSW7_W4V_SWIGLU = __import__("os").environ.get("TSW7_W4V_SWIGLU") == "1"
+
+
+def _tsw7_w4v_swiglu(mlp, x, x_nvfp4, x_fp8):
+    """EXPERIMENT (TSW7_W4V_SWIGLU, gfx1100): the 8-row gate/up GEMV with the SwiGLU epilogue (bitwise equal to the
+    w4v GEMV + silu_and_mul); None when the layer, rows or activation do not match that path.
+    """
+    if not _TSW7_W4V_SWIGLU or x_nvfp4 is not None or x_fp8 is not None:
+        return None
+    w = getattr(mlp.gate_up_proj, "weight", None)
+    prep = getattr(w, "_tsw7_w4v_swiglu", None)
+    if (
+        prep is None
+        or x.dim() != 2
+        or x.shape[0] != 8
+        or x.dtype != torch.bfloat16
+        or not isinstance(mlp.act_fn, SiluAndMul)
+        or mlp.act_fn.swiglu_limit is not None
+    ):
+        return None
+    from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4a8_decode as _w4a8
+    from tokenspeed_kernel_amd.ops.gfx120x.gemm import w4v_decode as _w4vd
+
+    return _w4vd.w4v_decode(x, prep, tmask=_w4a8._tsw7_tmask(8), swiglu=True)

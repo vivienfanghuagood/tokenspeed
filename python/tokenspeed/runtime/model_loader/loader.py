@@ -1351,6 +1351,15 @@ def _tsw7_attach_w8(model, group):
                 _pv = _w4vp(*p._tsw7_w4)
                 if _pv is not None:
                     p._tsw7_w4v = _pv
+                    if os.environ.get("TSW7_W4V_SWIGLU") == "1" and name.endswith(
+                        "gate_up_proj.weight"
+                    ):
+                        # EXPERIMENT: gate/up interleaved copy for the SwiGLU epilogue (GatedMLP, TSW7_W4V_SWIGLU).
+                        from tokenspeed_kernel_amd.ops.gfx120x.gemm.w4v_decode import (
+                            prepare_swiglu as _w4vsw,
+                        )
+
+                        p._tsw7_w4v_swiglu = _w4vsw(*p._tsw7_w4)
                     globals()["_TSW7_W4_BYTES"] = (
                         globals().get("_TSW7_W4_BYTES", 0)
                         + _pv[0].numel() * 4

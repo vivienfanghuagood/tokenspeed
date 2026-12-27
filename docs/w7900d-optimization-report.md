@@ -534,6 +534,10 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   42.8 -> 37.2 at 4, 44.7 -> 42.7 at 5, within 0.8 us above that. The first version, AS=64:4, switched between two
   fixed split counts and was 6.8 us slower than the default at exactly 4 kept rows.
 
+- **TSW7_W4V_SWIGLU** (after the gate): the drafter's gate/up weight rows are interleaved per 64-row block at load,
+  so each lane of the w4v GEMV holds the gate and the up row of one column and the epilogue writes silu(gate) x up;
+  the separate activation launch (5 per step) goes. Bitwise equal; step period 9.642 -> 9.618 ms (`swig`, 12 vs 12).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

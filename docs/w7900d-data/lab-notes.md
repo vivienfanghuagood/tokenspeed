@@ -213,6 +213,10 @@ multi-prompt: runs/multi_prompt/)
   cost no acceptance; the gap of the final set (2.439 / 2.463) is the confidence cut, by design. DCONF off decodes at
   209.3 / 210.1 tok/s (every step verifies all rows). The threshold stays at 0.25: tuning it to these prompts would be
   fitting the benchmark (owner decision), so the other sweep points are not used.
+- TSW7_W4V_SWIGLU: the drafter's gate/up rows are interleaved per 64-row block at load, so each w4v lane holds the
+  gate and up row of one column and the epilogue writes silu(gate) * up; the silu_and_mul launch (5 per step) goes.
+  Bitwise equal; bench 21.2 -> 19.3 us per gate_up + activation; in the model (swig, 12 vs 12) period 9.642 -> 9.618
+  ms (t 2.6), tokens/step unchanged. Kept.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 

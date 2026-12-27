@@ -208,6 +208,7 @@ def w4v_kernel(
     CONVC: gl.constexpr = 0,
     RR: gl.constexpr = 11,
     SILU: gl.constexpr = True,
+    SWIGLU: gl.constexpr = False,
 ):
     # Grid (NB row blocks of 64, KC K chunks); each CTA: SPLIT waves over its K chunk. KC > 1: fp32 partials in P,
     # the last-arriving CTA of a row block (counter CNT[blk], self-resetting) sums them.
@@ -279,6 +280,7 @@ def w4v_kernel(
                 CONVC,
                 RR,
                 SILU,
+                SWIGLU,
             )
         else:
             _main(
@@ -329,6 +331,7 @@ def w4v_kernel(
                 CONVC,
                 RR,
                 SILU,
+                SWIGLU,
             )
     else:
         _main(
@@ -379,6 +382,7 @@ def w4v_kernel(
             CONVC,
             RR,
             SILU,
+            SWIGLU,
         )
 
 
@@ -431,6 +435,7 @@ def _main(
     CONVC: gl.constexpr = 0,
     RR: gl.constexpr = 11,
     SILU: gl.constexpr = True,
+    SWIGLU: gl.constexpr = False,
 ):
     G: gl.constexpr = K // 32
     WT: gl.constexpr = SPLIT * KC
@@ -629,7 +634,30 @@ def _main(
     RS: gl.constexpr = gl.BlockedLayout([SPLIT, 1], [1, 32], [1, SPLIT], [1, 0])
     ln = gl.arange(0, 32, gl.SliceLayout(0, RS))
     rowA = blk * 64 + ln
-    for i in gl.static_range(16):
+    if SWIGLU:
+        # TSW7_W4V_SWIGLU: the gate/up rows were interleaved per 64-row block at load (rows 0-31 = gate of columns
+        # blk*32 + l, rows 32-63 = up of the same columns), so lane l holds both halves of one SwiGLU column. Rounded
+        # to BF16 first, as the separate gate_up output is, then silu(gate) * up as silu_and_mul computes it.
+        col = blk * 32 + ln
+        for t in gl.static_range(8):
+            ga = gl.sum(
+                gl.convert_layout(gl.reshape(red.index(t).load(L2), [SPLIT, 32]), RS), 0
+            )
+            ub = gl.sum(
+                gl.convert_layout(
+                    gl.reshape(red.index(t + 8).load(L2), [SPLIT, 32]), RS
+                ),
+                0,
+            )
+            ga = ga.to(gl.bfloat16).to(gl.float32)
+            ub = ub.to(gl.bfloat16).to(gl.float32)
+            act = ga * (1.0 / (1.0 + gl.exp(-ga))) * ub
+            gl.store(
+                Out + t * (N // 2) + col,
+                act.to(gl.bfloat16),
+                mask=(col < N // 2) & (t < MT),
+            )
+    for i in gl.static_range(0 if SWIGLU else 16):
         v = gl.convert_layout(gl.reshape(red.index(i).load(L2), [SPLIT, 32]), RS)
         row = rowA + (i // 8) * 32
         if KC == 1:
@@ -968,13 +996,17 @@ def w4v(
     kc=1,
     tmask=None,
     conv=None,
+    swiglu=False,
 ):
     m, k = x.shape
     assert 1 <= m <= 8 and x.stride(1) == 1
+    assert not swiglu or (kc == 1 and conv is None and n % 64 == 0)
     G = k // 32
     assert G % (split * kc) == 0
     if out is None:
-        out = torch.empty((m, n), dtype=torch.bfloat16, device=x.device)
+        out = torch.empty(
+            (m, n // 2 if swiglu else n), dtype=torch.bfloat16, device=x.device
+        )
     key = (x.stride(0) * 2, mode, m)
     keyh = (x.stride(0) * 2, mode | 8, m)
     for kk in (key, keyh):
@@ -1006,6 +1038,7 @@ def w4v(
         tmask is not None,
         m,
         *_conv_args(conv),
+        SWIGLU=swiglu,
         num_warps=split,
     )
 
@@ -1071,15 +1104,43 @@ def prepare(packed, sc):
     return Q, S, sp, lay, n
 
 
-def w4v_decode(x, prep, out=None, tmask=None, conv=None):
+def w4v_decode(x, prep, out=None, tmask=None, conv=None, swiglu=False):
     Q, S, sp, lay, n = prep
     nb = (n + 63) // 64
     if x.stride(1) != 1 or x.data_ptr() % 4:
         x = x.clone(memory_format=torch.contiguous_format)
     if out is None:
-        out = torch.empty((x.shape[0], n), dtype=torch.bfloat16, device=x.device)
-    w4v(x, Q, S, n, out=out, split=sp, layout=lay, nb=nb, tmask=tmask, conv=conv)
+        out = torch.empty(
+            (x.shape[0], n // 2 if swiglu else n), dtype=torch.bfloat16, device=x.device
+        )
+    w4v(
+        x,
+        Q,
+        S,
+        n,
+        out=out,
+        split=sp,
+        layout=lay,
+        nb=nb,
+        tmask=tmask,
+        conv=conv,
+        swiglu=swiglu,
+    )
     return out
+
+
+def prepare_swiglu(packed, sc):
+    """prepare() for a stacked [gate; up] weight with the rows interleaved per 64-row block (32 gate rows, then the
+    32 up rows of the same columns), for w4v_decode(..., swiglu=True); None if the shape is not routed to w4v.
+    """
+    n = packed.shape[0]
+    if n % 64:
+        return None
+    half = n // 2
+    blocks = torch.arange(half // 32, device=packed.device).view(-1, 1) * 32
+    lanes = torch.arange(32, device=packed.device).view(1, -1)
+    perm = torch.cat([blocks + lanes, half + blocks + lanes], dim=1).reshape(-1)
+    return prepare(packed[perm].contiguous(), sc[perm].contiguous())
 
 
 PENDING_CONV: dict = {}

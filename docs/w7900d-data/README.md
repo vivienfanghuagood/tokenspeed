@@ -66,6 +66,7 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 | finalfour | f | round-4 set with QSA_AS=64:4, 4 runs per GPU (pooled with rfive b as `round4_as`) |
 | asii | a / b | a = round-4 set with QSA_AS=64:4; b = same with TSW7_QSA_AS2=192 instead (round-4 final set) |
 | finalfive | f | round-4 final set, 4 runs per GPU (pooled with asii b as `round4_final`) |
+| swig | a / b | a = round-4 final set; b = + TSW7_W4V_SWIGLU=1 (drafter gate_up GEMV with the SwiGLU epilogue) |
 
 ## Other files
 
