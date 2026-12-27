@@ -880,7 +880,8 @@ def _store_wait_barrier(v):
 
 @gluon.jit
 def _arrive_poll(BAR, wave, bar0, add, negp2, p2):
-    # $1 = target, $2 = saved exec, $3/$4 = atomic data/offset; returns 0 in an SGPR.
+    # $1 = target, $2 = saved exec then the watchdog count (s_trap after 2^24 polls instead of hanging),
+    # $3/$4 = atomic data/offset; returns 0 in an SGPR.
     c, t, e, va, vo = gl.inline_asm_elementwise(
         "v_readfirstlane_b32 $1, $7\n"
         "\ts_and_b32 $1, $1, $9\n"
@@ -894,12 +895,18 @@ def _arrive_poll(BAR, wave, bar0, add, negp2, p2):
         "\ts_mov_b32 exec_lo, 1\n"
         "\tglobal_atomic_add_u32 $4, $3, $5\n"
         "\ts_mov_b32 exec_lo, $2\n"
+        "\ts_mov_b32 $2, 0\n"
         ".Lgnb_poll${:uid}:\n"
         "\ts_load_b32 $0, $5, 0x0 glc dlc\n"
         "\ts_waitcnt lgkmcnt(0)\n"
         "\ts_sub_i32 $0, $0, $1\n"
         "\ts_cmp_lt_i32 $0, 0\n"
         "\ts_cbranch_scc0 .Lgnb_done${:uid}\n"
+        "\ts_add_u32 $2, $2, 1\n"
+        "\ts_bitcmp1_b32 $2, 24\n"
+        "\ts_cbranch_scc0 .Lgnwd_ok${:uid}\n"
+        "\ts_trap 2\n"
+        ".Lgnwd_ok${:uid}:\n"
         "\ts_sleep 1\n"
         "\ts_branch .Lgnb_poll${:uid}\n"
         ".Lgnb_done${:uid}:\n"

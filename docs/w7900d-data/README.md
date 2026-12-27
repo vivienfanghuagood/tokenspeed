@@ -89,7 +89,9 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   `tools/w7900d/bench/hc3_route_stress.py` results per kernel variant, graph-timed hc3 + router); the variants are in
   `hc3_route_variants.patch` (debug knobs on the hc3 kernel, not part of the branch code).
 - `runs/answers/wide30b.tsv`: `wide30.tsv` plus g = the round-4 final set with W4V_SWIGLU and GDN_CHAIN (3 servers, 30
-  prompts per length), the current headline; table `answers_wide30b.md`.
+  prompts per length, WGP-mode hc3); table `answers_wide30b.md`.
+- `runs/answers/hard30.tsv`: `wide30b.tsv` plus h = the round-4 final set on the hardened build (every hc3 launch in CU
+  mode, 3 servers, 30 prompts per length), the current headline; table `answers_hard30.md`.
 - `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
   community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
   252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.

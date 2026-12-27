@@ -1,0 +1,62 @@
+# tools/w7900d/bench/kernel_flush_stress.py, 1M launches per kernel (REPS=100000, NL=10, FLUSH=192 MiB), production compile env with TSW7_CODEWARM=1, WGP mode; result lines as printed
+### w1-qsa4k.log
+self-check slot 0 vs fp32 torch reference: max diff 9.766e-04 (ref max |x| 0.128) bitwise False  ok
+self-check slot 0 vs AS2 off (fixed splits): max diff 9.766e-04 (ref max |x| 0.128) bitwise False  ok
+self-check slot 9 vs fp32 torch reference: max diff 4.883e-04 (ref max |x| 0.125) bitwise False  ok
+self-check slot 9 vs AS2 off (fixed splits): max diff 4.883e-04 (ref max |x| 0.125) bitwise False  ok
+KERNEL=qsa4k FLUSH=192 NL=10 REPS=100000 launches 1000000 in 671.9s; 6.719 ms/replay (synchronized, flush included) -> 1M launches ~0.19 h
+mismatching launches per output: {'out': 0, 'nonfinite': 0}
+PASS
+### w1-qsa16k.log
+self-check slot 0 vs fp32 torch reference: max diff 4.883e-04 (ref max |x| 0.14) bitwise False  ok
+self-check slot 0 vs AS2 off (fixed splits): max diff 4.883e-04 (ref max |x| 0.14) bitwise False  ok
+self-check slot 9 vs fp32 torch reference: max diff 9.766e-04 (ref max |x| 0.119) bitwise False  ok
+self-check slot 9 vs AS2 off (fixed splits): max diff 4.883e-04 (ref max |x| 0.119) bitwise False  ok
+KERNEL=qsa16k FLUSH=192 NL=10 REPS=100000 launches 1000000 in 681.4s; 6.814 ms/replay (synchronized, flush included) -> 1M launches ~0.19 h
+mismatching launches per output: {'out': 0, 'nonfinite': 0}
+PASS
+### w1-swiglu.log
+self-check slot 0 kept rows (2) vs w4v gate_up + silu_and_mul: max diff 0.000e+00 (ref max |x| 4.81) bitwise True (bitwise expected) ok
+self-check slot 9 kept rows (3) vs w4v gate_up + silu_and_mul: max diff 0.000e+00 (ref max |x| 6.25) bitwise True (bitwise expected) ok
+KERNEL=swiglu FLUSH=192 NL=10 REPS=100000 launches 1000000 in 662.9s; 6.629 ms/replay (synchronized, flush included) -> 1M launches ~0.18 h
+mismatching launches per output: {'act': 0, 'nonfinite': 0}
+PASS
+### w2-dconv.log
+self-check slot 0 out vs grouped_conv + rmsnorm: max diff 0.000e+00 (ref max |x| 8.25) bitwise True (bitwise expected) ok
+self-check slot 0 residual vs grouped_conv + rmsnorm: max diff 0.000e+00 (ref max |x| 20.4) bitwise True (bitwise expected) ok
+self-check slot 9 out vs grouped_conv + rmsnorm: max diff 0.000e+00 (ref max |x| 7.72) bitwise True (bitwise expected) ok
+self-check slot 9 residual vs grouped_conv + rmsnorm: max diff 0.000e+00 (ref max |x| 20.4) bitwise True (bitwise expected) ok
+KERNEL=dconv FLUSH=192 NL=10 REPS=100000 launches 1000000 in 678.8s; 6.788 ms/replay (synchronized, flush included) -> 1M launches ~0.19 h
+mismatching launches per output: {'out': 0, 'residual_out': 0, 'nonfinite': 0}
+PASS
+### w2-glue2.log
+self-check slot 0 anchor ids vs cast + clamp: max diff 0.000e+00 (ref max |x| 2.48e+05) bitwise True (bitwise expected) ok
+self-check slot 0 accept lengths vs clone + clamp: max diff 0.000e+00 (ref max |x| 1) bitwise True (bitwise expected) ok
+self-check slot 9 anchor ids vs cast + clamp: max diff 0.000e+00 (ref max |x| 5.91e+04) bitwise True (bitwise expected) ok
+self-check slot 9 accept lengths vs clone + clamp: max diff 0.000e+00 (ref max |x| 1) bitwise True (bitwise expected) ok
+KERNEL=glue2 FLUSH=192 NL=10 REPS=100000 launches 1000000 in 608.4s; 6.084 ms/replay (synchronized, flush included) -> 1M launches ~0.17 h
+mismatching launches per output: {'anchor_ids': 0, 'accept_lengths': 0, 'nonfinite': 0}
+PASS
+### w2-topk.log
+self-check slot 0 sorted ids vs torch topk: max diff 0.000e+00 (ref max |x| 255) bitwise True (bitwise expected) ok
+self-check slot 0 sorted weights vs torch softmax(topk): max diff 1.192e-07 (ref max |x| 0.928) bitwise False  ok
+self-check slot 9 sorted ids vs torch topk: max diff 0.000e+00 (ref max |x| 255) bitwise True (bitwise expected) ok
+self-check slot 9 sorted weights vs torch softmax(topk): max diff 1.192e-07 (ref max |x| 0.96) bitwise False  ok
+KERNEL=topk FLUSH=192 NL=10 REPS=100000 launches 1000000 in 652.8s; 6.528 ms/replay (synchronized, flush included) -> 1M launches ~0.18 h
+mismatching launches per output: {'weights': 0, 'ids': 0, 'nonfinite': 0}
+PASS
+### w3-gdnchain.log
+self-check slot 0 kept rows (2) vs rmsnorm_gated_sigmoid + w4v out_proj: max diff 0.000e+00 (ref max |x| 2.62) bitwise True (bitwise expected) ok
+self-check slot 9 kept rows (3) vs rmsnorm_gated_sigmoid + w4v out_proj: max diff 0.000e+00 (ref max |x| 2.53) bitwise True (bitwise expected) ok
+KERNEL=gdnchain FLUSH=192 NL=10 REPS=100000 launches 1000000 in 654.5s; 6.545 ms/replay (synchronized, flush included) -> 1M launches ~0.18 h
+mismatching launches per output: {'out': 0, 'nonfinite': 0}
+PASS
+### w3-dngemv.log
+self-check slot 0 proj vs conv_add_rmsnorm -> w8a8_decode: max diff 0.000e+00 (ref max |x| 3.64) bitwise True (bitwise expected) ok
+self-check slot 0 normed vs conv_add_rmsnorm: max diff 0.000e+00 (ref max |x| 8.25) bitwise True (bitwise expected) ok
+self-check slot 0 residual vs conv_add_rmsnorm: max diff 0.000e+00 (ref max |x| 20.4) bitwise True (bitwise expected) ok
+self-check slot 9 proj vs conv_add_rmsnorm -> w8a8_decode: max diff 0.000e+00 (ref max |x| 3.56) bitwise True (bitwise expected) ok
+self-check slot 9 normed vs conv_add_rmsnorm: max diff 0.000e+00 (ref max |x| 7.12) bitwise True (bitwise expected) ok
+self-check slot 9 residual vs conv_add_rmsnorm: max diff 0.000e+00 (ref max |x| 18.1) bitwise True (bitwise expected) ok
+KERNEL=dngemv FLUSH=192 NL=10 REPS=100000 launches 1000000 in 722.2s; 7.222 ms/replay (synchronized, flush included) -> 1M launches ~0.20 h
+mismatching launches per output: {'proj': 0, 'normed': 0, 'residual_out': 0, 'nonfinite': 0}

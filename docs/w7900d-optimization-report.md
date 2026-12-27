@@ -92,21 +92,26 @@ prompt (4K seed 1) on each of the 3 servers; the upstream path refuses none (sec
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-Headline before W4V_SWIGLU and GDN_CHAIN: 234.2 tok/s at 4K and 233.9 tok/s at 16K. With both (generated,
-`w7900d-data/answers_wide30b.md`):
+Headline before W4V_SWIGLU and GDN_CHAIN: 234.2 tok/s at 4K and 233.9 tok/s at 16K; with both, on the WGP-mode
+build: 237.0 / 236.5. Since then every hc3 launch compiles in CU mode (section 11: the WGP-mode hc3 has a rare
+corruption). Generated, `w7900d-data/answers_hard30.md`:
 
 | configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
 |---|---|---|---|---|---|---|---|
 | round-4 final set before W4V_SWIGLU and GDN_CHAIN | 4K | 90 | 234.2 | 2.428 | 3 | 90 | 0/90 |
 | round-4 final set before W4V_SWIGLU and GDN_CHAIN | 16K | 90 | 233.9 | 2.469 | 3 | 90 | 10/90 |
-| round-4 final set | 4K | 90 | 237.0 | 2.426 | 3 | 90 | 0/90 |
-| round-4 final set | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
+| round-4 final set, WGP-mode hc3 | 4K | 90 | 237.0 | 2.426 | 3 | 90 | 0/90 |
+| round-4 final set, WGP-mode hc3 | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
+| round-4 final set, CU-mode hc3 (hardened) | 4K | 90 | 238.7 | 2.438 | 3 | 90 | 0/90 |
+| round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-**Headline: 237.0 tok/s at 4K and 236.5 tok/s at 16K** (round-4 final set, 30 prompts per length, 3 servers).
-Refusals: branch 2/60 prompts (4K seed 1, 16K seed 22) vs upstream 1/60 (4K seed 19), different prompts; refusals go
-both ways, so they are first-token near-ties (gate passed with one prompt of excess over upstream).
+**Headline: 238.7 tok/s at 4K and 234.2 tok/s at 16K** (round-4 final set on the hardened build, 30 prompts per
+length, 3 servers, 180 requests without an invalid token). The earlier 237.0 / 236.5 came from the WGP-mode build,
+which corrupts an hc3 output tile about once in 15M launches under the flush stress (section 11).
+Refusals: branch 2/60 prompts (4K seed 1, 16K seed 22, on every server) vs upstream 1/60 (4K seed 19), different
+prompts; refusals go both ways, so they are first-token near-ties (gate passed with one prompt of excess over upstream).
 
 **Superseded: the two-seed pools.** The rows below, and every 4K number in sections 3-10, come from the original
 benchmark of two prompts per length (seeds 0 and 1). Every flag set of this branch answers 4K seed 1 with a refusal

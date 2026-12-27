@@ -79,19 +79,24 @@
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-加入 W4V_SWIGLU 和 GDN_CHAIN 之前：4K 234.2 tok/s，16K 233.9 tok/s。加入之后（生成，`w7900d-data/answers_wide30b.md`）：
+加入 W4V_SWIGLU 和 GDN_CHAIN 之前：4K 234.2 tok/s、16K 233.9 tok/s；两者都加上、WGP 模式构建：237.0 / 236.5。此后所有 hc3 启动都按
+CU 模式编译（第 11 节：WGP 模式的 hc3 有罕见的输出损坏）。生成，`w7900d-data/answers_hard30.md`：
 
 | configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
 |---|---|---|---|---|---|---|---|
 | round-4 final set before W4V_SWIGLU and GDN_CHAIN | 4K | 90 | 234.2 | 2.428 | 3 | 90 | 0/90 |
 | round-4 final set before W4V_SWIGLU and GDN_CHAIN | 16K | 90 | 233.9 | 2.469 | 3 | 90 | 10/90 |
-| round-4 final set | 4K | 90 | 237.0 | 2.426 | 3 | 90 | 0/90 |
-| round-4 final set | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
+| round-4 final set, WGP-mode hc3 | 4K | 90 | 237.0 | 2.426 | 3 | 90 | 0/90 |
+| round-4 final set, WGP-mode hc3 | 16K | 90 | 236.5 | 2.473 | 3 | 90 | 11/90 |
+| round-4 final set, CU-mode hc3 (hardened) | 4K | 90 | 238.7 | 2.438 | 3 | 90 | 0/90 |
+| round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-**主结果：4K 237.0 tok/s，16K 236.5 tok/s**（第四轮最终配置，每个长度 30 个提示词，3 个服务）。拒答：本分支 2/60 个提示词（4K 种子 1、
-16K 种子 22），上游 1/60（4K 种子 19），是不同的提示词；拒答在两边都有，属于第一个 token 的近似打平（门槛通过，比上游多一个提示词）。
+**主结果：4K 238.7 tok/s，16K 234.2 tok/s**（第四轮最终配置，加固构建，每个长度 30 个提示词，3 个服务，180 个请求无无效 token）。
+之前的 237.0 / 236.5 来自 WGP 模式构建，它在压力测试（启动之间复制 192 MiB）下约每 1500 万次启动损坏一次 hc3 输出分块（第 11 节）。
+拒答：本分支 2/60 个提示词（4K 种子 1、16K 种子 22，每个服务都如此），上游 1/60（4K 种子 19），是不同的提示词；拒答在两边都有，
+属于第一个 token 的近似打平（门槛通过，比上游多一个提示词）。
 
 **已被取代：两个种子的合并结果。** 下表以及第 3-10 节里所有 4K 数字都来自原来每个长度两个提示词（种子 0 和 1）的基准。本分支的所有
 配置都把 4K 种子 1 回答成拒答，而拒答的草稿接受率比正常回答高得多，所以这些 4K 数字是一次回答加一次拒答的平均，高估了 4K 速度；
