@@ -367,3 +367,7 @@ multi-prompt: runs/multi_prompt/)
   the logits and the request emits invalid tokens until the length limit. The GDN conv epilogue's unexplained first-run
   event has the same signature. V=1061 is off in flags_best.env (TSW7_HC3A_V=0) until the short-step last-row case is
   found and fixed; the 260.4 / 259.2 headline is withdrawn pending a re-measure on that configuration.
+- TSW7_HC3A_V=0 of the current hc3 file is not the earlier kernel in effect: its first 180-request gate emitted an
+  invalid token within its first requests on one of 3 servers (stopped; hc3_v0_gate_fail.txt). The candidate is the previous hc3 file itself.
+  Only one commit touched hc3_decode.py after that file (5773cbb57): ada28fb6c (V=1061 and the code paths it shares
+  with V=0), so the corruption under both V values is traced to changes in ada28fb6c.

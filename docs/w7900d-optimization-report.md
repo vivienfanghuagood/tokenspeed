@@ -117,9 +117,10 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 > hc3 V=1061, which a later in-model soak showed to corrupt rarely: on 3 servers with the guard on (3941 requests), one
 > request got a nonfinite output from the hc3 router-form launch for the last kept row of a 6-row step while that
 > launch's inputs were finite (`hc3v1061_guard_trip.txt`); the request then emits invalid tokens. The unexplained
-> degenerate request of the GDN conv epilogue's first GSM8K run had the same signature. The recommended configuration
-> is now TSW7_HC3A_V=0 (the earlier hc3 kernel) with the other changes kept; its own gates and measurement will replace
-> the headline. The last headline measured without hc3 V=1061 is 244.2 / 239.5 tok/s.
+> degenerate request of the GDN conv epilogue's first GSM8K run had the same signature. TSW7_HC3A_V=0 is NOT a
+> safe fallback: it fails the 180-request gate (an invalid token on one of 3 servers within its first requests; `hc3_v0_gate_fail.txt`). The production candidate is the
+> hc3_decode.py of commit 5773cbb57 (before V=1061) with the other changes kept, pending its gates. There is no current
+> headline. The last headline measured without hc3 V=1061 is 244.2 / 239.5 tok/s.
 
 **Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
 DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without
