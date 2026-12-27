@@ -1807,12 +1807,27 @@ import time as _tsw7_time
 _TSW7_STEP_TIMING = _tsw7_os.environ.get("TSW7_STEP_TIMING") == "1"
 _TSW7_EVS = []
 _TSW7_PBS = {}
+_TSW7_STEP_T = _tsw7_os.environ.get("TSW7_STEP_T") == "1"
+_TSW7_TROWS: dict = {}
 
 
 def _tsw7_step_timing(ev, padded_bs=None):
     """EXPERIMENT: GPU span of each bs=1 decode replay vs the GPU time between replays (events, synced every 100)."""
     _TSW7_EVS.append((ev, _tsw7_time.perf_counter()))
     _TSW7_PBS[padded_bs] = _TSW7_PBS.get(padded_bs, 0) + 1
+    if _TSW7_STEP_T:
+        # Diagnostic (TSW7_STEP_T=1): this step's kept-row count (DCONF token mask), kept on the device until the report.
+        from tokenspeed.runtime import tsw7_dconf as _tsw7_dc0
+
+        _st0 = _tsw7_dc0._st.get("s")
+        _m = None if _st0 is None or "tokmask" not in _st0 else _st0["tokmask"][:8]
+        if "buf" not in _TSW7_TROWS:
+            _TSW7_TROWS["buf"] = torch.zeros(128, dtype=torch.int32, device="cuda")
+        i = len(_TSW7_EVS) - 1
+        if _m is not None:
+            _TSW7_TROWS["buf"][i : i + 1].copy_(_m.sum().view(1))
+        else:
+            _TSW7_TROWS["buf"][i : i + 1].fill_(8)
     if len(_TSW7_EVS) < 101:
         return
     torch.cuda.synchronize()
@@ -1863,6 +1878,20 @@ def _tsw7_step_timing(ev, padded_bs=None):
             f"TSW7_STEP2 n={_k} period mean {sum(_pp) / _k:.3f} p90 {_pp[_k * 9 // 10]:.3f} >12ms {sum(x > 12.0 for x in _pp)}"
             f" | replay mean {sum(_rp) / _k:.3f} p90 {_rp[_k * 9 // 10]:.3f} max {_rp[-1]:.3f}"
             f" | gap mean {sum(_gp) / _k:.3f} p90 {_gp[_k * 9 // 10]:.3f} max {_gp[-1]:.3f}",
+            file=_s.stderr,
+            flush=True,
+        )
+    if _TSW7_STEP_T and "buf" in _TSW7_TROWS:
+        _tv = _TSW7_TROWS["buf"][: len(_TSW7_EVS)].tolist()
+        _by = {}
+        for (ev_, _), t_ in zip(_TSW7_EVS, _tv):
+            _by.setdefault(t_, []).append(ev_[0].elapsed_time(ev_[1]))
+        print(
+            "TSW7_STEPT "
+            + " ".join(
+                f"T{t_}:n{len(v_)}:replay{sum(v_) / len(v_):.2f}"
+                for t_, v_ in sorted(_by.items())
+            ),
             file=_s.stderr,
             flush=True,
         )

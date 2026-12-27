@@ -82,6 +82,9 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   prompt files and hashes.
 - `runs/answers/wide30.tsv`: the same with 30 prompts per length (seeds 0-29; f = round-4 final set on 3 servers,
   u = upstream path on 1), the headline of round 4; table `answers_wide30.md`.
+- `runs/answers/agentdf.tsv`: 30-prompt set, a = round-4 final set (official DFlash2 drafter), g = the same with the
+  community agent drafter (dari-ai Qwen4-35B-A3B-DFlash2-Agent, revision 57c0159f, model.safetensors sha256
+  252dd8e6...), 3 servers each; u = the upstream rows of `wide30.tsv`. No gain on this set; not adopted.
 - `runs/answers/dconf_wide.tsv`: acceptance check of the confidence cut on the 10-prompt set (arms: o = DCONF off,
   k/p/q/s/v/w = 0.10/0.15/0.20/0.30/0.35/0.40, b = 0.25 from `wide.tsv`/`wide30.tsv`, u = upstream). Recorded for the
   acceptance-gap analysis only; the threshold stays at 0.25.

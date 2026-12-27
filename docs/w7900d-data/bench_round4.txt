@@ -119,3 +119,22 @@ P=192: persistent, all-to-all counter barrier: 0.87 us/stage  (visibility errors
 16K seed 0: decode 252.5 tok/s | interval ms median 10.49 mean 10.74 p90 12.90 max 13.2
 TSW7_STEP2 n=99 period mean 10.386 p90 12.657 >12ms 15 | replay mean 10.159 p90 12.424 max 12.918 | gap mean 0.226 p90 0.300 max 0.945
 TSW7_STEP2 n=99 period mean 10.581 p90 12.811 >12ms 19 | replay mean 10.353 p90 12.582 max 12.905 | gap mean 0.229 p90 0.300 max 0.955
+
+== TSW7_STEP_T diagnostic (round-4 final set, 4K/16K requests): replay ms by kept rows T, per 100-step window (n = steps)
+TSW7_STEPT T1:n2:replay8.77 T2:n19:replay9.05 T3:n28:replay9.51 T4:n16:replay10.02 T5:n15:replay10.75 T6:n5:replay11.29 T7:n6:replay11.84 T8:n10:replay12.59
+TSW7_STEPT T1:n8:replay8.91 T2:n22:replay9.14 T3:n25:replay9.62 T4:n20:replay10.21 T5:n6:replay10.92 T6:n5:replay11.42 T7:n5:replay12.08 T8:n10:replay12.60
+TSW7_STEPT T1:n6:replay8.93 T2:n21:replay9.13 T3:n26:replay9.64 T4:n17:replay10.15 T5:n7:replay10.91 T6:n10:replay11.42 T7:n6:replay12.04 T8:n8:replay12.58
+TSW7_STEPT T1:n3:replay8.89 T2:n23:replay9.14 T3:n28:replay9.62 T4:n21:replay10.12 T5:n11:replay10.87 T6:n4:replay11.42 T7:n2:replay12.06 T8:n9:replay12.59
+TSW7_STEPT T1:n5:replay8.80 T2:n21:replay9.13 T3:n25:replay9.62 T4:n25:replay10.14 T5:n9:replay10.78 T6:n4:replay11.49 T7:n2:replay11.91 T8:n10:replay12.45
+TSW7_STEPT T1:n2:replay8.84 T2:n29:replay9.20 T3:n28:replay9.67 T4:n14:replay10.22 T5:n11:replay10.85 T6:n5:replay11.64 T7:n3:replay12.22 T8:n9:replay12.66
+TSW7_STEPT T1:n4:replay9.03 T2:n21:replay9.32 T3:n34:replay9.83 T4:n19:replay10.35 T5:n5:replay10.94 T6:n5:replay11.52 T7:n3:replay12.09 T8:n10:replay12.80
+TSW7_STEPT T1:n6:replay9.02 T2:n21:replay9.30 T3:n20:replay9.79 T4:n19:replay10.36 T5:n13:replay11.01 T6:n4:replay11.62 T7:n7:replay12.11 T8:n11:replay12.59
+
+== moe_roof.py REAL=route_dump.pt KEEPF=1 (recorded expert ids, fixed kept tokens; production QI 16:8:8, DN 8:8:4; cold),
+   us per MoE layer: prod = production MoE call, staged = quant / gate_up / down, floor = plain read of the same unique bytes
+K1: prod 45.4  staged 8.6 / 33.6 / 16.5  floor 21.4
+K2: prod 67.0  staged 8.5 / 47.9 / 23.7  floor 35.4
+K3: prod 83.6  staged 8.6 / 56.4 / 31.0  floor 47.5
+K4: prod 96.6  staged 8.6 / 65.5 / 35.1  floor 60.5
+K6: prod 124.2  staged 8.5 / 82.4 / 50.0  floor 84.3
+K8: prod 146.3  staged 8.6 / 94.9 / 60.0  floor 100.6

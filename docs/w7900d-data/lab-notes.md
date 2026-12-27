@@ -225,6 +225,10 @@ multi-prompt: runs/multi_prompt/)
   kept rows (8-token paths). Engine-side 2.428 tok/step / ~10.45 ms mean ~ 232 tok/s matches the client.
 - hc3 go/no-go bench (hc3_bound): no grid sync saves 2.5-2.6 us/call; the cost sits inside the phases (phase A
   13 us for ~2 MB, 238-245 VGPRs), so a phase-A rewrite, not a barrier change, is the open hc3 lever.
+- Replay time by kept rows (TSW7_STEP_T diagnostic, bench_round4.txt): T1 8.8-9.0 ms ... T4 10.0-10.4 ... T8 12.45-12.8,
+  about +0.5-0.6 ms per verified row, smooth (no path switch); mean kept rows ~3.9. MoE (recorded routing, cold):
+  45.4 us/layer at 1 kept token vs a 21.4 us read floor, 96.6 vs 60.5 at 4, 146.3 vs 100.6 at 8.
+- Community agent drafter (dari-ai 57c0159f) on the 30-prompt set: 4K 235.6 -> 232.2, 16K 234.2 -> 235.2 tok/s; not adopted.
 - Not pursued with data from earlier rounds: hc3 (dependency-chain bound: no grid sync 18.45 vs 23.3 us, cold 4.3 MB
   read floor ~10 us), out_proj K-split (13.9 -> 12.8 us), MoE dedup/configs (flat), MALL prefetch (no effect).
 
