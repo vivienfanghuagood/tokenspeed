@@ -385,3 +385,10 @@ multi-prompt: runs/multi_prompt/)
 - After the freeze the same build (pre-V=1061 hc3 + wait) ran its full chain: scan 0, 180 gate, guard 3 x 60, full
   GSM8K 1270 / 1268 / 1273 (McNemar vs the earlier builds p >= 0.29) and 1271 / 1268 / 1271 guarded, mixed soak 6 x 60,
   no guard or tripwire record (hc3_fix_gates.txt). Headline from its 180-gate runs: 247.9 / 248.9 tok/s.
+- hc3 V=1061 with the wait (w4v and GDN conv epilogues, tripwire): scan 0, 180 gate, guard 3 x 60, full GSM8K 1273 /
+  1265 / 1273 (McNemar vs the w33 / w38 / pre-V=1061-with-wait builds p >= 0.11) and 1268 / 1271 / 1269 guarded, mixed
+  soak 6 x 60, no guard or tripwire record (hc3_fix_gates.txt). Headline from its 180-gate runs: 264.0 / 259.9 tok/s.
+  The rare V=1061 corruption is not seen in about 8.6k in-model requests with the wait.
+- Upstream code at the fork base with only the platform commit, every TSW7 switch off, 3 servers x 30 x 2:
+  27.9 / 28.0 tok/s, 0 refusals, retrieval 90/90 (answers/upstream_base.tsv). The 61.2 / 62.3 "upstream path" row is
+  this branch's runtime with every switch off, not upstream code.

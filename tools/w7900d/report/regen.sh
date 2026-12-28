@@ -29,18 +29,20 @@ python3 "$here/profile_table.py" "$data/kernel_profile_before.txt" "$data/kernel
   >"$data/kernel_breakdown.md"
 python3 "$here/bridge.py" "$data/runs" >"$data/levers.md"
 python3 "$here/mp_table.py" "$data/runs/multi_prompt" >"$data/multi_prompt.md"
-python3 "$here/answers_table.py" "$data/runs/answers/wide.tsv" u u="upstream path (no TSW7 switch)" \
+python3 "$here/answers_table.py" "$data/runs/answers/wide.tsv" u u="this branch, every TSW7 switch off" \
   r="round-2 final set" f="round-4 final set" t="round-4 final set, TOPK_TRITON off" >"$data/answers_wide.md"
-python3 "$here/answers_table.py" "$data/runs/answers/wide30.tsv" u u="upstream path (no TSW7 switch)" \
+python3 "$here/answers_table.py" "$data/runs/answers/wide30.tsv" u u="this branch, every TSW7 switch off" \
   f="round-4 final set" >"$data/answers_wide30.md"
-python3 "$here/answers_table.py" "$data/runs/answers/wide30b.tsv" u u="upstream path (no TSW7 switch)" \
+python3 "$here/answers_table.py" "$data/runs/answers/wide30b.tsv" u u="this branch, every TSW7 switch off" \
   f="round-4 final set before W4V_SWIGLU and GDN_CHAIN" g="round-4 final set" >"$data/answers_wide30b.md"
-python3 "$here/answers_table.py" "$data/runs/answers/hard30.tsv" u u="upstream path (no TSW7 switch)" \
+python3 "$here/answers_table.py" "$data/runs/answers/hard30.tsv" u u="this branch, every TSW7 switch off" \
   f="round-4 final set before W4V_SWIGLU and GDN_CHAIN" g="round-4 final set, WGP-mode hc3" \
   h="round-4 final set, CU-mode hc3 (hardened)" r="hardened build + HC3_ROUTE" \
   n="hardened build + HC3_ROUTE + DRAFT_NORM_GEMV" \
   k="+ w4v single-pass epilogue + hc3 V=1061 (withdrawn)" \
-  x="pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates)" >"$data/answers_hard30.md"
+  x="pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates)" \
+  y="hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates)" >"$data/answers_hard30.md"
+python3 "$here/answers_table.py" "$data/runs/answers/upstream_base.tsv" u u="upstream code with only the gfx1100 platform fix" >"$data/answers_upstream_base.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
 python3 "$here/tech_tables.py" "$data" >/dev/null
 python3 "$here/figures.py" "$data" >/dev/null

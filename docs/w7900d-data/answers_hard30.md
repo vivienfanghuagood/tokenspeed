@@ -12,7 +12,9 @@
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE | 16K | 90 | 238.2 | 2.454 | 3 | 90 | 9/90 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 247.9 | 2.396 | 3 | 90 | 0/90 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 248.9 | 2.461 | 3 | 90 | 10/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 264.0 | 2.443 | 3 | 90 | 0/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 259.9 | 2.460 | 3 | 90 | 10/90 |

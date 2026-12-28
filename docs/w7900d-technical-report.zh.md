@@ -1,11 +1,12 @@
 # 单卡 Radeon PRO W7900D 上 Qwen4-35B-A3B 单用户解码技术报告
 
-> **状态：主结果 4K 247.9 tok/s、16K 248.9 tok/s**（每个长度 30 个提示词、3 个服务，各 90 个请求；每个长度拒答 3/90，检索 90/90 通过；
-> `answers_hard30.md` 中“all gates”一行）。构建：V=1061 之前的 hc3 内核文件并在内联汇编中加上 gfx11 的 TRANS 使用等待，加 w4v 单遍收尾、
+> **状态：主结果 4K 264.0 tok/s、16K 259.9 tok/s**（每个长度 30 个提示词、3 个服务，各 90 个请求；每个长度拒答 3/90，检索 90/90 通过；
+> `answers_hard30.md` 中“hc3 V=1061 + TRANS-use wait”一行）。构建：hc3 V=1061 并在内联汇编中加上 gfx11 的 TRANS 使用等待，加 w4v 单遍收尾、
 > GDN conv 收尾和 tripwire。它通过了全部门槛（`hc3_fix_gates.txt`）：静态扫描 0 处未保护的内联汇编 TRANS 读取、180 请求门槛、守卫 3 × 60、
-> 完整 GSM8K 3 次（1270 / 1268 / 1273，满分 1319，与之前的构建配对无显著差异）和开守卫 3 次、混合长度 6 × 60，没有任何守卫或 tripwire 记录。
-> 之前的 260.4 / 259.2 主结果已撤回：它的构建（hc3 V=1061，无等待）偶发在输入有限时写出非有限的 hc3 输出行（`hc3v1061_guard_trip.txt`；
-> 根因见第 12 节 / lab notes）。加上等待的 hc3 V=1061 正在过门。
+> 完整 GSM8K 3 次（1273 / 1265 / 1273，满分 1319；与之前构建配对 p >= 0.11）和开守卫 3 次、混合长度 6 × 60，没有任何守卫或 tripwire 记录。
+> 不含 hc3 V=1061 的同一构建（之前的 hc3 文件加等待）也通过了全部门槛，为 247.9 / 248.9。之前的 260.4 / 259.2（hc3 V=1061，无等待）已撤回：
+> 那个构建偶发在输入有限时写出非有限的 hc3 输出行（`hc3v1061_guard_trip.txt`；根因见优化报告第 12 节）。上游代码只加 gfx1100 平台修复，
+> 在同一集合上为 27.9 / 28.0（`answers_upstream_base.md`）；之前引用的 61.2 / 62.3 是本分支运行时关掉所有 TSW7 开关的结果。
 
 本报告说明 tokenspeed 如何在一张 Radeon PRO W7900D（gfx1100，RDNA3）上，把 Qwen4-35B-A3B（MXFP4）的单用户解码做到约 235 tok/s：
 每个长度 30 个不同提示词、3 个服务平均，第四轮最终配置加 HC3_ROUTE、DRAFT_NORM_GEMV、w4v 单遍收尾和 hc3 V=1061，在加固构建（所有 hc3 启动用 CU 模式）上 4K 260.4 tok/s、16K 259.2 tok/s（上游路径 61.2 和 62.3）。
@@ -239,8 +240,8 @@ DFlash2 用 5 层草稿模型的一次前向（以目标模型的 tap 为条件�
 | round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
 | round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
 | round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
 本分支各配置的拒答全部是同一个 4K 提示词（种子 1），每个服务都如此。每个长度 30 个提示词时（`answers_wide30.md`、`answers_wide30b.md`），第四轮最终配置 4K
 260.4 tok/s、16K 259.2 tok/s（最终构建，`answers_hard30.md`；w4v 收尾和 hc3 V=1061 之前 244.2 / 239.5；只加 HC3_ROUTE 241.9 / 238.2；HC3_ROUTE 和 DRAFT_NORM_GEMV 都不加 238.7 / 234.2；WGP 模式构建 237.0 / 236.5；加入 W4V_SWIGLU 和 GDN_CHAIN 之前 234.2 / 233.9）；拒答：本分支 2/60 个提示词（4K 种子 1、16K 种子 22），上游 1/60（4K 种子 19），是不同的提示词，两边都有，

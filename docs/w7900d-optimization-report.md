@@ -77,8 +77,8 @@ answers whose first 64 tokens equal the upstream path's answer to the same promp
 | round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
 | round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
 | round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
 The round-4 final set decodes at 234.5 tok/s (4K) and 234.4 tok/s (16K) on this set. All of its refusals are one
 prompt (4K seed 1) on each of the 3 servers; the upstream path refuses none (section 11, "Benchmark composition").
@@ -89,8 +89,8 @@ prompt (4K seed 1) on each of the 3 servers; the upstream path refuses none (sec
 |---|---|---|---|---|---|---|---|
 | round-4 final set | 4K | 90 | 234.2 | 2.428 | 3 | 90 | 0/90 |
 | round-4 final set | 16K | 90 | 233.9 | 2.469 | 3 | 90 | 10/90 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
 Headline before W4V_SWIGLU and GDN_CHAIN: 234.2 tok/s at 4K and 233.9 tok/s at 16K; with both, on the WGP-mode
 build: 237.0 / 236.5. Since then every hc3 launch compiles in CU mode (section 11: the WGP-mode hc3 has a rare
@@ -108,22 +108,26 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | + w4v single-pass epilogue + hc3 V=1061 | 16K | 90 | 259.2 | 2.486 | 3 | 90 | 6/90 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 247.9 | 2.396 | 3 | 90 | 0/90 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 248.9 | 2.461 | 3 | 90 | 10/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 264.0 | 2.443 | 3 | 90 | 0/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 259.9 | 2.460 | 3 | 90 | 10/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE | 16K | 90 | 238.2 | 2.454 | 3 | 90 | 9/90 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-> **Status: headline 247.9 tok/s at 4K and 248.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
-> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, arm "all gates"). The build: the hc3 kernel
-> file from before V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass epilogue, the GDN conv
-> epilogue and the tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses,
-> 180-request gate, guard 3 x 60, full GSM8K x 3 (1270 / 1268 / 1273 of 1319, paired against the earlier builds with no
-> significant difference) and x 3 with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record.
-> The earlier 260.4 / 259.2 headline is withdrawn: its build (hc3 V=1061 without the wait) rarely wrote a nonfinite hc3
-> output row from finite inputs (`hc3v1061_guard_trip.txt`; root cause in section 12 / the lab notes). hc3 V=1061 with the
-> wait is being gated.
+> **Status: headline 264.0 tok/s at 4K and 259.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
+> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, "hc3 V=1061 + TRANS-use wait"). The build:
+> hc3 V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass and GDN conv epilogues, and the
+> tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses, 180-request
+> gate, guard 3 x 60, full GSM8K x 3 (1273 / 1265 / 1273 of 1319; paired against the earlier builds p >= 0.11) and x 3
+> with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record. The same build without hc3 V=1061
+> (earlier hc3 file plus the wait) also passed every gate at 247.9 / 248.9. The earlier 260.4 / 259.2 figure (hc3 V=1061
+> without the wait) is withdrawn: that build rarely wrote a nonfinite hc3 output row from finite inputs
+> (`hc3v1061_guard_trip.txt`; root cause in the optimization report, section 12). Upstream code with only the gfx1100
+> platform fix decodes at 27.9 / 28.0 on the same set (`answers_upstream_base.md`); the 61.2 / 62.3 quoted earlier is
+> this branch's runtime with every TSW7 switch off.
 
 **Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
 DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without

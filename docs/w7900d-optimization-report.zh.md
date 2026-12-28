@@ -64,8 +64,8 @@
 | round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
 | round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
 | round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
 第四轮最终配置在这个集合上 4K 解码 234.5 tok/s、16K 234.4 tok/s。它的拒答全部是同一个提示词（4K 种子 1），3 个服务各一次；上游路径
 没有拒答（第 11 节“基准的构成”）。
@@ -76,8 +76,8 @@
 |---|---|---|---|---|---|---|---|
 | round-4 final set | 4K | 90 | 234.2 | 2.428 | 3 | 90 | 0/90 |
 | round-4 final set | 16K | 90 | 233.9 | 2.469 | 3 | 90 | 10/90 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
 加入 W4V_SWIGLU 和 GDN_CHAIN 之前：4K 234.2 tok/s、16K 233.9 tok/s；两者都加上、WGP 模式构建：237.0 / 236.5。此后所有 hc3 启动都按
 CU 模式编译（第 11 节：WGP 模式的 hc3 有罕见的输出损坏）。生成，`w7900d-data/answers_hard30.md`：
@@ -94,19 +94,22 @@ CU 模式编译（第 11 节：WGP 模式的 hc3 有罕见的输出损坏）。�
 | + w4v single-pass epilogue + hc3 V=1061 | 16K | 90 | 259.2 | 2.486 | 3 | 90 | 6/90 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 247.9 | 2.396 | 3 | 90 | 0/90 |
 | pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 248.9 | 2.461 | 3 | 90 | 10/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 264.0 | 2.443 | 3 | 90 | 0/90 |
+| hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 259.9 | 2.460 | 3 | 90 | 10/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE | 16K | 90 | 238.2 | 2.454 | 3 | 90 | 9/90 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-> **状态：主结果 4K 247.9 tok/s、16K 248.9 tok/s**（每个长度 30 个提示词、3 个服务，各 90 个请求；每个长度拒答 3/90，检索 90/90 通过；
-> `answers_hard30.md` 中“all gates”一行）。构建：V=1061 之前的 hc3 内核文件并在内联汇编中加上 gfx11 的 TRANS 使用等待，加 w4v 单遍收尾、
+> **状态：主结果 4K 264.0 tok/s、16K 259.9 tok/s**（每个长度 30 个提示词、3 个服务，各 90 个请求；每个长度拒答 3/90，检索 90/90 通过；
+> `answers_hard30.md` 中“hc3 V=1061 + TRANS-use wait”一行）。构建：hc3 V=1061 并在内联汇编中加上 gfx11 的 TRANS 使用等待，加 w4v 单遍收尾、
 > GDN conv 收尾和 tripwire。它通过了全部门槛（`hc3_fix_gates.txt`）：静态扫描 0 处未保护的内联汇编 TRANS 读取、180 请求门槛、守卫 3 × 60、
-> 完整 GSM8K 3 次（1270 / 1268 / 1273，满分 1319，与之前的构建配对无显著差异）和开守卫 3 次、混合长度 6 × 60，没有任何守卫或 tripwire 记录。
-> 之前的 260.4 / 259.2 主结果已撤回：它的构建（hc3 V=1061，无等待）偶发在输入有限时写出非有限的 hc3 输出行（`hc3v1061_guard_trip.txt`；
-> 根因见第 12 节 / lab notes）。加上等待的 hc3 V=1061 正在过门。
+> 完整 GSM8K 3 次（1273 / 1265 / 1273，满分 1319；与之前构建配对 p >= 0.11）和开守卫 3 次、混合长度 6 × 60，没有任何守卫或 tripwire 记录。
+> 不含 hc3 V=1061 的同一构建（之前的 hc3 文件加等待）也通过了全部门槛，为 247.9 / 248.9。之前的 260.4 / 259.2（hc3 V=1061，无等待）已撤回：
+> 那个构建偶发在输入有限时写出非有限的 hc3 输出行（`hc3v1061_guard_trip.txt`；根因见优化报告第 12 节）。上游代码只加 gfx1100 平台修复，
+> 在同一集合上为 27.9 / 28.0（`answers_upstream_base.md`）；之前引用的 61.2 / 62.3 是本分支运行时关掉所有 TSW7 开关的结果。
 
 **主结果：4K 260.4 tok/s，16K 259.2 tok/s**（第四轮最终配置，加固构建加 HC3_ROUTE、DRAFT_NORM_GEMV、w4v 单遍收尾和 hc3 V=1061；
 每个长度 30 个提示词，3 个服务，180 个请求无无效 token；完整 GSM8K 1274/1319，改动前的构建 1270/1319）。w4v 和 hc3 两项改动之前：

@@ -1,20 +1,22 @@
 # Single-user decode of Qwen4-35B-A3B on one Radeon PRO W7900D
 
-> **Status: headline 247.9 tok/s at 4K and 248.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
-> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, arm "all gates"). The build: the hc3 kernel
-> file from before V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass epilogue, the GDN conv
-> epilogue and the tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses,
-> 180-request gate, guard 3 x 60, full GSM8K x 3 (1270 / 1268 / 1273 of 1319, paired against the earlier builds with no
-> significant difference) and x 3 with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record.
-> The earlier 260.4 / 259.2 headline is withdrawn: its build (hc3 V=1061 without the wait) rarely wrote a nonfinite hc3
-> output row from finite inputs (`hc3v1061_guard_trip.txt`; root cause in section 12 / the lab notes). hc3 V=1061 with the
-> wait is being gated.
+> **Status: headline 264.0 tok/s at 4K and 259.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
+> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, "hc3 V=1061 + TRANS-use wait"). The build:
+> hc3 V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass and GDN conv epilogues, and the
+> tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses, 180-request
+> gate, guard 3 x 60, full GSM8K x 3 (1273 / 1265 / 1273 of 1319; paired against the earlier builds p >= 0.11) and x 3
+> with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record. The same build without hc3 V=1061
+> (earlier hc3 file plus the wait) also passed every gate at 247.9 / 248.9. The earlier 260.4 / 259.2 figure (hc3 V=1061
+> without the wait) is withdrawn: that build rarely wrote a nonfinite hc3 output row from finite inputs
+> (`hc3v1061_guard_trip.txt`; root cause in the optimization report, section 12). Upstream code with only the gfx1100
+> platform fix decodes at 27.9 / 28.0 on the same set (`answers_upstream_base.md`); the 61.2 / 62.3 quoted earlier is
+> this branch's runtime with every TSW7 switch off.
 
 This report explains how tokenspeed reached the withdrawn 260 tok/s figure of single-user decode for Qwen4-35B-A3B (MXFP4) on one
 Radeon PRO W7900D (gfx1100, RDNA3): 260.4 tok/s at 4K and 259.2 tok/s at 16K, averaged over 30 different prompts per
 length and 3 servers (round-4 final set with HC3_ROUTE, DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061 on
-the hardened build, every hc3 launch in CU mode; the upstream
-path decodes at 61.2 and 62.3). The WGP-mode build measured 237.0 / 236.5 but rarely corrupts an hc3 output tile
+the hardened build, every hc3 launch in CU mode; this branch
+with every TSW7 switch off decodes at 61.2 and 62.3; upstream code with only the platform fix at 27.9 and 28.0). The WGP-mode build measured 237.0 / 236.5 but rarely corrupts an hc3 output tile
 (optimization report, section 11). Earlier versions of this report quoted
 250+ tok/s from a two-prompt benchmark in which this branch answers one 4K prompt with a refusal that drafts much
 faster; those 4K figures are superseded (section 4). It covers the core techniques and what each one contributes. The
@@ -289,8 +291,8 @@ of answers whose first 64 tokens equal the upstream path's answer to the same pr
 | round-2 final set | 16K | 30 | 228.4 | 2.447 | 0 | 30 | 2/30 |
 | round-4 final set, TOPK_TRITON off | 4K | 30 | 218.5 | 2.482 | 0 | 30 | 4/30 |
 | round-4 final set, TOPK_TRITON off | 16K | 30 | 216.3 | 2.507 | 0 | 30 | 14/30 |
-| upstream path (no TSW7 switch) | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
-| upstream path (no TSW7 switch) | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 4K | 30 | 61.0 | 2.546 | 0 | 30 | 30/30 |
+| this branch, every TSW7 switch off | 16K | 30 | 61.0 | 2.583 | 0 | 30 | 30/30 |
 
 The refusals of the branch's flag sets are all one 4K prompt (seed 1), on every server. On 30 prompts per length
 (`answers_wide30.md`, `answers_wide30b.md`, `answers_hard30.md`) the round-4 final set decodes at 260.4 tok/s (4K) and
