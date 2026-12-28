@@ -1,0 +1,6 @@
+4096 ttft prompts 30 a 1.254 b 0.810 paired diff -0.444 t -47.77
+4096 decode prompts 30 a 264.980 b 261.958 paired diff -3.022 t -0.55
+4096 e2e prompts 30 a 2.214 b 1.779 paired diff -0.434 t -12.73
+16384 ttft prompts 30 a 4.876 b 3.254 paired diff -1.621 t -179.59
+16384 decode prompts 30 a 264.170 b 258.581 paired diff -5.589 t -1.24
+16384 e2e prompts 30 a 5.837 b 4.247 paired diff -1.590 t -60.85

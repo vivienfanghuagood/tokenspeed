@@ -1,0 +1,3 @@
+# kl-ref-2k (forced continuations, prefill path) vs BF16, flags_best, no drafter; tools: klgate.sh / klref_eval.py
+base (production): positions 2046 KL mean 0.1130 p95 0.3462 p99 1.7967 top1 95.11%
++ TSW7_MOE_PF=1: positions 2046 KL mean 0.0972 p95 0.3636 p99 1.8211 top1 95.55%

@@ -83,3 +83,10 @@ GSMFULL 1267/1319 tokens 258479 truncated 0 errors 0
 # (gsmfull_w51*.jsonl): per-problem mean correctness higher on 32 problems, lower on 24, sign test p 0.350
 GSMFULL 1262/1319 tokens 259831 truncated 0 errors 0
 GSMFULL 1273/1319 tokens 260033 truncated 0 errors 0
+# TSW7_MOE_PF: full GSM8K x 3 (runs/gsmfull_w54f1/f5a/f5b.jsonl) vs base x 6 (w51 x 4, w53 x 2): sign test p 0.342;
+# 8-shot GSM8K, all 1319 problems (runs/gsm8shot_fsw53.jsonl base, gsm8shot_fsw54.jsonl new): base-only 32, new-only 42, p 0.295
+GSMFULL 1260/1319 tokens 261207 truncated 3 errors 0
+GSMFULL 1261/1319 tokens 259880 truncated 0 errors 0
+GSMFULL 1264/1319 tokens 259563 truncated 0 errors 0
+GSM8-shot 1231/1319 (base)
+GSM8-shot 1241/1319 (TSW7_MOE_PF)

@@ -404,3 +404,9 @@ multi-prompt: runs/multi_prompt/)
   costs time; the w4v gated-norm support check counts 48 blocks as the limit (2x strict, latent).
 - w4v pipelined K loop on the headline build: pooled ABBA 16 vs 16 -0.043 ms, t 2.98, not adopted; correctness clean
   (gate 180, guard, two guarded GSM8K), so its 12-27 GSM failure was the hc3 TRANS hazard.
+- TSW7_MOE_PF (W4A16 MoE prefill): TTFT 4K 1.254 -> 0.810 s, 16K 4.876 -> 3.254 s; e2e 2.214 -> 1.779 / 5.837 ->
+  4.247 s; decode n.s.; KL better (0.1130 -> 0.0972); GSM8K n.s., 8-shot +10. Adopted. Open: DFlash2 tokens/step about
+  1-2% lower with it (decode n.s.); diagnosis running (accept drop vs prefill numerics, shared with QSA_PF / GDN_PF).
+- Refusal repeat test, 10 fresh starts per config, prefix cache flushed: upstream refuses 16K seed 29 in 10/10 (0/10
+  on 4K seeds 1/19 and 16K seed 22); the TOPK_TRITON prefill fix alone refuses 4K seed 19 and 16K seed 29 10/10; with
+  MOE_PF 0/10 on all four. Widened test on the final stacked build running.

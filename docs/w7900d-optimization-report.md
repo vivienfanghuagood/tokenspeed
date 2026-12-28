@@ -696,6 +696,17 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   x 4, sign test p 0.35. A sweep of every device-property-sized grid that runs on gfx1100 found no other one that
   costs time (`~` 1 ms of TTFT at most).
 
+- **MoE prefill kernel** (`TSW7_MOE_PF=1`, batches over 512 tokens): MXFP4 weights unpacked exactly (E2M1 x E8M0, via
+  `v_perm_b32`) once per tile and reused across 64 tokens, bf16 activations with fp32 accumulation (W4A16 instead of the
+  previous W4A4), tokens grouped by expert on the GPU, SwiGLU fused into gate/up, each route's output written to its own
+  slot and the 8 routes summed in a fixed order (no atomics). Per layer 15.7 -> 4.5 ms at 4K tokens and 28.5 -> 8.1 ms at
+  8K. It is closer to an fp32 reference than the path it replaces (kl-ref-2k 0.1130 -> 0.0972, top-1 95.11 -> 95.55%,
+  `moe_pf_kl.txt`). On 30 prompts x 3 servers per arm, paired by prompt (`moe_pf_e2e_summary.txt`): TTFT 1.254 -> 0.810 s
+  at 4K and 4.876 -> 3.254 s at 16K; decode 265.0 -> 262.0 and 264.2 -> 258.6 tok/s (not significant, t -0.55 / -1.24);
+  end-to-end request time (TTFT + 256 tokens) 2.214 -> 1.779 s and 5.837 -> 4.247 s. Guard 3 x 60, mixed soak 2 x 60
+  and the 180 requests of the timing runs clean; full GSM8K 1260 / 1261 / 1264 vs the base x 6 (sign test p 0.34); 8-shot
+  GSM8K over all 1319 problems (every prefill through the new kernel) 1231 -> 1241 (McNemar p 0.30).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix

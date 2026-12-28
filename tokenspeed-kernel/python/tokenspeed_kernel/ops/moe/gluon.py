@@ -4380,6 +4380,8 @@ if platform.is_amd:
 
 
 if platform.is_amd:
+    import os as _os
+
     from tokenspeed_kernel.ops.moe._triton.mxfp4 import _moe as _triton_mxfp4_moe
     from tokenspeed_kernel.ops.moe.triton import triton_mxfp4_moe_weights
     from tokenspeed_kernel_amd.ops.gfx120x.moe import (
@@ -4388,6 +4390,9 @@ if platform.is_amd:
     from tokenspeed_kernel_amd.ops.gfx120x.moe.mxfp4_decode import (
         MAX_TOKENS as _MXFP4_DECODE_MAX_TOKENS,
     )
+
+    _TSW7_MOE_PF = _os.environ.get("TSW7_MOE_PF") == "1"
+    _TSW7_MOE_PF_MIN = int(_os.environ.get("TSW7_MOE_PF_MIN", "513") or 513)
 
     @register_kernel(
         "moe",
@@ -4446,4 +4451,11 @@ if platform.is_amd:
                 topk_ids,
                 topk_weights,
             )
+        if _TSW7_MOE_PF and x.shape[0] >= _TSW7_MOE_PF_MIN:
+            # EXPERIMENT (TSW7_MOE_PF=1): W4A16 RDNA3 prefill MoE (gfx120x/moe/mxfp4_prefill.py) for large batches.
+            from tokenspeed_kernel_amd.ops.gfx120x.moe import mxfp4_prefill as _pf
+
+            out = _pf.maybe_run(plan, x, w, topk_weights, topk_ids, do_finalize)
+            if out is not None:
+                return out
         return _triton_mxfp4_moe(plan, x, w, topk_weights, topk_ids, do_finalize)
