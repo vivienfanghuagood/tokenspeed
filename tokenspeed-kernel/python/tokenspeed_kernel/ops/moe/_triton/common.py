@@ -20,6 +20,8 @@
 
 from __future__ import annotations
 
+import os
+
 import torch
 from tokenspeed_kernel._triton import tl, triton
 
@@ -204,11 +206,17 @@ def _prepare_routed_output(
     return expert_route_ids, expert_counts, route_output, torch.empty_like(x)
 
 
+# EXPERIMENT (TSW7_MOE_GRID_MULT=N): persistent grid of N programs per reported multiprocessor. On gfx1100 the reported
+# count is the WGP count (48), so the default grid holds one 8-wave CTA per WGP and leaves most wave slots idle in
+# prefill; 8 gives 384 programs. Each program still walks its tiles in the same order, so outputs are unchanged.
+_MOE_GRID_MULT = max(1, int(os.environ.get("TSW7_MOE_GRID_MULT", "1") or 1))
+
+
 def _num_programs(
     device: torch.device, route_count: int, size: int, block_n: int
 ) -> int:
     num_sms = torch.cuda.get_device_properties(device).multi_processor_count
-    return min(num_sms, route_count * triton.cdiv(size, block_n))
+    return min(num_sms * _MOE_GRID_MULT, route_count * triton.cdiv(size, block_n))
 
 
 def _validate_launch(

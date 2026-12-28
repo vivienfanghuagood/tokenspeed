@@ -278,7 +278,14 @@ LEVERS = [
         "w4v_pipe",
         "a",
         "b",
-        "rejected (invalid tokens in full GSM8K; w4v_pipe_trip.txt)",
+        "rejected (on the build with the hc3 wait: correct, but pooled 16 vs 16 A/B t 2.98; the 12-27 GSM8K failure was the hc3 TRANS hazard)",
+    ),
+    (
+        "w4v pipelined K loop on the build with the hc3 wait (16 vs 16, GPU 2)",
+        "w4v_pipe_b",
+        "a",
+        "b",
+        "rejected (t 2.98)",
     ),
     (
         "QSA_LAT: QSA split attention with fewer dependent loads, merge vectorized (P=384; <= 2 bf16 ulp), GPU 2",
@@ -293,6 +300,13 @@ LEVERS = [
         "a",
         "b",
         "kept (see qsa_lat)",
+    ),
+    (
+        "MoE prefill persistent grid x8 (TSW7_MOE_GRID_MULT=8; prefill only, outputs unchanged)",
+        "moe_grid",
+        "a",
+        "b",
+        "kept (TTFT 4K 1.605 -> 1.240 s, 16K 6.25 -> 5.15 s: moe_grid_ttft.tsv; gate 180, GSM8K)",
     ),
 ]
 

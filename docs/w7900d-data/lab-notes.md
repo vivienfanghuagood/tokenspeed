@@ -396,3 +396,11 @@ multi-prompt: runs/multi_prompt/)
   gate 180, guard 3 x 60, soak 4 x 60, full GSM8K 1269 / 1266 / 1262 / 1272 vs the base 1273 / 1265 / 1273 / 1267
   (sign test p 0.62; one single pair at p 0.05 is within the base's own run-to-run pairs, down to p 0.15). Adopted;
   no new headline (about 0.7% of the step).
+- Prefill profile (4K TTFT 1.61 s, GPU busy 99%): routed MoE 959 ms (W4A4 via emulated dot_scaled, 48-program
+  persistent grid), QSA attention 170, GDN 116, hc 114, dense bf16 GEMMs 152. Strata-rdna3 on the same prompt: MoE 145,
+  QSA 58, GDN 50. Int8 WMMA runs at the bf16 rate on gfx1100, so int8 dense GEMMs are not a prefill lever.
+- TSW7_MOE_GRID_MULT=8 (grid 384): TTFT 4K 1.605 -> 1.240 s, 16K 6.25 -> 5.15 s, decode unchanged, outputs bitwise
+  equal; gate 180, GSM8K 1262 / 1273 (sign test vs base x 4 p 0.35). Adopted. Grid sweep: no other device-sized grid
+  costs time; the w4v gated-norm support check counts 48 blocks as the limit (2x strict, latent).
+- w4v pipelined K loop on the headline build: pooled ABBA 16 vs 16 -0.043 ms, t 2.98, not adopted; correctness clean
+  (gate 180, guard, two guarded GSM8K), so its 12-27 GSM failure was the hc3 TRANS hazard.

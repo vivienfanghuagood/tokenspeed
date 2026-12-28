@@ -79,3 +79,7 @@ GSMFULL 1262/1319 tokens 258277 truncated 0 errors 0
 GSMFULL 1272/1319 tokens 257462 truncated 0 errors 0
 # base 4th run (gsmfull_w50f4.jsonl)
 GSMFULL 1267/1319 tokens 258479 truncated 0 errors 0
+# MoE prefill grid x8 on the QSA_LAT build: full GSM8K x 2 (runs/gsmfull_w53f0/f1.jsonl) vs the base x 4
+# (gsmfull_w51*.jsonl): per-problem mean correctness higher on 32 problems, lower on 24, sign test p 0.350
+GSMFULL 1262/1319 tokens 259831 truncated 0 errors 0
+GSMFULL 1273/1319 tokens 260033 truncated 0 errors 0

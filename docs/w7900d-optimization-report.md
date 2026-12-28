@@ -687,6 +687,15 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   8 vs 8, t 3.6) and 8.512 -> 8.451 ms on GPUs 0/1 (`qsa_lat_b`, 8 vs 8, t 5.0); gate 180, guard 3 x 60, mixed soak
   4 x 60 clean; full GSM8K 4 runs against 4 runs of the previous build, per-problem sign test p 0.62 (`gsm_round4.txt`).
 
+- **MoE prefill grid** (`TSW7_MOE_GRID_MULT=8`): the routed-MoE prefill kernels launch a persistent grid of
+  `multi_processor_count` programs, which is 48 on gfx1100 (WGPs, not the 96 CUs), so most wave slots sat idle in
+  prefill. Eight programs per reported multiprocessor (384) leave every tile's computation unchanged (outputs
+  bitwise equal). TTFT 1.605 -> 1.240 s at 4K and 6.25 -> 5.15 s at 16K (`moe_grid_ttft.tsv`, 8 servers per arm on GPUs
+  0/1; one 4K request on the first server of the new tree took 3.29 s with a cold compile cache and is excluded from the
+  4K figure); decode step unchanged (`moe_grid`, 8.480 vs 8.468 ms). Gate 180 clean, full GSM8K 1262 / 1273 vs the base
+  x 4, sign test p 0.35. A sweep of every device-property-sized grid that runs on gfx1100 found no other one that
+  costs time (`~` 1 ms of TTFT at most).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix
