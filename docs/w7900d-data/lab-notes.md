@@ -371,3 +371,10 @@ multi-prompt: runs/multi_prompt/)
   invalid token within its first requests on one of 3 servers (stopped; hc3_v0_gate_fail.txt). The candidate is the previous hc3 file itself.
   Only one commit touched hc3_decode.py after that file (5773cbb57): ada28fb6c (V=1061 and the code paths it shares
   with V=0), so the corruption under both V values is traced to changes in ada28fb6c.
+- Root cause of the nonfinite hc3 rows: hc3's inline-asm v_exp_f32 / v_rcp_f32 (in the fast sigmoid) are read by the
+  next few VALUs without s_waitcnt_depctr va_vdst(0), which gfx11 requires after a TRANS op (LLVM adds it only for the
+  TRANS ops it emits). Whether a row goes bad depends only on code placement: the pre-V=1061 file is clean in the model
+  with the same unprotected sites, and an 11-line phase-A load reordering of it trips within about 20 requests. With
+  the wait in the asm the reordered kernel is clean (81 requests); with s_nop 0 in the same slots it trips at the first
+  guarded step. Fix: the wait inside the asm (output unchanged). tools/w7900d/bench/scan_asm_trans_hazard.py counts
+  unprotected inline-asm TRANS uses in a Triton cache (only hc3_kernel had any) and is part of every build's gates.
