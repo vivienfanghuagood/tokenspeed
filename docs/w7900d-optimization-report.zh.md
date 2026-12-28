@@ -619,3 +619,20 @@ GEMV、去掉 MoE kernel、去掉投机解码的几组）。这个拒答是一�
 - MoE（第二轮 profile 中 gate_up + down 每层约 64 us）对各种配置都不敏感；去重和 MALL 预取之前都没有收益。
 - 剩下的融合候选（索引器 compress + 注意力 prologue、score + select）以及目标采样器的贪心快速路径，估计每项每步约 0.02-0.04 ms，
   接近 A/B 能分辨的下限。
+
+## 12. 正确性：内联汇编 TRANS 指令与 gfx11 的 TRANS 使用隐患
+
+现象：hc3 偶发在输入全部有限的情况下，给 `mixed` 输出的某一行写出非有限值（模型内守卫记录：`hc3v1061_guard_trip.txt`、
+`hc3_v0_gate_fail.txt`）。NaN 传到 logits，贪心采样返回越界 id，请求开始输出无效 token。合成压力测试（60 万次带冲刷的启动）和逐位内核
+测试都没有发现，只有长时间的模型内运行能看到。
+
+原因：hc3 的快速 sigmoid 用内联汇编写了 `v_exp_f32` 和 `v_rcp_f32`。在 gfx11 上，VALU 指令若在约 5 条 VALU 指令之内读取 TRANS 指令
+的结果，需要先执行 `s_waitcnt_depctr depctr_va_vdst(0)`。LLVM 会在它自己生成的 TRANS 指令后插入这条等待，但看不到内联汇编里的指令，
+所以编译出的 hc3 内核各有 59-66 处没有保护的读取。是否出错只取决于代码位置：hc3 V=1061 之前的文件有同样的隐患位置，在模型里是干净的；
+把它的 phase A 加载顺序改动 11 行，约 20 个请求内就出错。在汇编里加上等待后，这个改动过的内核干净（81 个请求）；把等待换成
+`s_nop 0`，第一个带守卫的步就出错。
+
+修复与门槛：等待现在写进 `_rcp` 和 `_exp2` 的汇编字符串里（输出逐位不变）。`tools/w7900d/bench/scan_asm_trans_hazard.py` 扫描一个构建
+Triton 缓存里所有编译出的内核，查找没有等待就读取的内联汇编 TRANS 结果；每个构建都必须报告 0，模型内门槛才算数（只有 `hc3_kernel`
+出现过）。模型内门槛也随之加严：主机端 tripwire（`TSW7_TRIPWIRE`：无效 id、NaN 标记、连续只保留一个 token 的步），以及开着逐层守卫的
+完整 GSM8K（`hc3_fix_gates.txt`）。

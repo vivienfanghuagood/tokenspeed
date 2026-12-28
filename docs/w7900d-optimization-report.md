@@ -711,3 +711,24 @@ refusal gate against the upstream path.
   did not help earlier.
 - The remaining fusion candidates (indexer compress + attention prologue, score + select) and a greedy fast path in
   the target sampler are estimated at about 0.02-0.04 ms per step each, close to what an A/B can resolve.
+
+## 12. Correctness: inline-asm TRANS ops and the gfx11 TRANS-use hazard
+
+Symptom. Rarely, an hc3 launch wrote a nonfinite value into one row of its `mixed` output although every input was
+finite (in-model guard records: `hc3v1061_guard_trip.txt`, `hc3_v0_gate_fail.txt`). The NaN reached the logits, the
+greedy sampler returned an out-of-range id and the request emitted invalid tokens. Synthetic stress (600k flushed
+launches) and bitwise kernel tests never showed it; only long in-model runs did.
+
+Cause. hc3's fast sigmoid uses inline-asm `v_exp_f32` and `v_rcp_f32`. On gfx11 a VALU instruction that reads the
+result of a TRANS instruction within about five VALU instructions needs `s_waitcnt_depctr depctr_va_vdst(0)` first.
+LLVM inserts that wait after the TRANS instructions it emits, but it cannot see instructions inside inline asm, so the
+compiled hc3 kernels had 59-66 unprotected uses each. Whether a row goes bad depends only on code placement: the
+kernel file before hc3 V=1061 has the same unprotected sites and was clean in the model, while an 11-line reordering
+of its phase-A loads made it fail within about 20 requests. With the wait inside the asm that reordered kernel is clean
+(81 requests); with `s_nop 0` in the same slots it fails at the first guarded step.
+
+Fix and gate. The wait is now part of the asm string of `_rcp` and `_exp2` (output bitwise unchanged).
+`tools/w7900d/bench/scan_asm_trans_hazard.py` scans every compiled kernel of a build's Triton cache for inline-asm
+TRANS results read without the wait; every build must report 0 before its in-model gates count (only `hc3_kernel` ever
+had any). The in-model gates themselves were tightened on the way: a host-side tripwire (`TSW7_TRIPWIRE`, invalid ids,
+NaN flags and runs of one-token steps) and full GSM8K runs with the per-stage guard on (`hc3_fix_gates.txt`).

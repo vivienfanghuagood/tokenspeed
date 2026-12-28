@@ -254,6 +254,28 @@ About 600 kernels per step make the command processor and cold code first-order 
   first two-level split switch, then 9.690 -> 9.637 ms for the kept-row rule above. Acceptance over 100 GSM8K
   questions per server is unchanged (4.710 vs 4.720 and 4.748 vs 4.741 tokens per step, `multi_prompt.md`).
 
+
+### 3.8 Reusable techniques and a correctness lesson
+
+Techniques in this branch that carry over to other decode kernels on RDNA3 (details in the sections above and the
+optimization report):
+- M=8 weight-streaming GEMVs (int4 with group scales, int8, MXFP4 x int8 activations) with a step-major weight layout,
+  K split across waves and a single-pass LDS reduction in the epilogue; small epilogues (gated norm, depthwise conv +
+  SiLU, SwiGLU) fused into the GEMV.
+- MoE decode: routed and shared experts in one launch per projection, exact E2M1 unpacking with `v_perm`, a grid that
+  follows the routed experts.
+- Fused multi-phase kernels with a software grid barrier: CU mode, a residency check computed from the compiled kernel
+  (VGPRs, LDS, wave slots) before launch, native no-return fp32 atomics, and a host watchdog instead of in-kernel ones.
+- Dispatch cost: dropping the per-dispatch acquire fence when kernels invalidate their own caches, prefetching each
+  kernel's own code, and MALL no-allocate loads for weight streams.
+- Correctness tooling: a per-stage in-graph guard for debug runs, a host-side tripwire for production runs, and a
+  static scan of compiled kernels.
+
+The lesson (optimization report section 12): inline-asm TRANS instructions (`v_exp_f32`, `v_rcp_f32`, ...) on gfx11
+must carry their own `s_waitcnt_depctr depctr_va_vdst(0)`, because LLVM cannot insert it for instructions it cannot
+see. Without it a result can be read early, and whether that happens depends only on code placement, so a kernel can
+pass every test and still fail rarely in the model after an unrelated edit.
+
 ## 4. Results
 
 Headline, generated (`answers_wide.md`, `runs/answers/wide.tsv`): 10 frozen prompts per length, each sent once per
