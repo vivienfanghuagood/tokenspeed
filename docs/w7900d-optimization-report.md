@@ -106,6 +106,8 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
 | + w4v single-pass epilogue + hc3 V=1061 | 4K | 90 | 260.4 | 2.433 | 3 | 90 | 0/90 |
 | + w4v single-pass epilogue + hc3 V=1061 | 16K | 90 | 259.2 | 2.486 | 3 | 90 | 6/90 |
+| pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 247.9 | 2.396 | 3 | 90 | 0/90 |
+| pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 248.9 | 2.461 | 3 | 90 | 10/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
@@ -113,16 +115,15 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-> **Status: no current headline.** The 260.4 / 259.2 tok/s headline is withdrawn: its build (hc3 V=1061) rarely
-> wrote a nonfinite hc3 output row from finite inputs, which then produced invalid tokens (`hc3v1061_guard_trip.txt`).
-> Root cause (lab notes): hc3's inline-asm v_exp_f32 / v_rcp_f32 were read without the gfx11 TRANS-use wait, so failures
-> depend on code placement. TSW7_HC3A_V=0 of that file is not a fallback (`hc3_v0_gate_fail.txt`). Two builds with the
-> hc3 file from before V=1061 plus the later w4v / GDN conv epilogues and the tripwire (`hc3_fix_gates.txt`):
-> without the wait, every in-model gate is clean (180-request gate, guard 3 x 60, full GSM8K x 3 unguarded and x 3
-> guarded, mixed-length soak 6 x 60) but the static scan fails (interim configuration only); with the wait (the code on
-> this branch), the static scan passes and the 180-request gate had reached 77 of 180 requests clean when work stopped;
-> its remaining gates and the headline re-measure are not done. The last complete headline without hc3 V=1061 is
-> 244.2 / 239.5 tok/s.
+> **Status: headline 247.9 tok/s at 4K and 248.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
+> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, arm "all gates"). The build: the hc3 kernel
+> file from before V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass epilogue, the GDN conv
+> epilogue and the tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses,
+> 180-request gate, guard 3 x 60, full GSM8K x 3 (1270 / 1268 / 1273 of 1319, paired against the earlier builds with no
+> significant difference) and x 3 with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record.
+> The earlier 260.4 / 259.2 headline is withdrawn: its build (hc3 V=1061 without the wait) rarely wrote a nonfinite hc3
+> output row from finite inputs (`hc3v1061_guard_trip.txt`; root cause in section 12 / the lab notes). hc3 V=1061 with the
+> wait is being gated.
 
 **Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
 DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without

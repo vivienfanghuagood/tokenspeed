@@ -59,3 +59,9 @@ GSMFULL 1274/1319 tokens 261990 truncated 1
 GSMFULL 1272/1319 tokens 259654 truncated 0 errors 0
 GSMFULL 1280/1319 tokens 258596 truncated 0 errors 0
 GSMFULL 1268/1319 tokens 259350 truncated 0 errors 0
+# pre-V=1061 hc3 + TRANS-use wait build (headline build), full GSM8K x 3 (runs/gsmfull_w48f0/1/3.jsonl); paired vs
+# gsmfull_w33.jsonl (earlier-only / new-only): 15/15 p 1.00, 12/10 p 0.83, 11/14 p 0.69; vs gsmfull_w38.jsonl: 14/10 p 0.54,
+# 14/8 p 0.29, 13/12 p 1.00
+GSMFULL 1270/1319 tokens 261582 truncated 1 errors 0
+GSMFULL 1268/1319 tokens 260457 truncated 1 errors 0
+GSMFULL 1273/1319 tokens 259973 truncated 1 errors 0

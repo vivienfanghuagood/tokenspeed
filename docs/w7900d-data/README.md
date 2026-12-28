@@ -103,7 +103,7 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 - `runs/w4v_epi.tsv`: a = previous build, b = + w4v layout 1 for N=2048 and the single-pass epilogue (8 vs 8);
   `runs/hc3v1061.tsv`: a = that build, b = + hc3 V=1061 (8 vs 8). `runs/gsmfull_w33.jsonl` / `gsmfull_w38.jsonl`:
   per-problem full GSM8K results (`tools/w7900d/bench/gsm_full.py`, one request at a time) of the base and the final
-  build. In `runs/answers/hard30.tsv`, k = the final build (current headline).
+  build. In `runs/answers/hard30.tsv`, k = the withdrawn V=1061 build, x = the current headline build (pre-V=1061 hc3 + TRANS-use wait); `runs/gsmfull_w48f*.jsonl`: its full GSM8K runs.
 - `runs/gdn_conv_epi.tsv`: a = that build, b = + the GDN in_proj conv epilogue in one LDS window (8 vs 8);
   `gdn_conv_epi_check.txt`: its isolated bitwise check and timing. `runs/gsmfull_w40r0..2.jsonl`: three full GSM8K runs
   of that build (3 GPUs); `gsm_w40f1_event.txt`: the degenerate request of the first (aborted) run;

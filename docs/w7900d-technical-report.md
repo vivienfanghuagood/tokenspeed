@@ -1,15 +1,14 @@
 # Single-user decode of Qwen4-35B-A3B on one Radeon PRO W7900D
 
-> **Status: no current headline.** The 260.4 / 259.2 tok/s headline is withdrawn: its build (hc3 V=1061) rarely
-> wrote a nonfinite hc3 output row from finite inputs, which then produced invalid tokens (`hc3v1061_guard_trip.txt`).
-> Root cause (lab notes): hc3's inline-asm v_exp_f32 / v_rcp_f32 were read without the gfx11 TRANS-use wait, so failures
-> depend on code placement. TSW7_HC3A_V=0 of that file is not a fallback (`hc3_v0_gate_fail.txt`). Two builds with the
-> hc3 file from before V=1061 plus the later w4v / GDN conv epilogues and the tripwire (`hc3_fix_gates.txt`):
-> without the wait, every in-model gate is clean (180-request gate, guard 3 x 60, full GSM8K x 3 unguarded and x 3
-> guarded, mixed-length soak 6 x 60) but the static scan fails (interim configuration only); with the wait (the code on
-> this branch), the static scan passes and the 180-request gate had reached 77 of 180 requests clean when work stopped;
-> its remaining gates and the headline re-measure are not done. The last complete headline without hc3 V=1061 is
-> 244.2 / 239.5 tok/s.
+> **Status: headline 247.9 tok/s at 4K and 248.9 tok/s at 16K** (30 prompts per length, 3 servers, 90 requests each;
+> 3/90 refusals and 90/90 retrieval passes per length; `answers_hard30.md`, arm "all gates"). The build: the hc3 kernel
+> file from before V=1061 with the gfx11 TRANS-use wait in its inline asm, the w4v single-pass epilogue, the GDN conv
+> epilogue and the tripwire. It passed every gate (`hc3_fix_gates.txt`): static scan 0 unprotected inline-asm TRANS uses,
+> 180-request gate, guard 3 x 60, full GSM8K x 3 (1270 / 1268 / 1273 of 1319, paired against the earlier builds with no
+> significant difference) and x 3 with the guard, and a mixed-length soak (6 x 60), with no guard or tripwire record.
+> The earlier 260.4 / 259.2 headline is withdrawn: its build (hc3 V=1061 without the wait) rarely wrote a nonfinite hc3
+> output row from finite inputs (`hc3v1061_guard_trip.txt`; root cause in section 12 / the lab notes). hc3 V=1061 with the
+> wait is being gated.
 
 This report explains how tokenspeed reached the withdrawn 260 tok/s figure of single-user decode for Qwen4-35B-A3B (MXFP4) on one
 Radeon PRO W7900D (gfx1100, RDNA3): 260.4 tok/s at 4K and 259.2 tok/s at 16K, averaged over 30 different prompts per

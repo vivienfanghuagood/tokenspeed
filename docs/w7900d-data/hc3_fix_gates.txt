@@ -26,3 +26,23 @@ w48n1-n1-g1.out answers 30 invalid 0
 w48n3-n1-g3.out answers 17 invalid 0
 guard/tripwire non-ok lines: 0
 static scan: TRANS_HAZARD files 449 unmitigated 0 -> ok
+## w48 full chain, rerun after the freeze (same tree)
+w48bn0-n1-g0.out answers 60 invalid 0
+w48bn1-n1-g1.out answers 60 invalid 0
+w48bn3-n1-g3.out answers 60 invalid 0
+w48bg0-g1-g0.out answers 60 invalid 0
+w48bg1-g1-g1.out answers 60 invalid 0
+w48bg3-g1-g3.out answers 60 invalid 0
+w48bs01-g1-g0.out answers 60 invalid 0
+w48bs02-g1-g0.out answers 60 invalid 0
+w48bs11-g1-g1.out answers 60 invalid 0
+w48bs12-g1-g1.out answers 60 invalid 0
+w48bs31-g1-g3.out answers 60 invalid 0
+w48bs32-g1-g3.out answers 60 invalid 0
+GSMFULL 1270/1319 tokens 261582 truncated 1 errors 0
+GSMFULL 1271/1319 tokens 258285 truncated 0 errors 0
+GSMFULL 1268/1319 tokens 260457 truncated 1 errors 0
+GSMFULL 1268/1319 tokens 260072 truncated 1 errors 0
+GSMFULL 1273/1319 tokens 259973 truncated 1 errors 0
+GSMFULL 1271/1319 tokens 259760 truncated 1 errors 0
+guard/tripwire non-ok lines: 0

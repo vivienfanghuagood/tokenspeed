@@ -382,3 +382,6 @@ multi-prompt: runs/multi_prompt/)
   requests, 0 guard/tripwire lines) but fails the static scan; the build with the wait (this branch) passes the scan and
   was 77 of 180 requests into its first gate, clean. Its remaining gates, the headline re-measure and the hc3 V=1061
   return (with the wait, soak of at least 3 x 1319 GSM8K plus mixed lengths) are open.
+- After the freeze the same build (pre-V=1061 hc3 + wait) ran its full chain: scan 0, 180 gate, guard 3 x 60, full
+  GSM8K 1270 / 1268 / 1273 (McNemar vs the earlier builds p >= 0.29) and 1271 / 1268 / 1271 guarded, mixed soak 6 x 60,
+  no guard or tripwire record (hc3_fix_gates.txt). Headline from its 180-gate runs: 247.9 / 248.9 tok/s.

@@ -92,6 +92,8 @@ CU 模式编译（第 11 节：WGP 模式的 hc3 有罕见的输出损坏）。�
 | round-4 final set, CU-mode hc3 (hardened) | 16K | 90 | 234.2 | 2.437 | 3 | 90 | 7/90 |
 | + w4v single-pass epilogue + hc3 V=1061 | 4K | 90 | 260.4 | 2.433 | 3 | 90 | 0/90 |
 | + w4v single-pass epilogue + hc3 V=1061 | 16K | 90 | 259.2 | 2.486 | 3 | 90 | 6/90 |
+| pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 4K | 90 | 247.9 | 2.396 | 3 | 90 | 0/90 |
+| pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates) | 16K | 90 | 248.9 | 2.461 | 3 | 90 | 10/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 4K | 90 | 244.2 | 2.457 | 3 | 90 | 0/90 |
 | hardened build + HC3_ROUTE + DRAFT_NORM_GEMV | 16K | 90 | 239.5 | 2.456 | 3 | 90 | 9/90 |
 | hardened build + HC3_ROUTE | 4K | 90 | 241.9 | 2.445 | 3 | 90 | 0/90 |
@@ -99,12 +101,12 @@ CU 模式编译（第 11 节：WGP 模式的 hc3 有罕见的输出损坏）。�
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-> **状态：目前没有主结果。** 260.4 / 259.2 tok/s 的主结果已撤回：它的构建（hc3 V=1061）偶发在输入有限时写出非有限的 hc3 输出行，
-> 随后产生无效 token（`hc3v1061_guard_trip.txt`）。根因（见 lab notes）：hc3 内联汇编的 v_exp_f32 / v_rcp_f32 被读取前没有 gfx11
-> 要求的 TRANS 使用等待，是否出错取决于代码位置。该文件的 TSW7_HC3A_V=0 不是可用的回退（`hc3_v0_gate_fail.txt`）。用 V=1061 之前的
-> hc3 文件加上之后的 w4v / GDN conv 收尾和 tripwire 的两个构建（`hc3_fix_gates.txt`）：不加等待的版本模型内各项门槛全部干净（180 请求、
-> 守卫 3 × 60、完整 GSM8K 3 次不开守卫 + 3 次开守卫、混合长度 6 × 60），但静态扫描不过，只作为临时配置；加等待的版本（本分支代码）静态扫描
-> 通过，停止工作时 180 请求门槛已干净完成 77/180，其余门槛和主结果重测未完成。不含 hc3 V=1061 的最后一个完整主结果是 244.2 / 239.5 tok/s。
+> **状态：主结果 4K 247.9 tok/s、16K 248.9 tok/s**（每个长度 30 个提示词、3 个服务，各 90 个请求；每个长度拒答 3/90，检索 90/90 通过；
+> `answers_hard30.md` 中“all gates”一行）。构建：V=1061 之前的 hc3 内核文件并在内联汇编中加上 gfx11 的 TRANS 使用等待，加 w4v 单遍收尾、
+> GDN conv 收尾和 tripwire。它通过了全部门槛（`hc3_fix_gates.txt`）：静态扫描 0 处未保护的内联汇编 TRANS 读取、180 请求门槛、守卫 3 × 60、
+> 完整 GSM8K 3 次（1270 / 1268 / 1273，满分 1319，与之前的构建配对无显著差异）和开守卫 3 次、混合长度 6 × 60，没有任何守卫或 tripwire 记录。
+> 之前的 260.4 / 259.2 主结果已撤回：它的构建（hc3 V=1061，无等待）偶发在输入有限时写出非有限的 hc3 输出行（`hc3v1061_guard_trip.txt`；
+> 根因见第 12 节 / lab notes）。加上等待的 hc3 V=1061 正在过门。
 
 **主结果：4K 260.4 tok/s，16K 259.2 tok/s**（第四轮最终配置，加固构建加 HC3_ROUTE、DRAFT_NORM_GEMV、w4v 单遍收尾和 hc3 V=1061；
 每个长度 30 个提示词，3 个服务，180 个请求无无效 token；完整 GSM8K 1274/1319，改动前的构建 1270/1319）。w4v 和 hc3 两项改动之前：
