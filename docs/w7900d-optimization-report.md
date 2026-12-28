@@ -113,14 +113,16 @@ corruption). Generated, `w7900d-data/answers_hard30.md`:
 | upstream path (no TSW7 switch) | 4K | 30 | 61.2 | 2.564 | 1 | 30 | 30/30 |
 | upstream path (no TSW7 switch) | 16K | 30 | 62.3 | 2.648 | 0 | 30 | 30/30 |
 
-> **Status: the 260.4 / 259.2 tok/s headline is withdrawn pending re-measurement.** It was measured on a build with
-> hc3 V=1061, which a later in-model soak showed to corrupt rarely: on 3 servers with the guard on (3941 requests), one
-> request got a nonfinite output from the hc3 router-form launch for the last kept row of a 6-row step while that
-> launch's inputs were finite (`hc3v1061_guard_trip.txt`); the request then emits invalid tokens. The unexplained
-> degenerate request of the GDN conv epilogue's first GSM8K run had the same signature. TSW7_HC3A_V=0 is NOT a
-> safe fallback: it fails the 180-request gate (an invalid token on one of 3 servers within its first requests; `hc3_v0_gate_fail.txt`). The production candidate is the
-> hc3_decode.py of commit 5773cbb57 (before V=1061) with the other changes kept, pending its gates. There is no current
-> headline. The last headline measured without hc3 V=1061 is 244.2 / 239.5 tok/s.
+> **Status: no current headline.** The 260.4 / 259.2 tok/s headline is withdrawn: its build (hc3 V=1061) rarely
+> wrote a nonfinite hc3 output row from finite inputs, which then produced invalid tokens (`hc3v1061_guard_trip.txt`).
+> Root cause (lab notes): hc3's inline-asm v_exp_f32 / v_rcp_f32 were read without the gfx11 TRANS-use wait, so failures
+> depend on code placement. TSW7_HC3A_V=0 of that file is not a fallback (`hc3_v0_gate_fail.txt`). Two builds with the
+> hc3 file from before V=1061 plus the later w4v / GDN conv epilogues and the tripwire (`hc3_fix_gates.txt`):
+> without the wait, every in-model gate is clean (180-request gate, guard 3 x 60, full GSM8K x 3 unguarded and x 3
+> guarded, mixed-length soak 6 x 60) but the static scan fails (interim configuration only); with the wait (the code on
+> this branch), the static scan passes and the 180-request gate had reached 77 of 180 requests clean when work stopped;
+> its remaining gates and the headline re-measure are not done. The last complete headline without hc3 V=1061 is
+> 244.2 / 239.5 tok/s.
 
 **Headline: 260.4 tok/s at 4K and 259.2 tok/s at 16K** (round-4 final set on the hardened build plus HC3_ROUTE,
 DRAFT_NORM_GEMV, the w4v single-pass epilogue and hc3 V=1061; 30 prompts per length, 3 servers, 180 requests without

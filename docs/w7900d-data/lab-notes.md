@@ -378,3 +378,7 @@ multi-prompt: runs/multi_prompt/)
   the wait in the asm the reordered kernel is clean (81 requests); with s_nop 0 in the same slots it trips at the first
   guarded step. Fix: the wait inside the asm (output unchanged). tools/w7900d/bench/scan_asm_trans_hazard.py counts
   unprotected inline-asm TRANS uses in a Triton cache (only hc3_kernel had any) and is part of every build's gates.
+- State when work stopped (hc3_fix_gates.txt): the build without the wait passed every in-model gate (about 8.7k
+  requests, 0 guard/tripwire lines) but fails the static scan; the build with the wait (this branch) passes the scan and
+  was 77 of 180 requests into its first gate, clean. Its remaining gates, the headline re-measure and the hc3 V=1061
+  return (with the wait, soak of at least 3 x 1319 GSM8K plus mixed lengths) are open.

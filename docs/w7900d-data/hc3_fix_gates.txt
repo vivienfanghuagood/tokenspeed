@@ -1,0 +1,28 @@
+# Gates of the two candidate builds after the hc3 TRANS-hazard root cause (answers per server; GSMFULL lines; guard/tripwire non-ok lines)
+## w46: pre-V=1061 hc3 file without the wait, w4v and GDN conv epilogues, tripwire
+w46n0-n1-g0.out answers 60 invalid 0
+w46n1-n1-g1.out answers 60 invalid 0
+w46n3-n1-g3.out answers 60 invalid 0
+w46g0-g1-g0.out answers 60 invalid 0
+w46g1-g1-g1.out answers 60 invalid 0
+w46g3-g1-g3.out answers 60 invalid 0
+w46s01-g1-g0.out answers 60 invalid 0
+w46s02-g1-g0.out answers 60 invalid 0
+w46s11-g1-g1.out answers 60 invalid 0
+w46s12-g1-g1.out answers 60 invalid 0
+w46s31-g1-g3.out answers 60 invalid 0
+w46s32-g1-g3.out answers 60 invalid 0
+GSMFULL 1271/1319 tokens 259844 truncated 0 errors 0
+GSMFULL 1266/1319 tokens 259796 truncated 1 errors 0
+GSMFULL 1264/1319 tokens 261265 truncated 3 errors 0
+GSMFULL 1267/1319 tokens 262967 truncated 2 errors 0
+GSMFULL 1270/1319 tokens 260778 truncated 0 errors 0
+GSMFULL 1269/1319 tokens 263502 truncated 1 errors 0
+guard/tripwire non-ok lines: 0
+static scan: TRANS_HAZARD files 450 unmitigated 249 -> FAIL
+## w48: w46 with the wait in the hc3 inline asm (stopped by the freeze during the 180-request gate)
+w48n0-n1-g0.out answers 30 invalid 0
+w48n1-n1-g1.out answers 30 invalid 0
+w48n3-n1-g3.out answers 17 invalid 0
+guard/tripwire non-ok lines: 0
+static scan: TRANS_HAZARD files 449 unmitigated 0 -> ok
