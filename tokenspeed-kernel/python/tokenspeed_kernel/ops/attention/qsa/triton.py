@@ -2827,6 +2827,322 @@ def _triton_qsa_sparse_attention_merge_kernel(
     )
 
 
+@triton.jit
+def _tsw7_lat_split4(x, N: tl.constexpr, DC: tl.constexpr):
+    # [N, 4 * DC] -> four [N, DC] column chunks (c0, c1, c2, c3); values unchanged.
+    y = tl.reshape(tl.permute(tl.reshape(x, [N, 4, DC]), [0, 2, 1]), [N, DC, 2, 2])
+    ev, od = tl.split(y)
+    c0, c2 = tl.split(ev)
+    c1, c3 = tl.split(od)
+    return c0, c1, c2, c3
+
+
+@triton.jit(do_not_specialize=["zero"])
+def _tsw7_lat_attn_kernel(
+    q,
+    k_cache,
+    v_cache,
+    selected_slots,
+    partial_out,
+    partial_lse,
+    scale_log2,
+    k_scale,
+    v_scale,
+    width,
+    num_splits,
+    stride_q_n,
+    stride_q_h,
+    stride_k_n,
+    stride_k_h,
+    stride_v_n,
+    stride_v_h,
+    stride_s_n,
+    TM,
+    as_p,
+    zero,
+    GROUP: tl.constexpr,
+    GROUP_PAD: tl.constexpr,
+    HEAD_DIM: tl.constexpr,
+    VALUE_DIM: tl.constexpr,
+    BLOCK_N: tl.constexpr,
+    ROWS_P2: tl.constexpr,
+    DC: tl.constexpr,
+):
+    # EXPERIMENT (TSW7_QSA_LAT=1): the split (bf16 KV, DCONF token mask, AS2 split rule) program of
+    # _triton_qsa_sparse_attention_kernel with the same arithmetic in the same order, laid out so that it does not
+    # spill and needs 4 KB of LDS instead of 32 KB (more programs in flight):
+    #  - Q.K^T is four DC-wide dots accumulated in place (the same 16-wide k-steps in the same order as one
+    #    HEAD_DIM-wide dot); Q chunks are re-read from L0 per key block (the (zero * block) * 16 term keeps the load
+    #    in the loop and 16-element aligned) instead of holding the whole Q operand in VGPRs,
+    #  - P.V is split by output columns into four accumulators (per-element arithmetic unchanged), V is one gather,
+    #  - the next key block's slot ids are loaded one block ahead, and the kept-row count is one vector load.
+    # With the same split count the partials are bitwise equal to the stock kernel's. HEAD_DIM == VALUE_DIM == 4*DC.
+    row = tl.program_id(0)
+    kv_head = tl.program_id(1)
+    split = tl.program_id(2)
+    rr = tl.arange(0, ROWS_P2)
+    tmv = tl.load(TM + rr, mask=rr < tl.num_programs(0), other=0).to(tl.int32)
+    if tl.sum(tl.where(rr == row, tmv, 0), 0) == 0:
+        return
+    live = tl.sum(tmv, 0)
+    want = tl.minimum(
+        tl.maximum(as_p // (tl.maximum(live, 1) * tl.num_programs(1)), 1), num_splits
+    )
+    split_len = tl.maximum(tl.cdiv(tl.cdiv(width, want), BLOCK_N), 2) * BLOCK_N
+    if split >= tl.cdiv(width, split_len):
+        return
+    heads = tl.arange(0, GROUP_PAD)
+    head_mask = heads < GROUP
+    q_heads = kv_head * GROUP + heads
+    dc = tl.arange(0, DC)
+    dfull = tl.arange(0, VALUE_DIM)
+    start = split * split_len
+    end = tl.minimum(start + split_len, width)
+    sbase = selected_slots + row.to(tl.int64) * stride_s_n
+    cols = start + tl.arange(0, BLOCK_N)
+    slots_n = tl.load(sbase + cols, mask=cols < end, other=-1)
+    qbase = (
+        q + row.to(tl.int64) * stride_q_n + q_heads[:, None] * stride_q_h + dc[None, :]
+    )
+    m_i = tl.full([GROUP_PAD], float("-inf"), tl.float32)
+    l_i = tl.zeros([GROUP_PAD], tl.float32)
+    a0 = tl.zeros([GROUP_PAD, DC], tl.float32)
+    a1 = tl.zeros([GROUP_PAD, DC], tl.float32)
+    a2 = tl.zeros([GROUP_PAD, DC], tl.float32)
+    a3 = tl.zeros([GROUP_PAD, DC], tl.float32)
+    for block_start in range(start, end, BLOCK_N):
+        slots = slots_n.to(tl.int64)
+        ncols = block_start + BLOCK_N + tl.arange(0, BLOCK_N)
+        slots_n = tl.load(sbase + ncols, mask=ncols < end, other=-1)
+        valid = slots > 0
+        # Slot 0 may hold NaN padding; slot 1 is the finite masked-read target.
+        slots = tl.where(valid, slots, 1)
+        kbase = (
+            k_cache + slots[:, None] * stride_k_n + kv_head * stride_k_h + dc[None, :]
+        )
+        zq = (zero * block_start) * 16
+        scores = tl.zeros([GROUP_PAD, BLOCK_N], tl.float32)
+        for c in tl.static_range(HEAD_DIM // DC):
+            qc = tl.load(qbase + c * DC + zq, mask=head_mask[:, None], other=0.0)
+            kc = tl.load(kbase + c * DC).to(qc.dtype)
+            scores = tl.dot(qc, tl.trans(kc), scores)
+        scores = scores * (scale_log2 * k_scale)
+        scores = tl.where(valid[None, :], scores, float("-inf"))
+        m_new = tl.maximum(m_i, tl.max(scores, axis=1))
+        m_safe = tl.where(m_new == float("-inf"), 0.0, m_new)
+        alpha = tl.exp2(m_i - m_safe)
+        p = tl.exp2(scores - m_safe[:, None])
+        l_i = l_i * alpha + tl.sum(p, axis=1)
+        pb = p.to(q.dtype.element_ty)
+        vfull = tl.load(
+            v_cache
+            + slots[:, None] * stride_v_n
+            + kv_head * stride_v_h
+            + dfull[None, :]
+        )
+        v0, v1, v2, v3 = _tsw7_lat_split4(vfull, BLOCK_N, DC)
+        a0 = a0 * alpha[:, None] + tl.dot(pb, v0.to(pb.dtype))
+        a1 = a1 * alpha[:, None] + tl.dot(pb, v1.to(pb.dtype))
+        a2 = a2 * alpha[:, None] + tl.dot(pb, v2.to(pb.dtype))
+        a3 = a3 * alpha[:, None] + tl.dot(pb, v3.to(pb.dtype))
+        m_i = m_new
+    f = (v_scale / tl.where(l_i > 0, l_i, 1.0))[:, None]
+    part = (
+        row.to(tl.int64) * GROUP * tl.num_programs(1) + q_heads
+    ) * num_splits + split
+    pp = partial_out + part[:, None] * VALUE_DIM + dc[None, :]
+    hm = head_mask[:, None]
+    tl.store(pp, a0 * f, mask=hm)
+    tl.store(pp + DC, a1 * f, mask=hm)
+    tl.store(pp + 2 * DC, a2 * f, mask=hm)
+    tl.store(pp + 3 * DC, a3 * f, mask=hm)
+    # Base-2 log-sum-exp; -inf marks a split without valid slots.
+    lse = tl.where(l_i > 0, m_i + tl.log2(l_i), float("-inf"))
+    tl.store(partial_lse + part, lse, mask=head_mask)
+
+
+@triton.jit
+def _tsw7_lat_merge_kernel(
+    partial_out,
+    partial_lse,
+    output,
+    num_splits,
+    stride_o_n,
+    stride_o_h,
+    TM,
+    GATE,
+    gs_n,
+    gs_h,
+    as_p,
+    width,
+    kv_heads,
+    nrows,
+    NUM_HEADS: tl.constexpr,
+    VALUE_DIM: tl.constexpr,
+    BLOCK_N: tl.constexpr,
+    ROWS_P2: tl.constexpr,
+    MAXS: tl.constexpr,
+    MAXS_P2: tl.constexpr,
+    HAS_GATE: tl.constexpr,
+):
+    # EXPERIMENT (TSW7_QSA_LAT=1): _triton_qsa_sparse_attention_merge_kernel (AS2 rule, DCONF zero rows, gate) with
+    # the kept-row count and the split LSEs as vector loads and the split loop unrolled over the grid's split count
+    # (masked) so the partial loads can all be in flight; same accumulation order, bitwise equal.
+    row = tl.program_id(0)
+    head = tl.program_id(1)
+    dv = tl.arange(0, VALUE_DIM)
+    rr = tl.arange(0, ROWS_P2)
+    tmv = tl.load(TM + rr, mask=rr < nrows, other=0).to(tl.int32)
+    if tl.sum(tl.where(rr == row, tmv, 0), 0) == 0:
+        tl.store(
+            output + row * stride_o_n + head * stride_o_h + dv,
+            tl.zeros([VALUE_DIM], tl.float32).to(output.dtype.element_ty),
+        )
+        return
+    live = tl.sum(tmv, 0)
+    want = tl.minimum(
+        tl.maximum(as_p // (tl.maximum(live, 1) * kv_heads), 1), num_splits
+    )
+    used = tl.cdiv(
+        width, tl.maximum(tl.cdiv(tl.cdiv(width, want), BLOCK_N), 2) * BLOCK_N
+    )
+    base = (row * NUM_HEADS + head) * num_splits
+    sp = tl.arange(0, MAXS_P2)
+    lse_all = tl.load(partial_lse + base + sp, mask=sp < used, other=float("-inf"))
+    lse_max = tl.max(lse_all, 0)
+    lse_max = tl.where(lse_max == float("-inf"), 0.0, lse_max)
+    total = 0.0
+    acc = tl.zeros([VALUE_DIM], tl.float32)
+    for i in tl.static_range(MAXS):
+        ok = i < used
+        # Splits without valid slots carry lse = -inf and weigh zero.
+        weight = tl.exp2(
+            tl.load(partial_lse + base + i, mask=ok, other=float("-inf")) - lse_max
+        )
+        part = tl.load(
+            partial_out + (base + i) * VALUE_DIM + dv, mask=ok & (dv >= 0), other=0.0
+        )
+        total = tl.where(ok, total + weight, total)
+        acc = tl.where(ok, acc + weight * part, acc)
+    acc = acc / tl.where(total > 0, total, 1.0)
+    if HAS_GATE:
+        # TSW7_QSA_GATE: the attention output gate (x *= sigmoid(gate)) on the rounded output, as sigmoid_mul does.
+        g = tl.load(GATE + row * gs_n + head * gs_h + dv).to(tl.float32)
+        acc = acc.to(output.dtype.element_ty).to(tl.float32) * tl.sigmoid(g)
+    tl.store(
+        output + row * stride_o_n + head * stride_o_h + dv,
+        acc.to(output.dtype.element_ty),
+    )
+
+
+def _tsw7_lat_attention(
+    q,
+    k_cache,
+    v_cache,
+    selected_slots,
+    output,
+    tm,
+    scale,
+    k_descale,
+    v_descale,
+    width,
+    num_splits0,
+    block_n,
+):
+    # EXPERIMENT (TSW7_QSA_LAT=1): split attention + merge with _tsw7_lat_*; split rule = TSW7_QSA_AS2 with
+    # P = TSW7_QSA_LAT_P (default 384). With P equal to TSW7_QSA_AS2 the output is bitwise equal to the stock path.
+    import os as _os
+
+    rows, num_heads, head_dim = q.shape
+    num_kv_heads = k_cache.shape[1]
+    value_dim = v_cache.shape[-1]
+    as_p = int(_os.environ.get("TSW7_QSA_LAT_P", "384") or 384)
+    split_len = (
+        max(
+            triton.cdiv(
+                triton.cdiv(width, max(as_p // num_kv_heads, num_splits0)), block_n
+            ),
+            2,
+        )
+        * block_n
+    )
+    num_splits = triton.cdiv(width, split_len)
+    partial_out = torch.empty(
+        (rows, num_heads, num_splits, value_dim), dtype=torch.float32, device=q.device
+    )
+    partial_lse = torch.empty(
+        (rows, num_heads, num_splits), dtype=torch.float32, device=q.device
+    )
+    rp2 = triton.next_power_of_2(rows)
+    _tsw7_lat_attn_kernel[(rows, num_kv_heads, num_splits)](
+        q,
+        k_cache,
+        v_cache,
+        selected_slots,
+        partial_out,
+        partial_lse,
+        scale * LOG2E,
+        k_descale,
+        v_descale,
+        width,
+        num_splits,
+        q.stride(0),
+        q.stride(1),
+        k_cache.stride(0),
+        k_cache.stride(1),
+        v_cache.stride(0),
+        v_cache.stride(1),
+        selected_slots.stride(0),
+        tm,
+        as_p,
+        0,
+        GROUP=num_heads // num_kv_heads,
+        GROUP_PAD=max(16, triton.next_power_of_2(num_heads // num_kv_heads)),
+        HEAD_DIM=head_dim,
+        VALUE_DIM=value_dim,
+        BLOCK_N=block_n,
+        ROWS_P2=rp2,
+        DC=head_dim // 4,
+        num_warps=4,
+        num_stages=1,
+    )
+    g = TSW7_PENDING_GATE.pop("g", None)
+    if g is not None and not (
+        g.dim() == 3
+        and tuple(g.shape) == (rows, num_heads, value_dim)
+        and g.stride(-1) == 1
+    ):
+        g = None
+    if g is not None:
+        TSW7_PENDING_GATE["done"] = True
+    _tsw7_lat_merge_kernel[(rows, num_heads)](
+        partial_out,
+        partial_lse,
+        output,
+        num_splits,
+        output.stride(0),
+        output.stride(1),
+        tm,
+        g,
+        g.stride(0) if g is not None else 0,
+        g.stride(1) if g is not None else 0,
+        as_p,
+        width,
+        num_kv_heads,
+        rows,
+        NUM_HEADS=num_heads,
+        VALUE_DIM=value_dim,
+        BLOCK_N=block_n,
+        ROWS_P2=rp2,
+        MAXS=num_splits,
+        MAXS_P2=triton.next_power_of_2(num_splits),
+        HAS_GATE=g is not None,
+        num_warps=2,
+        num_stages=1,
+    )
+    return output
+
+
 _TSW7_MERGE_CNT: dict = {}
 
 
@@ -2930,6 +3246,7 @@ def triton_qsa_sparse_attention(
         and num_splits > 1
         and _os.environ.get("TSW7_QSA_LASTMERGE") != "1"
     )
+    _tsw7_ns0 = num_splits  # TSW7_QSA_LAT: base split count before the AS2 grid
     if _tsw7_as2:
         # Grid for the largest split count (one kept row); the kernel picks this step's count.
         split_len = (
@@ -2996,6 +3313,34 @@ def triton_qsa_sparse_attention(
     if _tsw7_fp8:
         k_cache = k_cache.view(torch.uint8)
         v_cache = v_cache.view(torch.uint8)
+    if (
+        _os.environ.get("TSW7_QSA_LAT") == "1"
+        and _tsw7_as2
+        and not fp4
+        and not _tsw7_fp8
+        and q.dtype == torch.bfloat16
+        and k_cache.dtype == torch.bfloat16
+        and v_cache.dtype == torch.bfloat16
+        and head_dim == value_dim
+        and head_dim % 64 == 0
+        and triton.next_power_of_2(head_dim) == head_dim
+        and group <= 16
+    ):
+        # EXPERIMENT (TSW7_QSA_LAT=1): same split attention, shorter latency chain and more splits (see the kernel).
+        return _tsw7_lat_attention(
+            q,
+            k_cache,
+            v_cache,
+            selected_slots,
+            output,
+            _tsw7_tm,
+            scale,
+            k_descale,
+            v_descale,
+            width,
+            _tsw7_ns0,
+            _bn,
+        )
     _tsw7_lm = use_split and _os.environ.get("TSW7_QSA_LASTMERGE") == "1"
     _tsw7_g = None
     _tsw7_cnt = None

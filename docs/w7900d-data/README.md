@@ -103,7 +103,7 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
 - `runs/w4v_epi.tsv`: a = previous build, b = + w4v layout 1 for N=2048 and the single-pass epilogue (8 vs 8);
   `runs/hc3v1061.tsv`: a = that build, b = + hc3 V=1061 (8 vs 8). `runs/gsmfull_w33.jsonl` / `gsmfull_w38.jsonl`:
   per-problem full GSM8K results (`tools/w7900d/bench/gsm_full.py`, one request at a time) of the base and the final
-  build. In `runs/answers/hard30.tsv`, k = the withdrawn V=1061 build, x = the pre-V=1061 hc3 + TRANS-use wait build (`runs/gsmfull_w48f*.jsonl`), y = the current headline build (hc3 V=1061 + wait; `runs/gsmfull_w50f*.jsonl`); `runs/answers/upstream_base.tsv`: upstream code with only the platform fix (table `answers_upstream_base.md`).
+  build. In `runs/answers/hard30.tsv`, k = the withdrawn V=1061 build, x = the pre-V=1061 hc3 + TRANS-use wait build (`runs/gsmfull_w48f*.jsonl`), y = the current headline build (hc3 V=1061 + wait; `runs/gsmfull_w50f*.jsonl`); `runs/qsa_lat.tsv`, `runs/qsa_lat_b.tsv`: QSA_LAT A/B (GPU 2; GPUs 0/1); `runs/gsmfull_w51*.jsonl`, `gsmfull_w50f4.jsonl`: its GSM8K runs and the base's 4th; `runs/answers/upstream_base.tsv`: upstream code with only the platform fix (table `answers_upstream_base.md`).
 - `runs/gdn_conv_epi.tsv`: a = that build, b = + the GDN in_proj conv epilogue in one LDS window (8 vs 8);
   `gdn_conv_epi_check.txt`: its isolated bitwise check and timing. `runs/gsmfull_w40r0..2.jsonl`: three full GSM8K runs
   of that build (3 GPUs); `gsm_w40f1_event.txt`: the degenerate request of the first (aborted) run;

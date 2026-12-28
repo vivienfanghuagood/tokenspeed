@@ -280,6 +280,20 @@ LEVERS = [
         "b",
         "rejected (invalid tokens in full GSM8K; w4v_pipe_trip.txt)",
     ),
+    (
+        "QSA_LAT: QSA split attention with fewer dependent loads, merge vectorized (P=384; <= 2 bf16 ulp), GPU 2",
+        "qsa_lat",
+        "a",
+        "b",
+        "kept (with qsa_lat_b; gate 180, guard 3x60, full GSM8K x4 vs x4 sign test p 0.62)",
+    ),
+    (
+        "QSA_LAT, second A/B on GPUs 0/1",
+        "qsa_lat_b",
+        "a",
+        "b",
+        "kept (see qsa_lat)",
+    ),
 ]
 
 

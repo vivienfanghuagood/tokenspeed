@@ -392,3 +392,7 @@ multi-prompt: runs/multi_prompt/)
 - Upstream code at the fork base with only the platform commit, every TSW7 switch off, 3 servers x 30 x 2:
   27.9 / 28.0 tok/s, 0 refusals, retrieval 90/90 (answers/upstream_base.tsv). The 61.2 / 62.3 "upstream path" row is
   this branch's runtime with every switch off, not upstream code.
+- QSA_LAT on the headline build: ABBA GPU 2 8.570 -> 8.511 ms (t 3.6), GPUs 0/1 8.512 -> 8.451 ms (t 5.0); scan 0,
+  gate 180, guard 3 x 60, soak 4 x 60, full GSM8K 1269 / 1266 / 1262 / 1272 vs the base 1273 / 1265 / 1273 / 1267
+  (sign test p 0.62; one single pair at p 0.05 is within the base's own run-to-run pairs, down to p 0.15). Adopted;
+  no new headline (about 0.7% of the step).

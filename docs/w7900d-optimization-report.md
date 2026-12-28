@@ -679,6 +679,14 @@ round-2 final 289/289/288/289. Retrieval passes in every run.
   request, its last tokens and the flag set, so a recurrence leaves evidence. No GPU work; step period 8.519 -> 8.513 ms
   (`tripwire`, 8 vs 8, no cost); both triggers fire in a smoke with lowered thresholds (`tripwire_check.txt`).
 
+- **QSA_LAT** (`TSW7_QSA_LAT=1`): the QSA split-attention kernel issues fewer dependent loads (Q.K^T as four 64-wide
+  dots in place, V gathered once, the next block's slot ids prefetched, the kept-row count read once), the merge is
+  vectorized in the same accumulation order, and the split budget is 384 (`TSW7_QSA_LAT_P`). The old kernel spilled
+  44 VGPRs; this one uses 229 with no spill. Outputs are within 2 bf16 ulp of the previous path (bitwise at 1-2 kept
+  rows; bitwise at every row count with P=192, which saves nothing). Step period 8.570 -> 8.511 ms on GPU 2 (`qsa_lat`,
+  8 vs 8, t 3.6) and 8.512 -> 8.451 ms on GPUs 0/1 (`qsa_lat_b`, 8 vs 8, t 5.0); gate 180, guard 3 x 60, mixed soak
+  4 x 60 clean; full GSM8K 4 runs against 4 runs of the previous build, per-problem sign test p 0.62 (`gsm_round4.txt`).
+
 ### Benchmark composition
 
 The original benchmark sends two different frozen prompts per length (seeds 0 and 1; neither is served from the prefix
