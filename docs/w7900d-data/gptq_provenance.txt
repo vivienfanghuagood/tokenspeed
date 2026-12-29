@@ -1,0 +1,6 @@
+# GPTQ int4 decode copies of the 80 output-side dense weights (tools/w7900d/gptq: gen_calib.py, calib.sh, gptq_w4.py).
+calibration source: Salesforce/wikitext wikitext-2-raw-v1 train parquet
+calibration seed 20261229 texts 96 chars each 9000 (articles longer than 6000 chars)
+calibration prompt tokens 190537
+calibration file sha256 b79efd52c2e95f072b2f165b76cd3b2353ead8507d11f87e5c2f097df7c9f2f2
+artefact (int4 weights + scales) sha256 a974a981049319804e794698e82da6b55454d19fb7f38756ba9b12b1865fd7ea

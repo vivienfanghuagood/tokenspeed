@@ -1,0 +1,23 @@
+# Int4 decode GEMVs on real output-side weights of the checkpoint (bisect w4v_acc.py, w57 kernels): relative error of each kernel against the fp32 product with the same dequantized int4 weight (vs-int4-ref) and against the bf16 weight (vs-bf16); int4-quant-only = fp32 product with the dequantized int4 weight vs the bf16 weight; w8 = the int8 GEMV on int8 weights; nondet = runs out of 200 that differ bitwise from the first. Activations: 8 random rows, scale 1 and 8. The shared-expert down_proj (2048x512) has no w4v path.
+0.linear_attn.out_proj.weight              [2048x4096] x*1.0 w4v   vs-int4-ref 1.64e-03 vs-bf16 8.37e-02 int4-quant-only 8.37e-02 nondet 0/200
+0.linear_attn.out_proj.weight              [2048x4096] x*1.0 w4a8  vs-int4-ref 5.61e-03 vs-bf16 8.39e-02 int4-quant-only 8.37e-02 nondet 0/200
+0.linear_attn.out_proj.weight              [2048x4096] x*1.0 w8    vs-int4-ref 8.42e-02 vs-bf16 6.94e-03 int4-quant-only 8.37e-02 nondet 0/200
+0.linear_attn.out_proj.weight              [2048x4096] x*8.0 w4v   vs-int4-ref 1.66e-03 vs-bf16 8.41e-02 int4-quant-only 8.41e-02 nondet 0/200
+0.linear_attn.out_proj.weight              [2048x4096] x*8.0 w4a8  vs-int4-ref 5.53e-03 vs-bf16 8.42e-02 int4-quant-only 8.41e-02 nondet 0/200
+0.linear_attn.out_proj.weight              [2048x4096] x*8.0 w8    vs-int4-ref 8.46e-02 vs-bf16 6.98e-03 int4-quant-only 8.41e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*1.0 w4v   vs-int4-ref 1.67e-03 vs-bf16 8.15e-02 int4-quant-only 8.15e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*1.0 w4a8  vs-int4-ref 5.60e-03 vs-bf16 8.17e-02 int4-quant-only 8.15e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*1.0 w8    vs-int4-ref 8.21e-02 vs-bf16 6.58e-03 int4-quant-only 8.15e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*8.0 w4v   vs-int4-ref 1.65e-03 vs-bf16 8.03e-02 int4-quant-only 8.03e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*8.0 w4a8  vs-int4-ref 5.61e-03 vs-bf16 8.06e-02 int4-quant-only 8.03e-02 nondet 0/200
+3.self_attn.o_proj.weight                  [2048x4096] x*8.0 w8    vs-int4-ref 8.08e-02 vs-bf16 6.55e-03 int4-quant-only 8.03e-02 nondet 0/200
+0.mlp.shared_expert.down_proj.weight       [2048x512] x*1.0 w4a8  vs-int4-ref 5.41e-03 vs-bf16 8.78e-02 int4-quant-only 8.77e-02 nondet 0/200
+0.mlp.shared_expert.down_proj.weight       [2048x512] x*1.0 w8    vs-int4-ref 8.81e-02 vs-bf16 7.63e-03 int4-quant-only 8.77e-02 nondet 0/200
+0.mlp.shared_expert.down_proj.weight       [2048x512] x*8.0 w4a8  vs-int4-ref 5.72e-03 vs-bf16 8.48e-02 int4-quant-only 8.47e-02 nondet 0/200
+0.mlp.shared_expert.down_proj.weight       [2048x512] x*8.0 w8    vs-int4-ref 8.53e-02 vs-bf16 7.63e-03 int4-quant-only 8.47e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*1.0 w4v   vs-int4-ref 1.65e-03 vs-bf16 7.57e-02 int4-quant-only 7.57e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*1.0 w4a8  vs-int4-ref 5.45e-03 vs-bf16 7.60e-02 int4-quant-only 7.57e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*1.0 w8    vs-int4-ref 7.62e-02 vs-bf16 5.92e-03 int4-quant-only 7.57e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*8.0 w4v   vs-int4-ref 1.67e-03 vs-bf16 7.72e-02 int4-quant-only 7.72e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*8.0 w4a8  vs-int4-ref 5.75e-03 vs-bf16 7.74e-02 int4-quant-only 7.72e-02 nondet 0/200
+20.linear_attn.out_proj.weight             [2048x4096] x*8.0 w8    vs-int4-ref 7.76e-02 vs-bf16 5.98e-03 int4-quant-only 7.72e-02 nondet 0/200

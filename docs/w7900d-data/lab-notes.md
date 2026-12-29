@@ -375,7 +375,7 @@ multi-prompt: runs/multi_prompt/)
   next few VALUs without s_waitcnt_depctr va_vdst(0), which gfx11 requires after a TRANS op (LLVM adds it only for the
   TRANS ops it emits). Whether a row goes bad depends only on code placement: the pre-V=1061 file is clean in the model
   with the same unprotected sites, and an 11-line phase-A load reordering of it trips within about 20 requests. With
-  the wait in the asm the reordered kernel is clean (81 requests); with s_nop 0 in the same slots it trips at the first
+  the wait in the asm the reordered kernel is clean (two server runs, 37 and 34 answered requests); with s_nop 0 in the same slots it trips at the first
   guarded step. Fix: the wait inside the asm (output unchanged). tools/w7900d/bench/scan_asm_trans_hazard.py counts
   unprotected inline-asm TRANS uses in a Triton cache (only hc3_kernel had any) and is part of every build's gates.
 - State when work stopped (hc3_fix_gates.txt): the build without the wait passed every in-model gate (about 8.7k
@@ -410,3 +410,56 @@ multi-prompt: runs/multi_prompt/)
 - Refusal repeat test, 10 fresh starts per config, prefix cache flushed: upstream refuses 16K seed 29 in 10/10 (0/10
   on 4K seeds 1/19 and 16K seed 22); the TOPK_TRITON prefill fix alone refuses 4K seed 19 and 16K seed 29 10/10; with
   MOE_PF 0/10 on all four. Widened test on the final stacked build running.
+
+## Prefill kernels, MoE decode limits and open items (transcribed from the kernel work logs; bench numbers are microbenchmarks)
+- Peaks used for prefill floors: WMMA 96 CU x 2 SIMD x 256 FLOP/clk x 1.76 GHz = 86.5 TFLOPS for bf16/fp16 and also
+  int8 (`v_wmma_i32_16x16x16_iu8` runs at the bf16 rate on gfx1100); DRAM 860 GB/s. Prefill is GPU-bound: 4K forward
+  1613.6 ms span, 1598.8 ms busy, 14.9 ms idle (`prefill_profile_4k.txt`). The routed-MoE prefill kernels ran at 8-9
+  TFLOPS on a persistent grid of `multi_processor_count` = 48 programs (gfx1100 reports WGPs, not its 96 CUs).
+- MoE prefill kernel (TSW7_MOE_PF, W4A16): per layer, real routing, 4K chunk 15.7-16.3 ms (W4A4, grid 384) -> 4.50-4.63
+  ms; 8K chunk 28.4-28.7 -> 8.05-8.13 ms. gate/up alone ~50 TF/s at 4K and ~58 TF/s at 8K. Tile = 64 routed tokens x
+  (64 gate + 64 up) weight rows; the MXFP4 tile is decoded to BF16 once per CTA and reused by all 64 tokens through LDS.
+  Decode: E2M1 x 2^(s-127) is exact in BF16 for 2 <= s <= 252 (checked per layer once; all 40 layers pass); one
+  inline-asm block turns a word of 8 codes into 4 words of BF16 pairs with 18 VALU ops (4 v_perm_b32 table lookups, the
+  sign to bit 15, 8 v_perm_b32 byte interleaves). The first, integer decoder cost ~25% of gate/up time (no-decode probe
+  2.50 vs 3.43 ms) because WMMA and VALU share the issue port. Exhaustive decoder test: 128,512 / 128,512 code x scale
+  pairs bit-equal to an FP64 reference; no TRANS ops in the asm. Numerics on recorded inputs vs an FP32 reference:
+  rel-RMS 2.3-3.1e-3 (new) vs 0.11-0.22 (old W4A4). Each route's output row goes to its own slot and the 8 routes are
+  summed in a fixed order (no atomics), so outputs are bitwise identical run to run. gate/up 252 VGPRs, down 185, no
+  spills. Token tile 128 (as in Strata) spilled or lost 10-30% in Triton.
+- QSA prefill (TSW7_QSA_PF): the stock kernel ran one program per (query row, KV head), each gathering its own 2051
+  slots, with 8 of 16 WMMA rows used and 120 VGPRs spilled. The new path builds, per tile of 4 consecutive queries, the
+  ascending union of their selected blocks with a membership word per block, then runs 32 WMMA rows (4 queries x 8
+  heads) over the union, so each K/V row is gathered once per tile; 238 VGPRs, no spills. Per layer: 4K 15.2-15.6 ->
+  4.6-5.1 ms; 16K chunk 1 34.3-34.8 -> 12.7-14.1 ms; chunk 2 37.6-39.8 -> 19.2-22.3 ms. Selection check: 0 of 61,440
+  recorded rows differ; output vs the stock kernel rel_fro 6.4e-4 to 8.7e-4, and never further from fp32 than the stock
+  kernel. About 60% of the new kernel is still the K/V gather.
+- GDN prefill (TSW7_GDN_PF): three Triton kernels per layer instead of FLA's chain (l2norm; a prep kernel per (64-token
+  chunk, key head) that computes kk^T, qk^T, the in-chunk gate cumsum and T = (I + A)^-1 by block doubling on WMMA; a
+  scan kernel per (sequence, value head, 32 value columns) that keeps the FP32 state in registers across all chunks and
+  never writes per-chunk state). Per layer 3.65 -> 1.15 ms at 4K and 9.29 -> 2.38 ms per 8K chunk. Output and final
+  state are as close to a sequential FP32 reference as the old kernels or closer. prep 247 VGPRs, scan 216, no spills.
+- Device-sized grids (all launches reached in production): apart from the MoE prefill grid, only
+  `_zero_page_groups_kernel` gains from a larger grid (-0.19 ms of 4K TTFT at 8x); decode has no device-sized grid that
+  costs time.
+- MoE decode limits (40 recorded decode windows, cold): production kernels 65.9 us/layer in the production compiler
+  environment against a 44.4 us read floor (745 GB/s for 33 MB). About 9 us per kernel is exposed FP4 decode on the VALU:
+  `v_perm_b32` ~1.28 ns and `v_dot4_i32_iu8` ~1.1 ns per wave instruction against 0.45 ns for a plain VALU op. Best
+  variant (TSW7_MOE_DF, persistent gate_up, bitwise equal): step period -0.018 +- 0.017 ms (8 vs 8), parked. A one-launch
+  gate_up -> down (per-token counters, no fp32 atomics, bitwise equal) is 4.3 us/layer faster without the compiler
+  patches but 11.6 us/layer slower with them: TSW7_CODEWARM puts a prologue in every CTA (one s_load per 128 B of the
+  kernel's 27.6 KB text, 2,176 CTAs), +0.5-0.6 ms/step in the model. A warm per CU instead of per CTA would recover the
+  fused kernel's gain (estimate -4.3 us/layer, ~0.17 ms/step).
+- Drafter taps (side finding of the acceptance crossover): 16 of the 30 16K prompts prefill as 1792 + 8192 + 6400; for
+  those 1792-row first chunks the tap block handed to the drafter differs between two runs of the same code in 9/16
+  prompts (rel-RMS 0.81-0.83), while the target's KV and state are bitwise reproducible. Those rows are outside the
+  drafter's 2048-token window for 16K prompts; giving the drafter no context at all costs 8.2% acceptance
+  (`accept_crossover.md`, mZ vs m).
+- Startup guard record on the eager path: guarded servers occasionally log one record during the startup capture
+  ladder (eager DECODE at bs 3, one logits row flagged nonfinite, 0 bad slots). It reproduces on the build before the
+  prefill work. A reproducer that repeats the capture ladder hit it once in 10,080 eager multi-row steps; the logits
+  re-read after a device synchronize were finite and equal to the other rows. All user decode steps at bs 1-4 replay a
+  graph. A fix is being prepared.
+- Inline-asm TRANS sites outside hc3 (from the hc3 bisect): `v_rcp_f32` in inline asm in `ops/gfx1250/mhc.py` and in three
+  gfx950 files (`ops/gfx950/mhc.py`, `ops/gfx950/attention/kda/prefill.py`, `ops/gfx950/monokernel/deepseek_v41/seam.py`);
+  not patched here.

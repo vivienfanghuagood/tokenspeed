@@ -1,0 +1,181 @@
+run	arm	gpu	n	seed	decode	tok_per_chunk	refusal	retrieval	head64	opening
+w61n0-n1-g0	n	0	16384	0	239.7	2.188	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	1	288.8	2.783	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	10	266.0	2.535	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	11	253.1	2.370	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	12	269.9	2.510	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	13	269.5	2.560	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	14	215.3	1.969	0	pass	61cd7f46fc5f	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n**Compr
+w61n0-n1-g0	n	0	16384	15	263.4	2.485	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	16	261.2	2.438	0	pass	d216173a90ce	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	16384	17	250.4	2.306	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	18	268.6	2.560	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	19	230.1	2.116	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	16384	2	260.2	2.438	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	20	305.6	2.943	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	21	246.4	2.246	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	22	280.0	2.695	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	23	220.8	2.032	0	pass	27a1f25cba18	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	24	222.3	2.048	0	pass	5abe51f351a4	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	16384	25	280.1	2.667	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	26	227.8	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	27	261.8	2.415	0	pass	69f78937d8d5	The three audit reference numbers in order are:\n\n1. **ALPHA-7391** (Record 0)\n2.
+w61n0-n1-g0	n	0	16384	28	280.6	2.667	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	29	237.4	2.169	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	3	264.7	2.510	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	4	263.5	2.462	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	16384	5	250.0	2.306	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	16384	6	224.4	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n0-n1-g0	n	0	16384	7	228.1	2.081	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	16384	8	227.5	2.081	0	pass	5deb917a55c4	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n# Compr
+w61n0-n1-g0	n	0	16384	9	227.1	2.081	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	4096	0	264.1	2.415	0	pass	7700a0886047	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	4096	1	284.1	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	10	278.4	2.535	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	11	305.2	2.876	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	12	297.9	2.783	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	13	259.3	2.393	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	14	270.1	2.485	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n0-n1-g0	n	0	4096	15	290.2	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	16	259.0	2.415	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	17	274.1	2.510	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n0-n1-g0	n	0	4096	18	262.5	2.438	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	19	271.6	2.535	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	2	226.6	2.032	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	4096	20	281.3	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	21	272.7	2.535	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n0-n1-g0	n	0	4096	22	256.6	2.327	0	pass	28440c3d9b58	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n0-n1-g0	n	0	4096	23	250.1	2.265	0	pass	fabcee787cc1	I've read all the records. Here are the three audit reference numbers in order:\n
+w61n0-n1-g0	n	0	4096	24	244.7	2.226	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n0-n1-g0	n	0	4096	25	291.2	2.695	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	26	273.6	2.510	0	pass	9f6e77f5105d	I've read all the records. Here are the three audit reference numbers found:\n\n1.
+w61n0-n1-g0	n	0	4096	27	293.2	2.723	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	28	245.3	2.207	0	pass	87c0e3f9bdb6	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n0-n1-g0	n	0	4096	29	235.1	2.133	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n0-n1-g0	n	0	4096	3	264.6	2.438	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	4	282.5	2.586	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	5	256.6	2.349	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	6	260.2	2.393	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	7	240.4	2.207	0	pass	82d522aa0be1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n0-n1-g0	n	0	4096	8	279.5	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n0-n1-g0	n	0	4096	9	241.0	2.169	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n1-n1-g1	n	1	16384	0	240.1	2.188	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	1	290.4	2.783	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	10	266.8	2.535	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	11	253.6	2.370	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	12	270.1	2.510	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	13	270.8	2.560	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	14	215.5	1.969	0	pass	61cd7f46fc5f	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n**Compr
+w61n1-n1-g1	n	1	16384	15	263.8	2.485	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	16	261.5	2.438	0	pass	d216173a90ce	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	16384	17	250.6	2.306	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	18	266.6	2.560	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	19	232.4	2.116	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	16384	2	261.0	2.438	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	20	306.0	2.943	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	21	247.1	2.246	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	22	280.5	2.695	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	23	221.2	2.032	0	pass	27a1f25cba18	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	24	222.8	2.048	0	pass	5abe51f351a4	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	16384	25	280.7	2.667	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	26	228.5	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	27	262.8	2.415	0	pass	69f78937d8d5	The three audit reference numbers in order are:\n\n1. **ALPHA-7391** (Record 0)\n2.
+w61n1-n1-g1	n	1	16384	28	281.5	2.667	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	29	204.1	2.169	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	3	265.5	2.510	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	4	264.5	2.462	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	16384	5	250.5	2.306	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	16384	6	224.9	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n1-n1-g1	n	1	16384	7	228.9	2.081	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	16384	8	228.1	2.081	0	pass	5deb917a55c4	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n# Compr
+w61n1-n1-g1	n	1	16384	9	226.9	2.081	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	4096	0	264.2	2.415	0	pass	7700a0886047	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	4096	1	284.8	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	10	278.8	2.535	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	11	306.6	2.876	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	12	298.6	2.783	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	13	260.0	2.393	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	14	270.0	2.485	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n1-n1-g1	n	1	4096	15	290.8	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	16	260.3	2.415	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	17	274.8	2.510	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n1-n1-g1	n	1	4096	18	262.6	2.438	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	19	271.1	2.535	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	2	226.9	2.032	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	4096	20	281.2	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	21	273.2	2.535	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n1-n1-g1	n	1	4096	22	256.9	2.327	0	pass	28440c3d9b58	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n1-n1-g1	n	1	4096	23	250.3	2.265	0	pass	fabcee787cc1	I've read all the records. Here are the three audit reference numbers in order:\n
+w61n1-n1-g1	n	1	4096	24	245.6	2.226	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n1-n1-g1	n	1	4096	25	291.7	2.695	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	26	274.7	2.510	0	pass	9f6e77f5105d	I've read all the records. Here are the three audit reference numbers found:\n\n1.
+w61n1-n1-g1	n	1	4096	27	293.3	2.723	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	28	246.3	2.207	0	pass	87c0e3f9bdb6	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n1-n1-g1	n	1	4096	29	235.0	2.133	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n1-n1-g1	n	1	4096	3	265.7	2.438	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	4	273.3	2.586	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	5	257.1	2.349	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	6	260.7	2.393	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	7	243.8	2.207	0	pass	82d522aa0be1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n1-n1-g1	n	1	4096	8	280.0	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n1-n1-g1	n	1	4096	9	241.5	2.169	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n3-n1-g3	n	3	16384	0	239.5	2.188	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	1	289.4	2.783	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	10	266.2	2.535	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	11	253.2	2.370	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	12	270.4	2.510	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	13	269.9	2.560	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	14	215.5	1.969	0	pass	61cd7f46fc5f	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n**Compr
+w61n3-n1-g3	n	3	16384	15	263.3	2.485	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	16	261.6	2.438	0	pass	d216173a90ce	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	16384	17	250.6	2.306	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	18	269.2	2.560	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	19	230.0	2.116	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	16384	2	260.6	2.438	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	20	305.6	2.943	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	21	246.1	2.246	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	22	279.9	2.695	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	23	221.1	2.032	0	pass	27a1f25cba18	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	24	223.1	2.048	0	pass	5abe51f351a4	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	16384	25	280.3	2.667	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	26	227.9	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	27	262.2	2.415	0	pass	69f78937d8d5	The three audit reference numbers in order are:\n\n1. **ALPHA-7391** (Record 0)\n2.
+w61n3-n1-g3	n	3	16384	28	281.3	2.667	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	29	237.9	2.169	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	3	264.9	2.510	0	pass	b118154b65be	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	4	263.9	2.462	0	pass	5a6ed4275279	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	16384	5	249.9	2.306	0	pass	f3c0a79127b1	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	16384	6	224.4	2.065	0	pass	a669ba15130a	**Three Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n
+w61n3-n1-g3	n	3	16384	7	228.4	2.081	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	16384	8	227.9	2.081	0	pass	5deb917a55c4	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n# Compr
+w61n3-n1-g3	n	3	16384	9	226.7	2.081	0	pass	ef47c22c8a17	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	4096	0	264.7	2.415	0	pass	7700a0886047	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	4096	1	285.3	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	10	279.2	2.535	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	11	306.7	2.876	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	12	298.6	2.783	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	13	260.0	2.393	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	14	270.2	2.485	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n3-n1-g3	n	3	4096	15	290.6	2.667	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	16	259.4	2.415	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	17	274.8	2.510	0	pass	6583a518c585	## Audit Reference Numbers\n\n1. **ALPHA-7391** (Record 0)\n2. **BRAVO-2846** (Reco
+w61n3-n1-g3	n	3	4096	18	262.7	2.438	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	19	271.5	2.535	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	2	226.7	2.032	0	pass	50ece824b0b1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	4096	20	281.5	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	21	273.0	2.535	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n3-n1-g3	n	3	4096	22	256.6	2.327	0	pass	28440c3d9b58	Here are the three audit reference numbers found in the records:\n\n1.  **ALPHA-73
+w61n3-n1-g3	n	3	4096	23	250.2	2.265	0	pass	fabcee787cc1	I've read all the records. Here are the three audit reference numbers in order:\n
+w61n3-n1-g3	n	3	4096	24	245.2	2.226	0	pass	8791d3133b0d	**Three Audit Reference Numbers in Order:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHAR
+w61n3-n1-g3	n	3	4096	25	291.4	2.695	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	26	273.9	2.510	0	pass	9f6e77f5105d	I've read all the records. Here are the three audit reference numbers found:\n\n1.
+w61n3-n1-g3	n	3	4096	27	292.0	2.723	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	28	245.4	2.207	0	pass	87c0e3f9bdb6	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n3-n1-g3	n	3	4096	29	235.3	2.133	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp
+w61n3-n1-g3	n	3	4096	3	265.6	2.438	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	4	282.7	2.586	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	5	257.1	2.349	0	pass	8b4c296ca8a4	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	6	260.5	2.393	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	7	242.9	2.207	0	pass	82d522aa0be1	**Audit Reference Numbers:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n
+w61n3-n1-g3	n	3	4096	8	280.6	2.612	0	pass	3b14bcbd430d	Here are the three audit reference numbers found in the records, listed in order
+w61n3-n1-g3	n	3	4096	9	241.2	2.169	0	pass	5eb0ff7ce765	**Audit References:**\n\n1. ALPHA-7391\n2. BRAVO-2846\n3. CHARLIE-6158\n\n---\n\n## Comp

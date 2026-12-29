@@ -1,0 +1,20 @@
+# Same prompt x20 in one server (ledger 4K prompts, greedy, DFlash2 on unless SPEC=0): distinct outputs per prompt. rep.sh, bisect directory.
+# r_base / r_specoff / r_hc3off: the w57 tree with the flag set shown (DROP = switches removed); r_w61: the final candidate.
+== r_specoff SPEC=0 DROP=
+ledger-n4096-r3.json reps 20 distinct 16 counts [1, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1] first-divergence-char 50
+ledger-n4096-r4.json reps 20 distinct 18 counts [1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] first-divergence-char 50
+ledger-n4096-r5.json reps 20 distinct 17 counts [1, 2, 1, 2, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] first-divergence-char 6
+== r_base SPEC=1 DROP=
+ledger-n4096-r3.json reps 20 distinct 17 counts [3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] first-divergence-char 395
+ledger-n4096-r4.json reps 20 distinct 15 counts [1, 3, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1] first-divergence-char 50
+ledger-n4096-r5.json reps 20 distinct 17 counts [1, 1, 2, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1] first-divergence-char 6
+== r_hc3off SPEC=1 DROP=TSW7_HC3 TSW7_HC3_TM TSW7_HC3_GS TSW7_HC3_CKRB TSW7_HC3_ROUTE TSW7_TAP_HC3
+ledger-n4096-r3.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r4.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r5.json reps 20 distinct 1 counts [20] first-divergence-char -1
+== r_w61 SPEC=1 DROP=
+ledger-n4096-r1.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r2.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r3.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r4.json reps 20 distinct 1 counts [20] first-divergence-char -1
+ledger-n4096-r5.json reps 20 distinct 1 counts [20] first-divergence-char -1

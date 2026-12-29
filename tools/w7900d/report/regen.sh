@@ -43,6 +43,10 @@ python3 "$here/answers_table.py" "$data/runs/answers/hard30.tsv" u u="this branc
   x="pre-V=1061 hc3 + TRANS-use wait + w4v and GDN conv epilogues (all gates)" \
   y="hc3 V=1061 + TRANS-use wait + w4v and GDN conv epilogues (all gates)" >"$data/answers_hard30.md"
 python3 "$here/answers_table.py" "$data/runs/answers/upstream_base.tsv" u u="upstream code with only the gfx1100 platform fix" >"$data/answers_upstream_base.md"
+python3 "$here/answers_table.py" "$data/runs/answers/final.tsv" n n="final candidate" >"$data/answers_final.md"
 python3 "$here/engines.py" "$data/other_engines_same_card.tsv" >"$data/other_engines.md"
 python3 "$here/tech_tables.py" "$data" >/dev/null
+python3 "$here/collect_competitors_divset.py" "$data/competitors/divset_headline_src.tsv" \
+  "$data/competitors/divset_arms.tsv" >"$data/competitors/divset.tsv"
+python3 "$here/final_tables.py" "$data"
 python3 "$here/figures.py" "$data" >/dev/null

@@ -1,0 +1,14 @@
+# hc3 TRANS-hazard bisect (GPU 2, guard on, TSW7_HC3A_V=0, flags_best). One server start per row, 30-prompt set at 4K/16K.
+# finished = ts_request_finished lines in the server log (includes the client warm-up requests); answered = per-request files of the client;
+# nonok = TSW7_GUARD/TSW7_TRIPWIRE lines that are not ok; first_trip = decode step of the first non-ok guard line; first_bad = first hc3 mixed output flagged.
+step	finished	answered	nonok	first_trip	first_bad
+bs01	40	36	0	-	-
+bs02	19	14	6	1776	hc54.mixed=0x4
+bs03	42	37	0	-	-
+bs03r	42	34	0	-	-
+bs03c	0	0	7	1	hc38.mixed=0x40
+bs04n0	48	43	0	-	-
+bs04n0r	42	37	0	-	-
+bs05n14	43	38	0	-	-
+bs05n14r	41	37	0	-	-
+bs06	21	14	6	2064	hc62.mixed=0x4

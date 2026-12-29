@@ -1,0 +1,21 @@
+# Gates of the final candidate (hc3 V=1061 + TRANS-use wait, QSA_LAT, MoE grid x8, TSW7_MOE_PF, TSW7_QSA_PF, TSW7_GDN_PF, TSW7_TOPK_TRITON_MAXT=32, TSW7_LMHEAD_PREFILL_BF16=1).
+# gate = 180-request gate (3 servers x 60, guard off); guard = 3 x 60 with TSW7_GUARD=1; soak = 3 x 60 with the guard, second server start.
+# answers = answered requests per server; guard_ok_lines = guard summary lines that end ok; nonok_lines = TSW7_GUARD/TSW7_TRIPWIRE lines that do not; invalid_mentions = lines with the clamped invalid id or 'outside the vocabulary'.
+gate w56n0-n1-g0 answers 60 guard_ok_lines 0 nonok_lines 0 invalid_mentions 0
+gate w56n1-n1-g1 answers 60 guard_ok_lines 0 nonok_lines 0 invalid_mentions 0
+gate w56n3-n1-g3 answers 60 guard_ok_lines 0 nonok_lines 0 invalid_mentions 0
+guard w56g0-g1-g0 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+guard w56g1-g1-g1 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+guard w56g3-g1-g3 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+soak w56s0-g1-g0 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+soak w56s1-g1-g1 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+soak w56s3-g1-g3 answers 60 guard_ok_lines 3 nonok_lines 0 invalid_mentions 0
+static scan (GPU 0 cache): TRANS_HAZARD files 451 unmitigated 0 -> ok
+static scan (GPU 1 cache): TRANS_HAZARD files 451 unmitigated 0 -> ok
+static scan (GPU 3 cache): TRANS_HAZARD files 451 unmitigated 0 -> ok
+GSMFULL 1269/1319 tokens 258954 truncated 1 errors 0
+GSM8-shot 1243/1319 prompt_tokens min 1617 cached max 0 tokens 125900 truncated 0
+GSMFULL 1259/1319 tokens 259097 truncated 1 errors 0
+GSMFULL 1260/1319 tokens 259901 truncated 0 errors 0
+# GSM8K-300 of the final candidate (first 300 test problems, greedy, thinking off; tools/w7900d/bench/gsm_fast.py; runs/gsm300_final.jsonl), same harness as the GSM8K-300 column of competitors/old_set.tsv
+GSM 288/300 tokens 58541 truncated 1

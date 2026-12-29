@@ -1,0 +1,2 @@
+# kl-ref-2k (forced continuations, prefill path) vs BF16, no drafter; w56 = final candidate + the prefill routing / LM-head alignment (dropped)
+w56: positions 2046 KL mean 0.0969 p95 0.3481 p99 1.5449 top1 95.60%

@@ -758,10 +758,235 @@ LLVM inserts that wait after the TRANS instructions it emits, but it cannot see 
 compiled hc3 kernels had 59-66 unprotected uses each. Whether a row goes bad depends only on code placement: the
 kernel file before hc3 V=1061 has the same unprotected sites and was clean in the model, while an 11-line reordering
 of its phase-A loads made it fail within about 20 requests. With the wait inside the asm that reordered kernel is clean
-(81 requests); with `s_nop 0` in the same slots it fails at the first guarded step.
+(two server runs, 37 and 34 answered requests); with `s_nop 0` in the same slots it fails at the first guarded step.
 
 Fix and gate. The wait is now part of the asm string of `_rcp` and `_exp2` (output bitwise unchanged).
 `tools/w7900d/bench/scan_asm_trans_hazard.py` scans every compiled kernel of a build's Triton cache for inline-asm
 TRANS results read without the wait; every build must report 0 before its in-model gates count (only `hc3_kernel` ever
 had any). The in-model gates themselves were tightened on the way: a host-side tripwire (`TSW7_TRIPWIRE`, invalid ids,
 NaN flags and runs of one-token steps) and full GSM8K runs with the per-stage guard on (`hc3_fix_gates.txt`).
+
+## 13. Appendix to the technical report
+
+This section holds the detail that the [technical report](./w7900d-technical-report.md) summarizes: old-set results,
+the adopted decode changes, the TRANS-hazard case study, the probe tables and the data index. Tables marked generated
+are copied from files that `tools/w7900d/report/regen.sh` rebuilds.
+
+### 13.1 Old-set results
+
+Generated (`headline.md`, old set; decode and end-to-end are means over requests, TTFT the median):
+
+| build | requests per length | 4K decode tok/s | 16K decode tok/s | 4K TTFT s | 16K TTFT s | 4K end-to-end s | 16K end-to-end s | refusals | source |
+|---|---|---|---|---|---|---|---|---|---|
+| upstream tokenspeed (platform fix only) | 90 | 27.9 | 28.0 | 1.72 | 6.44 | 10.93 | 15.64 | 0/180 | `competitors/old_set_req.tsv` (same runs as `answers_upstream_base.md`) |
+| decode build | 90 | 264.0 | 259.9 | 1.61 | 6.29 | 2.61 | 7.26 | 6/180 | `runs/prefill/decode_build_gate.tsv` (the 180-request gate of `answers_hard30.md` row y) |
+| MoE-prefill build | 90 | 262.0 | 258.6 | 0.80 | 3.25 | 1.78 | 4.25 | 0/180 | `runs/prefill/moe_pf.tsv` arm b |
+| final candidate | 90 | 267.3 | 252.7 | 0.60 | 2.47 | 1.61 | 3.48 | 0/180 | `runs/prefill/final_gate.tsv`, `runs/answers/final.tsv` |
+| w57 (previous build) | 90 | 264.5 | 254.2 | 0.60 | 2.47 | 1.64 | 3.47 | 0/180 | `runs/prefill/final_gate_w57.tsv`, `runs/answers/final_w57.tsv` |
+| w56: w57 + the dropped alignment | 90 | 263.5 | 262.1 | 0.60 | 2.49 | 1.58 | 3.46 | 0/180 | `runs/prefill/final_gate_w56.tsv`, `runs/answers/final_w56.tsv` |
+Same-card engines on the old set (generated, `competitors.md`; the tokenspeed rows are the decode build, measured on
+the competitor card; 1 start for vLLM and SGLang; the "same-bytes check" row is a 3-request smoke):
+
+| engine | weights | drafter | starts | decode tok/s 4K / 16K | decode median 4K / 16K | tokens/step 4K / 16K | TTFT s 4K / 16K | GSM8K-300 |
+|---|---|---|---|---|---|---|---|---|
+| tokenspeed, decode build (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | DFlash2, 8 draft tokens | 3 | 261.6 / 259.3 | 261.7 / 259.0 | 2.43 / 2.47 | 1.61 / 6.26 | 288/300 |
+| tokenspeed, earlier decode build (this branch) | Quark MXFP4 + int4/int8 dense | DFlash2, 8 | 3 | 247.9 / 248.9 | 247.0 / 250.3 | 2.41 / 2.48 | 1.61 / 6.23 | 289/300 |
+| tokenspeed upstream (platform fix only) | Quark MXFP4 | DFlash2, 8 | 3 | 27.9 / 28.0 | 27.8 / 28.1 | 2.53 / 2.59 | 1.72 / 6.44 | 283/300 |
+| Strata-rdna3 (community fork) | UD-IQ4_XS | DFlash2 Q8 (RadixArk), spec 8, conf 0.35 | 3 | 219.7 / 214.9 | 222.4 / 214.7 | 2.41 / 2.34 | 0.71 / 2.62 | 291/300 |
+| Strata-rdna3 (community fork) | UD-Q4_K_M | DFlash2 Q8, spec 8, conf 0.35 | 3 | 201.0 / 201.2 | 203.8 / 205.3 | 2.33 / 2.35 | 0.71 / 2.62 | 289/300 |
+| Strata-rdna3 (same-bytes check) | UD-IQ3_XXS | DFlash2 Q8, spec 8, conf 0.35 | 1 | 216.2 / 227.3 | 226.8 / 224.1 | - / - | 0.77 / 2.74 | 290/300 |
+| Carnelian | UD-IQ4_XS | DFlash2 Q8, spec 6, draft-cap 6, conf 0.40, lookup-chain 3 | 3 | 147.2 / 149.2 | 148.1 / 149.1 | 2.2 / 2.25 | 0.81 / 2.88 | 287/300 |
+| Strata upstream | UD-Q4_K_XL | MTP (in-file blk.40, native), spec 4, min-p 0.5 | 3 | 131.6 / 126.5 | 131.3 / 126.4 | 2.24 / 2.17 | 0.88 / 3.14 | 293/300 |
+| llama.cpp | UD-Q4_K_XL | DFlash2 (RadixArk -> GGUF bf16), n-max 3 | 3 | 98.9 / 101.9 | 102.2 / 103.1 | 2.36 / 2.41 | 1.68 / 6.38 | 291/300 |
+| vLLM | Quark MXFP4 (same checkpoint as ours; MXFP4 via Quark emulation on gfx1100) | MTP, 1 token | 1 | 67.1 / 67.5 | 67.4 / 67.8 | 1.78 / 1.78 | 1.56 / 6.71 | 286/300 |
+| SGLang (AMD RDNA contest image) | UD-Q4_K_M (contest-pinned revision) | none (no MTP / graphs per its README) | 1 | 15.8 / 15.8 | 15.8 / 15.7 | 1.0 / 1.0 | 2.22 / 9.75 | 291/300 |
+
+![Decode tok/s of every engine on the old set](./w7900d-data/fig_competitors_oldset.svg)
+
+GSM8K-300 on the same harness (generated, `gsm300.md`):
+
+| engine | weights | GSM8K-300 |
+|---|---|---|
+| tokenspeed, final candidate (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | 286/300 |
+| tokenspeed, decode build (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | 288/300 |
+| tokenspeed upstream (platform fix only) | Quark MXFP4 | 283/300 |
+| Strata-rdna3 (community fork) | UD-IQ4_XS | 291/300 |
+| Strata-rdna3 (community fork) | UD-Q4_K_M | 289/300 |
+| Carnelian | UD-IQ4_XS | 287/300 |
+| Strata upstream | UD-Q4_K_XL | 293/300 |
+| llama.cpp | UD-Q4_K_XL | 291/300 |
+| vLLM | Quark MXFP4 (same checkpoint as ours; MXFP4 via Quark emulation on gfx1100) | 286/300 |
+| SGLang (AMD RDNA contest image) | UD-Q4_K_M (contest-pinned revision) | 291/300 |
+
+Answers of the final candidate on the old set (generated, `answers_final.md`):
+
+| configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
+|---|---|---|---|---|---|---|---|
+| final candidate | 4K | 90 | 267.3 | 2.458 | 0 | 90 | 90/90 |
+| final candidate | 16K | 90 | 252.7 | 2.360 | 0 | 90 | 90/90 |
+
+### 13.2 Adopted decode changes after the leave-one-out
+
+Generated (`decode_steps.md`):
+
+| order | change | experiment | step period ms off -> on |
+|---|---|---|---|
+| 1 | fewer drafter launches, KV-slot select, sparse-attention splits | rfive | 9.893 -> 9.702 |
+| 2 | sparse-attention split count from the kept rows | asii | 9.690 -> 9.637 |
+| 3 | SwiGLU inside the drafter GEMV | swig | 9.642 -> 9.618 |
+| 4 | gated norm inside the GDN out-projection | gdnchain | 9.625 -> 9.536 |
+| 5 | MoE router inside hc3 (CU-mode build) | hcroute_cu | 9.537 -> 9.387 |
+| 6 | drafter norm inside its GEMV | dnorm_cu | 9.390 -> 9.344 |
+| 7 | W4 GEMV layout and single-pass epilogue | w4v_epi | 9.320 -> 9.044 |
+| 8 | hc3 rewrite: native atomics, lean phase B | hc3v1061 | 9.046 -> 8.635 |
+| 9 | GDN conv epilogue in one LDS window | gdn_conv_epi | 8.638 -> 8.528 |
+| 10 | sparse attention with fewer dependent loads | qsa_lat | 8.570 -> 8.511 |
+
+The complete per-lever list, including the dropped levers, is in `levers.md` and in sections 3, 4 and 9-11.
+
+### 13.3 The TRANS-hazard case study
+
+- *Symptom.* Rarely, one hc3 launch wrote a nonfinite row into its `mixed` output from finite inputs; the NaN reached
+  the logits and the request emitted invalid tokens (`hc3v1061_guard_trip.txt`). Flushed stress launches and bitwise
+  kernel tests never showed it.
+- *Cause.* hc3's fast sigmoid used inline-asm `v_exp_f32` and `v_rcp_f32`. On gfx11 a VALU that reads a TRANS result
+  within a few instructions needs `s_waitcnt_depctr depctr_va_vdst(0)` first; LLVM inserts it after the TRANS
+  instructions it emits, but cannot see inside inline asm.
+- *Bisect* (`hc3_trans_bisect.tsv`, guard on, one server start per row): an 11-line reordering of phase-A loads made
+  the older kernel file trip. On that exact layout, `bs03` (the wait inside the asm) answered 37 and 34 requests in two
+  starts with no guard record, while `bs03c` (`s_nop 0` in the same slots) tripped at decode step 1. Padding controls
+  `bs04n0` (offset only) and `bs05n14` (load order only) were clean.
+- *Fix and gate.* The wait is part of the asm strings of `_rcp` and `_exp2` (output bitwise unchanged); the static scan
+  `tools/w7900d/bench/scan_asm_trans_hazard.py` counted 249 unprotected uses before and 0 after (`hc3_fix_gates.txt`),
+  and every build must report 0.
+
+### 13.4 Probe tables
+
+Fresh-start refusal probes (generated, `refusal_fresh_start.md`; margin = top-1 minus top-2 first-token logprob of a
+fresh prefill, 0.0 = exact bf16 tie):
+
+| configuration | build | starts | prompt | refused / starts | first token (most common) | margin |
+|---|---|---|---|---|---|---|
+| B1topk_a | decode build, TSW7_TOPK_TRITON=0 | 1 | 4K seed 1 | 0/1 | `Here` | 1.375 |
+| B1topk_a | decode build, TSW7_TOPK_TRITON=0 | 1 | 16K seed 22 | 0/1 | `#` | 1.5 |
+| L1dense | decode build, dense quantized GEMVs off | 1 | 4K seed 1 | 0/1 | `Here` | 0.125 |
+| L1dense | decode build, dense quantized GEMVs off | 1 | 16K seed 22 | 0/1 | `I` | 0.0 |
+| L4topk | decode build, top-k/routing/vocab switches off | 1 | 4K seed 1 | 0/1 | `Here` | 1.375 |
+| L4topk | decode build, top-k/routing/vocab switches off | 1 | 16K seed 22 | 0/1 | `#` | 1.5 |
+| R3a | decode build + routing / LM-head alignment | 1 | 4K seed 1 | 0/1 | `Here` | 1.0 |
+| R3a | decode build + routing / LM-head alignment | 1 | 16K seed 22 | 0/1 | `#` | 1.875 |
+| p3base1 | decode build | 1 | 4K seed 1 | 1/1 | `I` | 0.0 |
+| p3base1 | decode build | 1 | 16K seed 22 | 1/1 | `I` | 0.0 |
+| p3up1 | upstream (platform fix only) | 1 | 4K seed 1 | 0/1 | `Here` | 1.0 |
+| p3up1 | upstream (platform fix only) | 1 | 16K seed 22 | 0/1 | `#` | 1.875 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 4K seed 19 | 10/10 | `I` | 1.125 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 4K seed 1 | 0/10 | `Here` | 0.875 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 16K seed 22 | 0/10 | `**` | 2.125 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 4K seed 19 | 0/10 | `Here` | 1.0 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 16K seed 29 | 0/10 | `**` | 1.125 |
+| rep-up | upstream (platform fix only) | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| rep-up | upstream (platform fix only) | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| rep-up | upstream (platform fix only) | 10 | 4K seed 19 | 0/10 | `I` | 1.125 |
+| rep-up | upstream (platform fix only) | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 1 | 0/10 | `**` | 0.75 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 13 | 0/10 | `**` | 0.125 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 19 | 0/10 | `Here` | 0.875 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 23 | 0/10 | `Here` | 1.25 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 10 | 0/10 | `Here` | 0.75 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 19 | 0/10 | `Here` | 0.5 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 22 | 0/10 | `Here` | 0.375 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 25 | 0/10 | `**` | 0.125 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 27 | 0/10 | `**` | 1.0 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 29 | 0/10 | `**` | 0.75 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 13 | 0/10 | `##` | 1.25 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 19 | 0/10 | `I` | 1.125 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 23 | 0/10 | `**` | 0.125 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 10 | 0/10 | `##` | 0.0 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 19 | 0/10 | `**` | 0.125 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 25 | 0/10 | `AL` | 0.5 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 27 | 0/10 | `**` | 1.25 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 1 | 0/10 | `Here` | 0.625 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 13 | 0/10 | `Here` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 19 | 0/10 | `Here` | 2.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 23 | 0/10 | `I` | 0.25 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 10 | 0/10 | `The` | 0.25 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 19 | 0/10 | `**` | 0.75 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 22 | 0/10 | `Here` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 25 | 0/10 | `Here` | 0.625 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 27 | 0/10 | `The` | 0.125 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 29 | 0/10 | `**` | 0.375 |
+| wide-w61 | final candidate | 10 | 4K seed 1 | 0/10 | `Here` | 0.625 |
+| wide-w61 | final candidate | 10 | 4K seed 13 | 0/10 | `Here` | 1.0 |
+| wide-w61 | final candidate | 10 | 4K seed 19 | 0/10 | `Here` | 2.0 |
+| wide-w61 | final candidate | 10 | 4K seed 23 | 0/10 | `I` | 0.25 |
+| wide-w61 | final candidate | 10 | 16K seed 10 | 0/10 | `The` | 0.25 |
+| wide-w61 | final candidate | 10 | 16K seed 19 | 0/10 | `**` | 0.75 |
+| wide-w61 | final candidate | 10 | 16K seed 22 | 0/10 | `Here` | 1.0 |
+| wide-w61 | final candidate | 10 | 16K seed 25 | 0/10 | `Here` | 0.625 |
+| wide-w61 | final candidate | 10 | 16K seed 27 | 0/10 | `The` | 0.125 |
+| wide-w61 | final candidate | 10 | 16K seed 29 | 0/10 | `**` | 0.375 |
+
+Acceptance crossover, both lengths pooled (from `accept_crossover.md`; a = production, m / q / g = MoE / QSA / GDN
+prefill kernel on; aM = production target with the drafter fed the m path's taps, mO the reverse, mZ zero context,
+mX noise):
+
+| comparison | runs | n | base acc | arm acc | diff | 95% CI | % | p | prompts lower |
+|---|---|---|---:|---:|---:|---|---:|---:|---:|
+| aM vs a | 3 vs 8 | both | 2.465 | 2.472 | +0.0069 | [-0.0126, +0.0269] | +0.28% | 0.503 | 28/60 |
+| mO vs m | 3 vs 4 | both | 2.418 | 2.424 | +0.0061 | [-0.0218, +0.0335] | +0.25% | 0.669 | 31/60 |
+| aQ vs a | 3 vs 8 | both | 2.465 | 2.458 | -0.0071 | [-0.0311, +0.0166] | -0.29% | 0.568 | 32/60 |
+| qO vs q | 2 vs 4 | both | 2.473 | 2.478 | +0.0055 | [-0.0290, +0.0390] | +0.22% | 0.752 | 23/60 |
+| aG vs a | 3 vs 8 | both | 2.465 | 2.461 | -0.0040 | [-0.0313, +0.0222] | -0.16% | 0.776 | 31/60 |
+| gO vs g | 2 vs 5 | both | 2.467 | 2.480 | +0.0135 | [-0.0124, +0.0407] | +0.55% | 0.330 | 34/60 |
+| mZ vs m | 1 vs 4 | both | 2.418 | 2.219 | -0.1986 | [-0.2355, -0.1609] | -8.22% | 0.000 | 54/60 |
+| mX vs m | 1 vs 4 | both | 2.418 | 2.405 | -0.0122 | [-0.0463, +0.0221] | -0.51% | 0.484 | 30/60 |
+
+### 13.5 Data files behind the technical report
+
+| file | content |
+|---|---|
+| `headline.md`, `limits.md` | generated: headline tables on both sets; the values of the limits box |
+| `runs/divset/requests.tsv`, `runs/divset/<run>.md` | diverse set, one row per request; per-run tables of the set's tool |
+| `competitors/divset_headline_src.tsv`, `competitors/divset_arms.tsv`, `competitors/divset.tsv`, `competitors/lead.tsv` | diverse-set comparison inputs, the table built from them, tokens/step on one convention |
+| `competitors/old_set.tsv`, `competitors/old_set_req.tsv`, `competitors.md` | old-set comparison (per arm, per request) and all generated comparison tables |
+| `runs/prefill/*.tsv`, `prefill_levers.md` | per-request TTFT/decode of the prefill A/Bs and of the gates; generated lever table |
+| `runs/answers/final.tsv`, `answers_final.md` | old-set answers of the final candidate |
+| `gsm_final.md`, `gsm300.md`, `runs/gsmfull_*.jsonl`, `runs/gsm8shot_*.jsonl`, `runs/gsm300_final.jsonl` | GSM8K runs and comparisons |
+| `final_gates.txt`, `final_gates_w56.txt`, `hc3_fix_gates.txt` | gate records (final candidate, w56, decode build) |
+| `alignment_test.md`, `runs/divset/alignment_chat4k.tsv` | the dropped prefill alignment: chat-4K fresh starts with it on and off |
+| `oldset_style.md`, `runs/answers/final_w56.tsv`, `runs/prefill/final_gate_w56.tsv`, `runs/prefill/periods_*_gate.txt` | old-set answer style and step period, final candidate vs w56 |
+| `kl.md`, `kl_upstream.txt`, `kl_w56.txt`, `kl_w57.txt`, `kl_final.txt`, `moe_pf_kl.txt` | kl-ref-2k KL |
+| `ledger.md`, `runs/ledger/ledger.tsv`, `int4_kernel_accuracy.txt`, `gptq_errors.txt`, `gptq_provenance.txt`, `determinism.txt`, `hc3det_cost.txt` | the ledger-task gap: detection, bisect, root cause, fix; determinism |
+| `abd.md`, `runs/divset/abd.tsv` | diverse-set alternating A/B: w57 / final candidate / final without the deterministic reduction |
+| `final_gates_w57.txt`, `runs/answers/final_w57.tsv`, `runs/prefill/final_gate_w57.tsv`, `runs/gsm300_w57.jsonl` | gates and data of the previous build, w57 |
+| `hc3_trans_bisect.tsv`, `hc3v1061_guard_trip.txt` | TRANS-hazard bisect and the guard record it explains |
+| `refusal_fresh_start.md`, `runs/refusal/fresh_start.tsv` | fresh-start refusal probes |
+| `accept_crossover.md` | acceptance crossover |
+| `contributions_period.md`, `decode_steps.md`, `dconf_divset.md`, `kl.md` | generated decode, DCONF and KL tables |
+| `prefill_profile_4k.txt`, `prefill_profile_16k.txt`, `prefill_profile_strata_4k.txt` | prefill kernel classes |
+| `lab-notes.md` | transcribed microbenchmarks and design numbers |
+| `fig_*.svg`, `fig_*.zh.svg` | figures (English, Chinese), generated by `figures.py` |
+
+### 13.6 The dropped prefill alignment and the old-set 16K answer style
+
+Fresh starts of w56 (the final candidate plus the prefill routing / LM-head alignment) on the diverse set's chat task at 4K (generated, `alignment_test.md`):
+
+| alignment | starts | chat-4K-r7 refused / starts | other chat-4K refusals |
+|---|---|---|---|
+| on | 3 | 3/3 | 0 |
+| off | 3 | 0/3 | 0 |
+
+Old-set answer style of the final candidate and w56 (generated, `oldset_style.md`, which also lists the step period of both gate runs and the 16K decode per gate GPU):
+
+| build | prompt | decode tok/s | prompts with bold-header answers | tokens/step, bold-header answers | tokens/step, "Here are" answers |
+|---|---|---|---|---|---|
+| final candidate | 4K | 264.5 | 7/30 | 2.24 | 2.47 |
+| final candidate | 16K | 254.2 | 14/30 | 2.19 | 2.54 |
+| w56 | 4K | 263.5 | 10/30 | 2.27 | 2.47 |
+| w56 | 16K | 262.1 | 8/30 | 2.19 | 2.55 |

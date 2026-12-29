@@ -1,0 +1,14 @@
+hc3det_off_a     decode  493.0  replay_gpu ms/step: windows 25 median 10.550 mean 10.496
+hc3det_on_a      decode  490.8  replay_gpu ms/step: windows 24 median 10.595 mean 10.784
+hc3det_off_b     decode  492.1  replay_gpu ms/step: windows 25 median 10.530 mean 10.548
+hc3det_on_b      decode  496.6  replay_gpu ms/step: windows 24 median 10.590 mean 10.584
+hc3det_off_c     decode  497.8  replay_gpu ms/step: windows 25 median 10.570 mean 10.484
+hc3det_on_c      decode  493.9  replay_gpu ms/step: windows 24 median 10.640 mean 10.630
+hc3det_off_d     decode  488.7  replay_gpu ms/step: windows 24 median 10.525 mean 10.546
+hc3det_on_d      decode  495.6  replay_gpu ms/step: windows 24 median 10.600 mean 10.596
+hc3det_off_e     decode  490.5  replay_gpu ms/step: windows 24 median 10.495 mean 10.519
+hc3det_on_e      decode  496.6  replay_gpu ms/step: windows 24 median 10.590 mean 10.583
+hc3det_off_f     decode  494.1  replay_gpu ms/step: windows 24 median 10.535 mean 10.543
+hc3det_on_f      decode  492.8  replay_gpu ms/step: windows 24 median 10.665 mean 10.656
+hc3det_off_g     decode  489.9  replay_gpu ms/step: windows 24 median 10.565 mean 10.547
+hc3det_on_g      decode  492.9  replay_gpu ms/step: windows 24 median 10.660 mean 10.651

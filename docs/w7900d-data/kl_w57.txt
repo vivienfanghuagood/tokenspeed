@@ -1,0 +1,2 @@
+# kl-ref-2k (forced continuations, prefill path) vs BF16, no drafter; w57, the previous build (flags_best.env incl. the MoE, QSA and GDN prefill kernels)
+w57: positions 2046 KL mean 0.0939 p95 0.3559 p99 1.4083 top1 95.31%

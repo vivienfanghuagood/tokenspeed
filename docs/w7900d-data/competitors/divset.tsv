@@ -1,0 +1,10 @@
+engine	version	quant	runs	decode_4096	decode_16384	ttft_4096	ttft_16384	refusals	tok_step_4096	tok_step_16384	gb_per_token	checks_4096	checks_16384	reasoning_4096	reasoning_16384
+tokenspeed, final candidate (this branch)	this branch: flags_best.env + GPTQ int4 output-side copies + deterministic hc3 reduction	Quark MXFP4 experts, int4/int8 dense (load-time)	2	357.7	345.7	0.59	2.42	2	3.71	3.65	2.05	38/46	40/46	12/20	16/20
+tokenspeed, w57 (previous build)	this branch: flags_best.env (prefill kernels)	Quark MXFP4 experts, int4/int8 dense (load-time)	2	352.0	350.1	0.59	2.42	2	3.67	3.67	2.05	40/46	40/46	14/20	15/20
+Strata-rdna3 (closest-bytes check), UD-IQ3_XXS	f37edc6, TheRock ROCm 7.10	UD-IQ3_XXS	2	299.9	297.8	0.77	2.71	2	3.18	3.13	2.70	40/46	42/46	14/20	18/20
+Strata-rdna3 (community fork), UD-IQ4_XS	f37edc6, TheRock ROCm 7.10.0a20251120, q4_lite	UD-IQ4_XS	2	297.3	284.7	0.71	2.6	2	3.25	3.16	2.66	40/46	42/46	14/20	18/20
+Strata-rdna3 (community fork), UD-Q4_K_M	f37edc6, TheRock ROCm 7.10, q4_lite	UD-Q4_K_M	2	281.7	272.5	0.72	2.6	0	3.3	3.09	3.19	40/46	42/46	14/20	18/20
+Carnelian	efc077c (2026.12.15, engine 0.1.95), ROCm 7.2.4, q4_lite	UD-IQ4_XS	2	191.4	182.9	0.82	2.91	2	2.73	2.73	2.66	40/46	42/46	14/20	18/20
+Strata upstream	v0.2.44 (464a7bde), q4_lite PORTABLE, TheRock ROCm 7.10	UD-Q4_K_XL	2	145.6	141.0	0.89	3.16	0	2.55	2.55	3.11	40/46	40/46	14/20	16/20
+llama.cpp	master 7635c1f, HIP gfx1100, ROCm 7.2.4	UD-Q4_K_XL	2	130.7	125.5	1.75	6.56	0	2.95	2.95	3.11	40/46	42/46	14/20	18/20
+tokenspeed upstream (fork base + gfx1100 platform fix)	65ce34fb + 156ff06b4, no TSW7 switches	Quark MXFP4	2	41.3	40.6	1.63	6.22	0	3.91	3.79		40/46	42/46	14/20	18/20

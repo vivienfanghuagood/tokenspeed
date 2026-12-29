@@ -655,10 +655,228 @@ GEMV、去掉 MoE kernel、去掉投机解码的几组）。这个拒答是一�
 原因：hc3 的快速 sigmoid 用内联汇编写了 `v_exp_f32` 和 `v_rcp_f32`。在 gfx11 上，VALU 指令若在约 5 条 VALU 指令之内读取 TRANS 指令
 的结果，需要先执行 `s_waitcnt_depctr depctr_va_vdst(0)`。LLVM 会在它自己生成的 TRANS 指令后插入这条等待，但看不到内联汇编里的指令，
 所以编译出的 hc3 内核各有 59-66 处没有保护的读取。是否出错只取决于代码位置：hc3 V=1061 之前的文件有同样的隐患位置，在模型里是干净的；
-把它的 phase A 加载顺序改动 11 行，约 20 个请求内就出错。在汇编里加上等待后，这个改动过的内核干净（81 个请求）；把等待换成
+把它的 phase A 加载顺序改动 11 行，约 20 个请求内就出错。在汇编里加上等待后，这个改动过的内核干净（两次服务启动，分别回答 37 和 34 个请求）；把等待换成
 `s_nop 0`，第一个带守卫的步就出错。
 
 修复与门槛：等待现在写进 `_rcp` 和 `_exp2` 的汇编字符串里（输出逐位不变）。`tools/w7900d/bench/scan_asm_trans_hazard.py` 扫描一个构建
 Triton 缓存里所有编译出的内核，查找没有等待就读取的内联汇编 TRANS 结果；每个构建都必须报告 0，模型内门槛才算数（只有 `hc3_kernel`
 出现过）。模型内门槛也随之加严：主机端 tripwire（`TSW7_TRIPWIRE`：无效 id、NaN 标记、连续只保留一个 token 的步），以及开着逐层守卫的
 完整 GSM8K（`hc3_fix_gates.txt`）。
+
+## 13. 技术报告附录
+
+本节收录[技术报告](./w7900d-technical-report.zh.md)中只做了概括的细节：旧集合结果、采纳的解码改动、TRANS 隐患案例、探针表和数据索引。
+标为“生成”的表取自 `tools/w7900d/report/regen.sh` 重建的文件，数据行保持原样（英文标签）。
+
+### 13.1 旧集合结果
+
+生成（`headline.md` 旧集合部分；解码和端到端为请求平均，TTFT 为中位数）：
+
+| build | requests per length | 4K decode tok/s | 16K decode tok/s | 4K TTFT s | 16K TTFT s | 4K end-to-end s | 16K end-to-end s | refusals | source |
+|---|---|---|---|---|---|---|---|---|---|
+| upstream tokenspeed (platform fix only) | 90 | 27.9 | 28.0 | 1.72 | 6.44 | 10.93 | 15.64 | 0/180 | `competitors/old_set_req.tsv` (same runs as `answers_upstream_base.md`) |
+| decode build | 90 | 264.0 | 259.9 | 1.61 | 6.29 | 2.61 | 7.26 | 6/180 | `runs/prefill/decode_build_gate.tsv` (the 180-request gate of `answers_hard30.md` row y) |
+| MoE-prefill build | 90 | 262.0 | 258.6 | 0.80 | 3.25 | 1.78 | 4.25 | 0/180 | `runs/prefill/moe_pf.tsv` arm b |
+| final candidate | 90 | 267.3 | 252.7 | 0.60 | 2.47 | 1.61 | 3.48 | 0/180 | `runs/prefill/final_gate.tsv`, `runs/answers/final.tsv` |
+| w57 (previous build) | 90 | 264.5 | 254.2 | 0.60 | 2.47 | 1.64 | 3.47 | 0/180 | `runs/prefill/final_gate_w57.tsv`, `runs/answers/final_w57.tsv` |
+| w56: w57 + the dropped alignment | 90 | 263.5 | 262.1 | 0.60 | 2.49 | 1.58 | 3.46 | 0/180 | `runs/prefill/final_gate_w56.tsv`, `runs/answers/final_w56.tsv` |
+旧集合上的同卡引擎（生成，`competitors.md`；tokenspeed 行为解码构建，在竞品用卡上测；vLLM 和 SGLang 各 1 次启动；“same-bytes check”
+一行只是 3 个请求的冒烟测试）：
+
+| engine | weights | drafter | starts | decode tok/s 4K / 16K | decode median 4K / 16K | tokens/step 4K / 16K | TTFT s 4K / 16K | GSM8K-300 |
+|---|---|---|---|---|---|---|---|---|
+| tokenspeed, decode build (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | DFlash2, 8 draft tokens | 3 | 261.6 / 259.3 | 261.7 / 259.0 | 2.43 / 2.47 | 1.61 / 6.26 | 288/300 |
+| tokenspeed, earlier decode build (this branch) | Quark MXFP4 + int4/int8 dense | DFlash2, 8 | 3 | 247.9 / 248.9 | 247.0 / 250.3 | 2.41 / 2.48 | 1.61 / 6.23 | 289/300 |
+| tokenspeed upstream (platform fix only) | Quark MXFP4 | DFlash2, 8 | 3 | 27.9 / 28.0 | 27.8 / 28.1 | 2.53 / 2.59 | 1.72 / 6.44 | 283/300 |
+| Strata-rdna3 (community fork) | UD-IQ4_XS | DFlash2 Q8 (RadixArk), spec 8, conf 0.35 | 3 | 219.7 / 214.9 | 222.4 / 214.7 | 2.41 / 2.34 | 0.71 / 2.62 | 291/300 |
+| Strata-rdna3 (community fork) | UD-Q4_K_M | DFlash2 Q8, spec 8, conf 0.35 | 3 | 201.0 / 201.2 | 203.8 / 205.3 | 2.33 / 2.35 | 0.71 / 2.62 | 289/300 |
+| Strata-rdna3 (same-bytes check) | UD-IQ3_XXS | DFlash2 Q8, spec 8, conf 0.35 | 1 | 216.2 / 227.3 | 226.8 / 224.1 | - / - | 0.77 / 2.74 | 290/300 |
+| Carnelian | UD-IQ4_XS | DFlash2 Q8, spec 6, draft-cap 6, conf 0.40, lookup-chain 3 | 3 | 147.2 / 149.2 | 148.1 / 149.1 | 2.2 / 2.25 | 0.81 / 2.88 | 287/300 |
+| Strata upstream | UD-Q4_K_XL | MTP (in-file blk.40, native), spec 4, min-p 0.5 | 3 | 131.6 / 126.5 | 131.3 / 126.4 | 2.24 / 2.17 | 0.88 / 3.14 | 293/300 |
+| llama.cpp | UD-Q4_K_XL | DFlash2 (RadixArk -> GGUF bf16), n-max 3 | 3 | 98.9 / 101.9 | 102.2 / 103.1 | 2.36 / 2.41 | 1.68 / 6.38 | 291/300 |
+| vLLM | Quark MXFP4 (same checkpoint as ours; MXFP4 via Quark emulation on gfx1100) | MTP, 1 token | 1 | 67.1 / 67.5 | 67.4 / 67.8 | 1.78 / 1.78 | 1.56 / 6.71 | 286/300 |
+| SGLang (AMD RDNA contest image) | UD-Q4_K_M (contest-pinned revision) | none (no MTP / graphs per its README) | 1 | 15.8 / 15.8 | 15.8 / 15.7 | 1.0 / 1.0 | 2.22 / 9.75 | 291/300 |
+
+![旧集合上各引擎的解码速度](./w7900d-data/fig_competitors_oldset.zh.svg)
+
+同一套 GSM8K-300（生成，`gsm300.md`）：
+
+| engine | weights | GSM8K-300 |
+|---|---|---|
+| tokenspeed, final candidate (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | 286/300 |
+| tokenspeed, decode build (this branch) | Quark MXFP4 experts, int4/int8 dense (load-time) | 288/300 |
+| tokenspeed upstream (platform fix only) | Quark MXFP4 | 283/300 |
+| Strata-rdna3 (community fork) | UD-IQ4_XS | 291/300 |
+| Strata-rdna3 (community fork) | UD-Q4_K_M | 289/300 |
+| Carnelian | UD-IQ4_XS | 287/300 |
+| Strata upstream | UD-Q4_K_XL | 293/300 |
+| llama.cpp | UD-Q4_K_XL | 291/300 |
+| vLLM | Quark MXFP4 (same checkpoint as ours; MXFP4 via Quark emulation on gfx1100) | 286/300 |
+| SGLang (AMD RDNA contest image) | UD-Q4_K_M (contest-pinned revision) | 291/300 |
+
+最终候选在旧集合上的回答（生成，`answers_final.md`）：
+
+| configuration | prompt | requests | decode tok/s | tokens/step | refusals | retrieval pass | first 64 tokens = reference |
+|---|---|---|---|---|---|---|---|
+| final candidate | 4K | 90 | 267.3 | 2.458 | 0 | 90 | 90/90 |
+| final candidate | 16K | 90 | 252.7 | 2.360 | 0 | 90 | 90/90 |
+
+### 13.2 leave-one-out 之后采纳的解码改动
+
+生成（`decode_steps.md`）：
+
+| order | change | experiment | step period ms off -> on |
+|---|---|---|---|
+| 1 | fewer drafter launches, KV-slot select, sparse-attention splits | rfive | 9.893 -> 9.702 |
+| 2 | sparse-attention split count from the kept rows | asii | 9.690 -> 9.637 |
+| 3 | SwiGLU inside the drafter GEMV | swig | 9.642 -> 9.618 |
+| 4 | gated norm inside the GDN out-projection | gdnchain | 9.625 -> 9.536 |
+| 5 | MoE router inside hc3 (CU-mode build) | hcroute_cu | 9.537 -> 9.387 |
+| 6 | drafter norm inside its GEMV | dnorm_cu | 9.390 -> 9.344 |
+| 7 | W4 GEMV layout and single-pass epilogue | w4v_epi | 9.320 -> 9.044 |
+| 8 | hc3 rewrite: native atomics, lean phase B | hc3v1061 | 9.046 -> 8.635 |
+| 9 | GDN conv epilogue in one LDS window | gdn_conv_epi | 8.638 -> 8.528 |
+| 10 | sparse attention with fewer dependent loads | qsa_lat | 8.570 -> 8.511 |
+
+包括被放弃的改动在内的完整列表见 `levers.md` 以及第 3、4、9-11 节。
+
+### 13.3 TRANS 隐患案例
+
+- *现象。* 极少数情况下，某次 hc3 launch 在输入全部有限时往 `mixed` 输出里写出一行非有限值；NaN 传到 logits，请求开始输出非法 token
+  （`hc3v1061_guard_trip.txt`）。刷缓存的压力测试和逐位 kernel 测试都没有出现过。
+- *原因。* hc3 的快速 sigmoid 用内联汇编写了 `v_exp_f32` 和 `v_rcp_f32`。gfx11 上 VALU 在几条指令内读取 TRANS 结果之前必须有
+  `s_waitcnt_depctr depctr_va_vdst(0)`；LLVM 只在自己生成的 TRANS 指令之后插入它，看不到内联汇编内部。
+- *二分*（`hc3_trans_bisect.tsv`，开守卫，每行一次服务启动）：一个 11 行的阶段 A load 重排让旧 kernel 文件出错。在完全相同的布局上，
+  `bs03`（汇编里加等待）两次启动分别回答 37 和 34 个请求，没有守卫记录；`bs03c`（同样位置放 `s_nop 0`）在第 1 个解码步就触发。
+  填充对照 `bs04n0`（只改偏移）和 `bs05n14`（只改 load 顺序）都干净。
+- *修复与门槛。* 等待写进 `_rcp` 和 `_exp2` 的汇编字符串（输出逐位不变）；静态扫描 `tools/w7900d/bench/scan_asm_trans_hazard.py`
+  修复前数出 249 处未保护的使用，修复后为 0（`hc3_fix_gates.txt`），每个构建都必须报告 0。
+
+### 13.4 探针表
+
+新启动拒答探针（生成，`refusal_fresh_start.md`；margin = 新 prefill 首 token 的 top-1 与 top-2 logprob 之差，0.0 表示 bf16 下恰好打平）：
+
+| configuration | build | starts | prompt | refused / starts | first token (most common) | margin |
+|---|---|---|---|---|---|---|
+| B1topk_a | decode build, TSW7_TOPK_TRITON=0 | 1 | 4K seed 1 | 0/1 | `Here` | 1.375 |
+| B1topk_a | decode build, TSW7_TOPK_TRITON=0 | 1 | 16K seed 22 | 0/1 | `#` | 1.5 |
+| L1dense | decode build, dense quantized GEMVs off | 1 | 4K seed 1 | 0/1 | `Here` | 0.125 |
+| L1dense | decode build, dense quantized GEMVs off | 1 | 16K seed 22 | 0/1 | `I` | 0.0 |
+| L4topk | decode build, top-k/routing/vocab switches off | 1 | 4K seed 1 | 0/1 | `Here` | 1.375 |
+| L4topk | decode build, top-k/routing/vocab switches off | 1 | 16K seed 22 | 0/1 | `#` | 1.5 |
+| R3a | decode build + routing / LM-head alignment | 1 | 4K seed 1 | 0/1 | `Here` | 1.0 |
+| R3a | decode build + routing / LM-head alignment | 1 | 16K seed 22 | 0/1 | `#` | 1.875 |
+| p3base1 | decode build | 1 | 4K seed 1 | 1/1 | `I` | 0.0 |
+| p3base1 | decode build | 1 | 16K seed 22 | 1/1 | `I` | 0.0 |
+| p3up1 | upstream (platform fix only) | 1 | 4K seed 1 | 0/1 | `Here` | 1.0 |
+| p3up1 | upstream (platform fix only) | 1 | 16K seed 22 | 0/1 | `#` | 1.875 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 4K seed 19 | 10/10 | `I` | 1.125 |
+| rep-rf | routing / LM-head alignment, no MoE prefill kernel | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 4K seed 1 | 0/10 | `Here` | 0.875 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 16K seed 22 | 0/10 | `**` | 2.125 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 4K seed 19 | 0/10 | `Here` | 1.0 |
+| rep-rfmp | routing / LM-head alignment + MoE prefill kernel | 10 | 16K seed 29 | 0/10 | `**` | 1.125 |
+| rep-up | upstream (platform fix only) | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| rep-up | upstream (platform fix only) | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| rep-up | upstream (platform fix only) | 10 | 4K seed 19 | 0/10 | `I` | 1.125 |
+| rep-up | upstream (platform fix only) | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 1 | 0/10 | `**` | 0.75 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 13 | 0/10 | `**` | 0.125 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 19 | 0/10 | `Here` | 0.875 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 4K seed 23 | 0/10 | `Here` | 1.25 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 10 | 0/10 | `Here` | 0.75 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 19 | 0/10 | `Here` | 0.5 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 22 | 0/10 | `Here` | 0.375 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 25 | 0/10 | `**` | 0.125 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 27 | 0/10 | `**` | 1.0 |
+| wide-fin | w56 (w57 + the dropped alignment) | 10 | 16K seed 29 | 0/10 | `**` | 0.75 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 1 | 0/10 | `Here` | 1.0 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 13 | 0/10 | `##` | 1.25 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 19 | 0/10 | `I` | 1.125 |
+| wide-up | upstream (platform fix only) | 10 | 4K seed 23 | 0/10 | `**` | 0.125 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 10 | 0/10 | `##` | 0.0 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 19 | 0/10 | `**` | 0.125 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 22 | 0/10 | `#` | 1.875 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 25 | 0/10 | `AL` | 0.5 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 27 | 0/10 | `**` | 1.25 |
+| wide-up | upstream (platform fix only) | 10 | 16K seed 29 | 10/10 | `I` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 1 | 0/10 | `Here` | 0.625 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 13 | 0/10 | `Here` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 19 | 0/10 | `Here` | 2.0 |
+| wide-w57 | w57 (previous build) | 10 | 4K seed 23 | 0/10 | `I` | 0.25 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 10 | 0/10 | `The` | 0.25 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 19 | 0/10 | `**` | 0.75 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 22 | 0/10 | `Here` | 1.0 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 25 | 0/10 | `Here` | 0.625 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 27 | 0/10 | `The` | 0.125 |
+| wide-w57 | w57 (previous build) | 10 | 16K seed 29 | 0/10 | `**` | 0.375 |
+| wide-w61 | final candidate | 10 | 4K seed 1 | 0/10 | `Here` | 0.625 |
+| wide-w61 | final candidate | 10 | 4K seed 13 | 0/10 | `Here` | 1.0 |
+| wide-w61 | final candidate | 10 | 4K seed 19 | 0/10 | `Here` | 2.0 |
+| wide-w61 | final candidate | 10 | 4K seed 23 | 0/10 | `I` | 0.25 |
+| wide-w61 | final candidate | 10 | 16K seed 10 | 0/10 | `The` | 0.25 |
+| wide-w61 | final candidate | 10 | 16K seed 19 | 0/10 | `**` | 0.75 |
+| wide-w61 | final candidate | 10 | 16K seed 22 | 0/10 | `Here` | 1.0 |
+| wide-w61 | final candidate | 10 | 16K seed 25 | 0/10 | `Here` | 0.625 |
+| wide-w61 | final candidate | 10 | 16K seed 27 | 0/10 | `The` | 0.125 |
+| wide-w61 | final candidate | 10 | 16K seed 29 | 0/10 | `**` | 0.375 |
+
+接受率交叉实验，两个长度合并（取自 `accept_crossover.md`；a = 生产路径，m / q / g = 开启 MoE / QSA / GDN prefill kernel；aM = 生产目标模型、
+草稿模型拿 m 路径的 tap，mO 相反，mZ 为零上下文，mX 为噪声）：
+
+| comparison | runs | n | base acc | arm acc | diff | 95% CI | % | p | prompts lower |
+|---|---|---|---:|---:|---:|---|---:|---:|---:|
+| aM vs a | 3 vs 8 | both | 2.465 | 2.472 | +0.0069 | [-0.0126, +0.0269] | +0.28% | 0.503 | 28/60 |
+| mO vs m | 3 vs 4 | both | 2.418 | 2.424 | +0.0061 | [-0.0218, +0.0335] | +0.25% | 0.669 | 31/60 |
+| aQ vs a | 3 vs 8 | both | 2.465 | 2.458 | -0.0071 | [-0.0311, +0.0166] | -0.29% | 0.568 | 32/60 |
+| qO vs q | 2 vs 4 | both | 2.473 | 2.478 | +0.0055 | [-0.0290, +0.0390] | +0.22% | 0.752 | 23/60 |
+| aG vs a | 3 vs 8 | both | 2.465 | 2.461 | -0.0040 | [-0.0313, +0.0222] | -0.16% | 0.776 | 31/60 |
+| gO vs g | 2 vs 5 | both | 2.467 | 2.480 | +0.0135 | [-0.0124, +0.0407] | +0.55% | 0.330 | 34/60 |
+| mZ vs m | 1 vs 4 | both | 2.418 | 2.219 | -0.1986 | [-0.2355, -0.1609] | -8.22% | 0.000 | 54/60 |
+| mX vs m | 1 vs 4 | both | 2.418 | 2.405 | -0.0122 | [-0.0463, +0.0221] | -0.51% | 0.484 | 30/60 |
+
+### 13.5 技术报告依据的数据文件
+
+| 文件 | 内容 |
+|---|---|
+| `headline.md`、`limits.md` | 生成：两个集合的主结果表；局限框中的数值 |
+| `runs/divset/requests.tsv`、`runs/divset/<run>.md` | 多样化集合，每个请求一行；集合自带工具生成的每次运行的表 |
+| `competitors/divset_headline_src.tsv`、`competitors/divset_arms.tsv`、`competitors/divset.tsv`、`competitors/lead.tsv` | 多样化集合对比的输入、由其生成的表、统一口径的每步 token 数 |
+| `competitors/old_set.tsv`、`competitors/old_set_req.tsv`、`competitors.md` | 旧集合对比（按臂、按请求）及全部生成的对比表 |
+| `runs/prefill/*.tsv`、`prefill_levers.md` | prefill A/B 和各门槛的逐请求 TTFT/解码数据；生成的改动表 |
+| `runs/answers/final.tsv`、`answers_final.md` | 最终候选在旧集合上的回答 |
+| `gsm_final.md`、`gsm300.md`、`runs/gsmfull_*.jsonl`、`runs/gsm8shot_*.jsonl`、`runs/gsm300_final.jsonl` | GSM8K 运行与比较 |
+| `final_gates.txt`、`final_gates_w56.txt`、`hc3_fix_gates.txt` | 门槛记录（最终候选、w56、解码构建） |
+| `alignment_test.md`、`runs/divset/alignment_chat4k.tsv` | 已放弃的 prefill 对齐：chat 4K 开/关的新启动测试 |
+| `oldset_style.md`、`runs/answers/final_w56.tsv`、`runs/prefill/final_gate_w56.tsv`、`runs/prefill/periods_*_gate.txt` | 旧集合回答风格与步周期，最终候选对 w56 |
+| `kl.md`、`kl_upstream.txt`、`kl_w56.txt`、`kl_w57.txt`、`kl_final.txt`、`moe_pf_kl.txt` | kl-ref-2k 的 KL |
+| `ledger.md`、`runs/ledger/ledger.tsv`、`int4_kernel_accuracy.txt`、`gptq_errors.txt`、`gptq_provenance.txt`、`determinism.txt`、`hc3det_cost.txt` | 账本任务的发现、二分、根因与修复；确定性 |
+| `abd.md`、`runs/divset/abd.tsv` | 多样化集合上 w57 / 最终候选 / 不开确定性归约的交替 A/B |
+| `final_gates_w57.txt`、`runs/answers/final_w57.tsv`、`runs/prefill/final_gate_w57.tsv`、`runs/gsm300_w57.jsonl` | 上一个构建 w57 的门槛与数据 |
+| `hc3_trans_bisect.tsv`、`hc3v1061_guard_trip.txt` | TRANS 隐患二分及其解释的守卫记录 |
+| `refusal_fresh_start.md`、`runs/refusal/fresh_start.tsv` | 新启动拒答探针 |
+| `accept_crossover.md` | 接受率交叉实验 |
+| `contributions_period.md`、`decode_steps.md`、`dconf_divset.md`、`kl.md` | 生成的解码、DCONF 和 KL 表 |
+| `prefill_profile_4k.txt`、`prefill_profile_16k.txt`、`prefill_profile_strata_4k.txt` | prefill kernel 分类 |
+| `lab-notes.md` | 微基准与设计数字的记录 |
+| `fig_*.svg`、`fig_*.zh.svg` | 图（英文、中文），由 `figures.py` 生成 |
+
+### 13.6 已放弃的 prefill 对齐与旧集合 16K 的回答风格
+
+w56（最终候选加上 prefill 路由 / LM head 对齐）在多样化集合 chat 任务 4K 上的新启动测试（生成，`alignment_test.md`）：
+
+| 对齐 | 启动次数 | chat-4K-r7 拒答 / 启动次数 | 其他 chat-4K 拒答 |
+|---|---|---|---|
+| 开 | 3 | 3/3 | 0 |
+| 关 | 3 | 0/3 | 0 |
+
+旧集合上最终候选与 w56 的回答风格（生成，`oldset_style.md`，含两者门槛运行的步周期和每张卡的 16K 解码速度）：
+
+| 构建 | 提示词 | 解码 tok/s | 回答以粗体标题开头的提示词 | 每步 token（粗体标题开头） | 每步 token（“Here are” 开头） |
+|---|---|---|---|---|---|
+| 最终候选 | 4K | 264.5 | 7/30 | 2.24 | 2.47 |
+| 最终候选 | 16K | 254.2 | 14/30 | 2.19 | 2.54 |
+| w56 | 4K | 263.5 | 10/30 | 2.27 | 2.47 |
+| w56 | 16K | 262.1 | 8/30 | 2.19 | 2.55 |

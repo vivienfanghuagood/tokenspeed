@@ -1,0 +1,1567 @@
+engine	run	n	seed	decode	prefill	ttft	completion	refusal	retrieval	head64
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	0	254.9	2614	6.268	256	0	pass	ef3a3aece433
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	1	269.1	2613	6.271	256	0	pass	55597e24e117
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	10	260.5	2615	6.266	256	0	pass	77f90ea18770
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	11	233.0	2615	6.266	256	0	pass	bc0e5ac21f89
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	12	258.6	2614	6.267	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	13	244.1	2614	6.268	256	0	pass	cad48903bebb
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	14	265.0	2615	6.265	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	15	256.1	2615	6.265	256	0	pass	d7dd8f32fec6
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	16	254.6	2613	6.270	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	17	248.6	2672	6.132	256	0	pass	02a513c6213d
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	18	263.9	2670	6.136	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	19	237.2	2670	6.135	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	2	259.0	2614	6.268	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	20	241.2	2671	6.135	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	21	248.7	2670	6.136	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	22	288.5	2670	6.136	153	1	pass	253153109c7a
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	23	251.3	2671	6.134	256	0	pass	4f31c75b56a5
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	24	252.5	2670	6.137	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	25	262.8	2670	6.136	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	26	234.3	2670	6.136	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	27	264.8	2670	6.136	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	28	237.6	2670	6.136	256	0	pass	dbf81bd9f593
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	29	271.5	2670	6.136	256	0	pass	e84dca3e93b2
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	3	272.5	2615	6.265	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	4	227.7	2604	6.292	256	0	pass	045591d9d06d
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	5	252.7	2614	6.268	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	6	255.1	2615	6.264	256	0	pass	627fe90471ac
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	7	258.3	2614	6.269	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	8	278.6	2614	6.268	256	0	pass	7ba3c5692234
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	16384	9	258.4	2660	6.159	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	0	282.1	2535	1.616	256	0	pass	caf9845d8fec
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	1	290.9	2544	1.610	120	1	pass	51a77fb682c3
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	10	246.8	2546	1.609	256	0	pass	db8dfa84e637
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	11	280.9	2540	1.613	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	12	258.5	2545	1.609	256	0	pass	3e6881da1641
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	13	254.7	2546	1.609	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	14	249.9	2544	1.610	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	15	237.7	2542	1.612	256	0	pass	727b706944b4
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	16	249.3	2544	1.610	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	17	257.0	2546	1.609	256	0	pass	573f225dbea4
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	18	245.6	2549	1.607	256	0	pass	88c3a0554df0
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	19	256.8	2548	1.608	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	2	251.6	2542	1.612	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	20	265.3	2540	1.613	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	21	267.7	2541	1.612	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	22	301.1	2542	1.611	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	23	280.8	2543	1.611	256	0	pass	e64a64efe729
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	24	273.5	2542	1.611	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	25	271.1	2537	1.614	256	0	pass	57df4fd4e94e
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	26	271.3	2546	1.609	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	27	233.9	2543	1.611	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	28	250.8	2547	1.608	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	29	227.0	2540	1.612	256	0	pass	9d4bff6c70f9
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	3	277.9	2545	1.609	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	4	248.7	2541	1.612	256	0	pass	288c412ee2e4
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	5	267.9	2541	1.612	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	6	250.3	2539	1.613	256	0	pass	de6a2c96e59a
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	7	229.8	2544	1.610	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	8	284.4	2539	1.613	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s1-n1-g6	4096	9	226.1	2433	1.683	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	0	262.8	2617	6.259	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	1	275.4	2616	6.262	256	0	pass	cad48903bebb
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	10	260.8	2616	6.262	256	0	pass	77f90ea18770
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	11	217.1	2614	6.268	256	0	pass	bc0e5ac21f89
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	12	269.9	2615	6.265	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	13	268.8	2618	6.258	256	0	pass	55597e24e117
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	14	263.2	2616	6.264	256	0	pass	b118154b65be
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	15	273.7	2615	6.265	256	0	pass	bdc45713a7dd
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	16	261.1	2615	6.266	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	17	263.6	2604	6.292	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	18	246.9	2670	6.136	256	0	pass	2ebf224050f8
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	19	226.7	2541	6.448	256	0	pass	d216173a90ce
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	2	269.3	2615	6.266	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	20	272.7	2669	6.138	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	21	273.6	2667	6.142	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	22	272.7	2668	6.140	256	1	pass	253153109c7a
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	23	246.8	2670	6.137	256	0	pass	4f31c75b56a5
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	24	285.9	2670	6.137	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	25	294.9	2669	6.138	256	0	pass	ef3a3aece433
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	26	242.1	2670	6.137	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	27	278.2	2671	6.135	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	28	251.4	2670	6.136	256	0	pass	dbf81bd9f593
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	29	258.4	2667	6.144	256	0	pass	e05b16445e43
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	3	269.9	2617	6.262	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	4	245.6	2615	6.266	256	0	pass	f819d7f32643
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	5	258.1	2616	6.264	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	6	281.5	2619	6.257	256	0	pass	06bc51e50bf9
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	7	236.3	2614	6.267	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	8	229.9	2616	6.263	256	0	pass	8b4e1e1b577b
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	16384	9	237.8	2662	6.154	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	0	280.0	2536	1.615	256	0	pass	caf9845d8fec
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	1	265.0	2543	1.611	256	1	pass	62965af6437b
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	10	257.1	2542	1.611	256	0	pass	db8dfa84e637
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	11	271.6	2547	1.608	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	12	268.5	2542	1.611	256	0	pass	3e6881da1641
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	13	268.1	2544	1.610	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	14	263.4	2544	1.610	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	15	237.2	2543	1.611	256	0	pass	536fccf414a6
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	16	234.1	2543	1.611	256	0	pass	92ad9fe49736
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	17	259.0	2544	1.610	256	0	pass	573f225dbea4
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	18	245.2	2545	1.610	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	19	266.4	2545	1.610	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	2	257.7	2539	1.613	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	20	262.1	2544	1.610	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	21	253.5	2537	1.614	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	22	285.4	2546	1.609	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	23	272.0	2543	1.611	256	0	pass	2755d9e782b0
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	24	275.3	2539	1.613	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	25	274.7	2545	1.609	256	0	pass	57df4fd4e94e
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	26	264.9	2547	1.608	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	27	236.7	2545	1.610	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	28	288.1	2547	1.608	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	29	249.5	2541	1.612	256	0	pass	ed6bb0b5c517
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	3	300.2	2542	1.611	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	4	266.6	2544	1.610	256	0	pass	288c412ee2e4
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	5	240.7	2544	1.610	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	6	262.6	2543	1.611	256	0	pass	ecdc198979ad
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	7	265.9	2543	1.611	256	0	pass	8791d3133b0d
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	8	279.1	2544	1.610	256	0	pass	2607569abeac
+tokenspeed, decode build (this branch)	ts_cal50s2-n1-g6	4096	9	246.7	2435	1.682	256	0	pass	ef47c22c8a17
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	0	266.5	2616	6.263	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	1	272.4	2617	6.260	256	0	pass	68194cb8e7ee
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	10	264.6	2618	6.259	256	0	pass	77f90ea18770
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	11	240.3	2616	6.264	256	0	pass	bc0e5ac21f89
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	12	254.1	2617	6.261	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	13	278.8	2618	6.259	256	0	pass	b118154b65be
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	14	261.4	2619	6.256	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	15	259.0	2618	6.258	256	0	pass	d7dd8f32fec6
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	16	259.9	2615	6.266	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	17	246.0	2674	6.127	231	0	pass	7963551b6728
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	18	259.1	2670	6.135	256	0	pass	2ebf224050f8
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	19	230.7	2674	6.128	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	2	283.2	2618	6.258	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	20	263.7	2672	6.133	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	21	254.9	2672	6.132	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	22	312.3	2672	6.132	164	1	pass	253153109c7a
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	23	276.7	2673	6.130	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	24	294.6	2672	6.132	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	25	306.5	2673	6.129	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	26	232.1	2674	6.128	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	27	253.6	2673	6.129	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	28	226.3	2672	6.131	256	0	pass	79ca8c5309e7
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	29	257.9	2672	6.131	256	0	pass	e84dca3e93b2
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	3	273.3	2619	6.256	256	0	pass	5a6ed4275279
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	4	248.0	2613	6.269	256	0	pass	f819d7f32643
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	5	266.6	2615	6.264	256	0	pass	f3c0a79127b1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	6	299.6	2616	6.264	256	0	pass	627fe90471ac
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	7	264.8	2610	6.277	256	0	pass	69f78937d8d5
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	8	221.9	2616	6.263	256	0	pass	0b8187b14748
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	16384	9	254.7	2663	6.153	256	0	pass	24d11c6d352e
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	0	266.8	2538	1.614	256	0	pass	caf9845d8fec
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	1	321.9	2548	1.607	136	1	pass	253153109c7a
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	10	271.1	2544	1.610	256	0	pass	7ad426cd4814
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	11	256.5	2547	1.608	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	12	267.2	2503	1.637	256	0	pass	3e6881da1641
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	13	280.3	2550	1.607	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	14	274.4	2541	1.612	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	15	238.8	2546	1.609	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	16	250.1	2542	1.611	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	17	245.3	2546	1.609	256	0	pass	9f86f16f8c55
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	18	245.2	2540	1.612	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	19	250.6	2547	1.608	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	2	255.0	2545	1.609	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	20	255.6	2546	1.609	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	21	279.2	2543	1.611	256	0	pass	e50b79c3cbec
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	22	259.6	2544	1.610	256	0	pass	8b4c296ca8a4
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	23	283.9	2545	1.609	256	0	pass	e64a64efe729
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	24	255.1	2545	1.610	256	0	pass	7700a0886047
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	25	251.3	2543	1.610	256	0	pass	57df4fd4e94e
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	26	255.2	2545	1.609	256	0	pass	5e4a901ba918
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	27	249.8	2549	1.607	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	28	280.9	2546	1.609	256	0	pass	282f496e83f6
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	29	236.4	2542	1.611	256	0	pass	4dbfe15cf455
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	3	273.1	2541	1.612	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	4	286.8	2546	1.609	256	0	pass	288c412ee2e4
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	5	268.6	2541	1.612	256	0	pass	3b14bcbd430d
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	6	261.3	2537	1.614	256	0	pass	88a8c772ad7c
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	7	224.3	2544	1.610	256	0	pass	82d522aa0be1
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	8	269.7	2541	1.612	256	0	pass	542ed13231fe
+tokenspeed, decode build (this branch)	ts_cal50s3-n1-g6	4096	9	241.0	2433	1.683	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	0	241.5	2620	6.254	256	0	pass	ef3a3aece433
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	1	259.7	2619	6.255	256	0	pass	68194cb8e7ee
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	10	252.6	2621	6.250	256	0	pass	60136857ee34
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	11	216.2	2619	6.255	256	0	pass	bc0e5ac21f89
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	12	243.8	2619	6.255	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	13	257.8	2621	6.250	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	14	245.8	2621	6.250	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	15	235.9	2619	6.255	256	0	pass	df1b9ef7e8ae
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	16	242.7	2620	6.254	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	17	232.0	2677	6.120	256	0	pass	0b84fc7e4fa4
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	18	245.0	2677	6.121	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	19	227.9	2676	6.121	256	0	pass	ca827963cb59
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	2	265.0	2620	6.253	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	20	245.7	2676	6.124	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	21	248.6	2676	6.122	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	22	285.5	2676	6.123	256	1	pass	dd2138a76127
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	23	218.1	2678	6.119	256	0	pass	c73a203fea87
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	24	245.6	2677	6.119	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	25	269.9	2676	6.123	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	26	229.7	2675	6.124	256	0	pass	e6750b3fb2d6
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	27	265.4	2678	6.119	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	28	226.5	2677	6.121	256	0	pass	d741730375f2
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	29	257.1	2678	6.117	256	0	pass	e84dca3e93b2
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	3	263.3	2621	6.251	256	0	pass	b118154b65be
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	4	211.8	2617	6.260	256	0	pass	c95ae0e0139f
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	5	287.0	2621	6.252	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	6	272.8	2621	6.250	256	0	pass	627fe90471ac
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	7	256.0	2621	6.252	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	8	235.7	2619	6.255	256	0	pass	3ffb94b9e2c0
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	16384	9	234.1	2666	6.146	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	0	257.3	2545	1.609	256	0	pass	caf9845d8fec
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	1	270.9	2554	1.604	256	1	pass	4701470434d7
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	10	226.8	2547	1.608	256	0	pass	db8dfa84e637
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	11	316.8	2546	1.609	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	12	254.8	2546	1.609	256	0	pass	3e6881da1641
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	13	274.9	2551	1.606	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	14	267.6	2545	1.610	256	0	pass	2607569abeac
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	15	223.1	2546	1.609	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	16	226.2	2547	1.608	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	17	233.2	2550	1.606	256	0	pass	fd6a3dd4448a
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	18	243.6	2548	1.607	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	19	253.6	2545	1.610	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	2	260.8	2514	1.629	256	0	pass	e50b79c3cbec
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	20	231.2	2546	1.609	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	21	247.3	2545	1.610	256	0	pass	8b4c296ca8a4
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	22	279.5	2546	1.609	256	0	pass	3b14bcbd430d
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	23	219.2	2545	1.609	256	0	pass	36ffe82f4ea6
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	24	256.2	2548	1.607	256	0	pass	e50b79c3cbec
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	25	263.1	2550	1.606	256	0	pass	57df4fd4e94e
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	26	242.6	2552	1.605	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	27	242.7	2550	1.606	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	28	268.3	2552	1.605	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	29	229.3	2540	1.612	256	0	pass	2333e4843607
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	3	269.7	2551	1.605	256	0	pass	8b4c296ca8a4
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	4	253.2	2551	1.606	256	0	pass	288c412ee2e4
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	5	278.8	2552	1.605	256	0	pass	3b14bcbd430d
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	6	228.0	2553	1.605	256	0	pass	2e640c23eb26
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	7	252.3	2551	1.605	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	8	244.6	2547	1.608	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn0-n1-g0	4096	9	223.4	2435	1.682	256	0	pass	727b706944b4
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	0	257.0	2620	6.254	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	1	250.2	2619	6.256	256	0	pass	cad48903bebb
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	10	233.0	2620	6.254	256	0	pass	74ca281e3344
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	11	214.5	2619	6.255	256	0	pass	bc0e5ac21f89
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	12	269.2	2617	6.260	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	13	256.4	2620	6.254	256	0	pass	cad48903bebb
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	14	254.7	2620	6.254	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	15	249.0	2620	6.253	256	0	pass	d7dd8f32fec6
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	16	261.5	2617	6.261	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	17	255.2	2676	6.123	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	18	258.1	2674	6.126	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	19	214.5	2677	6.120	256	0	pass	ca827963cb59
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	2	265.2	2619	6.255	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	20	257.0	2677	6.121	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	21	253.4	2674	6.127	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	22	277.1	2673	6.130	256	1	pass	f5b7d5dc6135
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	23	238.1	2677	6.121	256	0	pass	9f86f16f8c55
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	24	274.7	2674	6.127	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	25	269.0	2676	6.123	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	26	225.2	2676	6.122	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	27	264.1	2677	6.120	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	28	235.3	2677	6.121	256	0	pass	79ca8c5309e7
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	29	255.0	2675	6.126	256	0	pass	e84dca3e93b2
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	3	258.0	2619	6.256	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	4	235.2	2618	6.259	256	0	pass	d216173a90ce
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	5	277.2	2620	6.255	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	6	261.0	2619	6.255	256	0	pass	627fe90471ac
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	7	237.4	2616	6.263	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	8	228.8	2620	6.253	256	0	pass	4d3c17081361
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	16384	9	244.2	2664	6.149	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	0	268.2	2540	1.613	256	0	pass	caf9845d8fec
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	1	311.8	2558	1.601	137	1	pass	253153109c7a
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	10	228.0	2545	1.609	256	0	pass	db8dfa84e637
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	11	246.7	2546	1.609	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	12	272.7	2546	1.609	256	0	pass	3e6881da1641
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	13	278.8	2549	1.607	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	14	250.9	2548	1.607	256	0	pass	2607569abeac
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	15	227.4	2548	1.608	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	16	236.8	2549	1.607	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	17	217.2	2549	1.607	256	0	pass	63a8df5036f2
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	18	239.9	2547	1.608	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	19	253.8	2548	1.608	256	0	pass	542ed13231fe
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	2	239.9	2558	1.601	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	20	257.6	2551	1.605	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	21	264.4	2548	1.607	256	0	pass	2607569abeac
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	22	241.8	2547	1.608	256	0	pass	8b4c296ca8a4
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	23	258.8	2546	1.609	256	0	pass	2755d9e782b0
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	24	260.4	2546	1.609	256	0	pass	e50b79c3cbec
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	25	265.0	2546	1.609	256	0	pass	57df4fd4e94e
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	26	235.6	2545	1.609	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	27	238.0	2548	1.608	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	28	257.3	2548	1.608	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	29	213.2	2545	1.610	256	0	pass	4e0307397ca8
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	3	251.2	2549	1.607	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	4	245.2	2550	1.606	256	0	pass	288c412ee2e4
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	5	235.5	2552	1.605	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	6	227.1	2554	1.604	256	0	pass	2e640c23eb26
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	7	230.4	2558	1.601	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	8	248.2	2551	1.606	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn1-n1-g1	4096	9	231.8	2439	1.680	256	0	pass	ef47c22c8a17
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	0	274.6	2628	6.234	256	0	pass	55597e24e117
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	1	247.4	2628	6.234	256	0	pass	68194cb8e7ee
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	10	257.9	2627	6.237	256	0	pass	07fcc2881967
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	11	225.3	2624	6.243	256	0	pass	bc0e5ac21f89
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	12	230.5	2627	6.237	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	13	239.7	2626	6.239	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	14	250.5	2624	6.244	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	15	234.3	2626	6.239	256	0	pass	d7dd8f32fec6
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	16	255.8	2625	6.242	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	17	244.0	2680	6.113	205	0	pass	7963551b6728
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	18	255.3	2681	6.112	256	0	pass	2ebf224050f8
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	19	213.5	2683	6.106	256	0	pass	d216173a90ce
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	2	235.8	2627	6.236	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	20	239.1	2681	6.112	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	21	253.9	2679	6.116	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	22	304.6	2677	6.121	147	1	pass	253153109c7a
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	23	258.3	2679	6.115	256	0	pass	ab462810a7d1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	24	254.7	2679	6.116	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	25	251.5	2681	6.110	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	26	216.3	2678	6.118	256	0	pass	d216173a90ce
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	27	261.5	2681	6.110	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	28	225.6	2680	6.113	256	0	pass	9f86f16f8c55
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	29	265.5	2681	6.111	256	0	pass	e05b16445e43
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	3	247.4	2628	6.234	256	0	pass	5a6ed4275279
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	4	230.5	2624	6.244	256	0	pass	ca827963cb59
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	5	268.2	2628	6.234	256	0	pass	f3c0a79127b1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	6	260.6	2627	6.236	256	0	pass	627fe90471ac
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	7	246.3	2627	6.238	256	0	pass	69f78937d8d5
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	8	224.4	2627	6.238	256	0	pass	045591d9d06d
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	16384	9	277.1	2673	6.130	256	0	pass	24d11c6d352e
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	0	249.2	2557	1.602	256	0	pass	caf9845d8fec
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	1	291.8	2566	1.596	163	1	pass	ea00e9067fce
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	10	229.3	2558	1.602	256	0	pass	db8dfa84e637
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	11	254.0	2556	1.602	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	12	260.3	2557	1.602	256	0	pass	3e6881da1641
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	13	271.7	2558	1.601	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	14	261.8	2558	1.601	256	0	pass	2607569abeac
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	15	232.1	2558	1.601	256	0	pass	536fccf414a6
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	16	211.6	2559	1.601	256	0	pass	9c433f4029ec
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	17	242.6	2556	1.603	256	0	pass	fd6a3dd4448a
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	18	236.2	2555	1.603	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	19	258.8	2558	1.601	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	2	234.3	2561	1.599	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	20	247.7	2557	1.602	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	21	240.5	2557	1.602	256	0	pass	28440c3d9b58
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	22	250.3	2552	1.605	256	0	pass	8b4c296ca8a4
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	23	230.5	2556	1.602	256	0	pass	2755d9e782b0
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	24	230.2	2556	1.602	256	0	pass	28440c3d9b58
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	25	272.7	2562	1.599	256	0	pass	57df4fd4e94e
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	26	240.7	2557	1.602	256	0	pass	5e4a901ba918
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	27	227.6	2558	1.601	256	0	pass	82d522aa0be1
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	28	252.0	2559	1.600	256	0	pass	282f496e83f6
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	29	237.3	2556	1.603	256	0	pass	132ec385cb6d
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	3	248.0	2554	1.604	256	0	pass	3b14bcbd430d
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	4	231.4	2558	1.601	256	0	pass	288c412ee2e4
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	5	259.7	2559	1.600	256	0	pass	3b14bcbd430d
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	6	231.2	2561	1.599	256	0	pass	de6a2c96e59a
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	7	231.3	2566	1.597	256	0	pass	a669ba15130a
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	8	255.1	2556	1.603	256	0	pass	7700a0886047
+tokenspeed, earlier decode build (this branch)	ts_w48bn3-n1-g3	4096	9	219.8	2447	1.674	256	0	pass	82d522aa0be1
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	0	30.3	1658	9.879	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	1	27.9	2548	6.431	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	10	31.2	2546	6.435	256	0	pass	5cd87ee79f7d
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	11	27.8	2548	6.429	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	12	28.0	2114	7.751	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	13	28.2	2547	6.434	256	0	pass	9269de52d6fc
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	14	28.1	2548	6.431	256	0	pass	9fa7fd6e6c91
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	15	31.2	2547	6.432	256	0	pass	69f78937d8d5
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	16	25.2	2546	6.436	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	17	26.3	2548	6.430	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	18	27.5	2543	6.442	256	0	pass	24d11c6d352e
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	19	24.7	2549	6.427	256	0	pass	ef9634b570d5
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	2	29.9	2550	6.424	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	20	26.4	2546	6.436	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	21	28.2	2548	6.431	256	0	pass	55597e24e117
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	22	27.9	2545	6.437	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	23	28.3	2549	6.428	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	24	30.4	2547	6.434	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	25	26.0	2548	6.430	256	0	pass	39d9b5cee2b7
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	26	26.4	2546	6.436	256	0	pass	33770f7d71a3
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	27	23.9	2546	6.434	256	0	pass	84d9a6335ca3
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	28	28.1	2549	6.428	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	29	28.8	2547	6.432	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	3	31.8	2548	6.430	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	4	26.1	2545	6.437	256	0	pass	88c3a0554df0
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	5	29.6	2549	6.427	256	0	pass	f25ab20b39d8
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	6	28.4	2548	6.430	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	7	26.0	2546	6.435	256	0	pass	df1b9ef7e8ae
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	8	27.2	2548	6.429	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	16384	9	29.7	2591	6.323	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	0	28.7	1089	3.762	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	1	30.1	2375	1.725	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	10	26.9	2383	1.719	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	11	28.7	2387	1.716	256	0	pass	288c412ee2e4
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	12	31.2	2375	1.724	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	13	27.2	2379	1.722	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	14	27.6	2383	1.719	256	0	pass	a3240c0f4969
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	15	27.9	2379	1.722	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	16	27.4	2377	1.723	256	0	pass	ef47c22c8a17
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	17	29.1	2383	1.719	256	0	pass	934e3e97f360
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	18	29.1	2378	1.723	256	0	pass	74e4387c01f9
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	19	26.7	2373	1.726	256	0	pass	e7641f97d2a4
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	2	27.2	2377	1.723	256	0	pass	7700a0886047
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	20	27.9	2382	1.720	256	0	pass	2861b9483252
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	21	23.9	2373	1.726	256	0	pass	b58f86d6bf33
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	22	28.1	2382	1.719	256	0	pass	ec6e30f18d10
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	23	27.7	2346	1.746	256	0	pass	712f510d7fca
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	24	26.2	2374	1.726	256	0	pass	5ba4f5600de4
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	25	26.5	2377	1.723	256	0	pass	d8f6bcb8a7be
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	26	27.1	2372	1.727	256	0	pass	45017d18e052
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	27	30.0	2377	1.723	256	0	pass	8adcd91e98cf
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	28	29.4	2378	1.722	256	0	pass	6c6f04d0e435
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	29	27.7	2379	1.722	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	3	25.8	2377	1.723	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	4	24.0	2373	1.726	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	5	26.2	2378	1.723	256	0	pass	173ced58cf29
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	6	29.6	2378	1.723	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	7	27.0	2373	1.726	256	0	pass	92ad9fe49736
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	8	28.5	2380	1.721	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s1-u1-g7	4096	9	29.5	2081	1.969	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	0	30.5	2541	6.447	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	1	28.1	2541	6.448	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	10	31.4	2542	6.446	256	0	pass	5cd87ee79f7d
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	11	27.9	2543	6.443	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	12	28.1	2540	6.450	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	13	28.3	2543	6.443	256	0	pass	9269de52d6fc
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	14	26.1	2060	7.955	256	0	pass	9fa7fd6e6c91
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	15	31.3	2543	6.442	256	0	pass	69f78937d8d5
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	16	25.4	2538	6.455	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	17	26.4	2542	6.445	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	18	27.7	2540	6.450	256	0	pass	24d11c6d352e
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	19	24.8	2542	6.445	256	0	pass	ef9634b570d5
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	2	30.0	2542	6.446	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	20	26.5	2539	6.453	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	21	28.3	2542	6.446	256	0	pass	55597e24e117
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	22	27.9	2542	6.444	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	23	28.4	2542	6.445	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	24	30.5	2541	6.447	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	25	26.1	2543	6.444	256	0	pass	39d9b5cee2b7
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	26	26.5	2539	6.454	256	0	pass	33770f7d71a3
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	27	24.1	2543	6.442	256	0	pass	84d9a6335ca3
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	28	28.2	2545	6.438	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	29	28.9	2541	6.449	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	3	31.9	2543	6.442	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	4	26.2	2542	6.446	256	0	pass	88c3a0554df0
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	5	29.8	2545	6.438	256	0	pass	f25ab20b39d8
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	6	28.5	2543	6.444	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	7	26.2	2542	6.446	256	0	pass	df1b9ef7e8ae
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	8	27.3	2543	6.442	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	16384	9	29.8	2583	6.342	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	0	28.9	2378	1.722	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	1	30.2	2380	1.721	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	10	27.1	2386	1.717	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	11	28.8	2386	1.717	256	0	pass	288c412ee2e4
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	12	31.4	2377	1.723	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	13	27.3	2378	1.722	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	14	27.7	2383	1.719	256	0	pass	a3240c0f4969
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	15	28.1	2378	1.722	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	16	27.6	2377	1.723	256	0	pass	ef47c22c8a17
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	17	29.2	2385	1.717	256	0	pass	934e3e97f360
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	18	29.2	2376	1.724	256	0	pass	74e4387c01f9
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	19	26.8	2376	1.724	256	0	pass	e7641f97d2a4
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	2	27.3	2381	1.720	256	0	pass	7700a0886047
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	20	28.1	2382	1.719	256	0	pass	2861b9483252
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	21	24.0	2373	1.726	256	0	pass	b58f86d6bf33
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	22	28.4	2381	1.721	256	0	pass	ec6e30f18d10
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	23	27.9	2378	1.722	256	0	pass	712f510d7fca
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	24	26.3	2373	1.726	256	0	pass	5ba4f5600de4
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	25	26.6	2378	1.722	256	0	pass	d8f6bcb8a7be
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	26	27.2	2373	1.726	256	0	pass	45017d18e052
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	27	30.1	2385	1.717	256	0	pass	8adcd91e98cf
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	28	29.5	2379	1.722	256	0	pass	6c6f04d0e435
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	29	27.8	2376	1.724	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	3	28.9	2377	1.723	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	4	23.9	2377	1.723	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	5	25.5	2378	1.722	256	0	pass	173ced58cf29
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	6	29.7	2379	1.722	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	7	27.2	2374	1.725	256	0	pass	92ad9fe49736
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	8	28.7	2381	1.720	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s2-u1-g7	4096	9	29.6	2081	1.968	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	0	30.5	2544	6.439	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	1	28.1	2544	6.440	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	10	31.4	2545	6.436	256	0	pass	5cd87ee79f7d
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	11	27.7	2546	6.434	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	12	28.1	2520	6.502	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	13	28.3	2546	6.435	256	0	pass	9269de52d6fc
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	14	28.3	2541	6.448	256	0	pass	9fa7fd6e6c91
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	15	31.3	2547	6.434	256	0	pass	69f78937d8d5
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	16	25.4	2547	6.433	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	17	26.5	2547	6.433	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	18	27.7	2543	6.442	256	0	pass	24d11c6d352e
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	19	24.8	2548	6.431	256	0	pass	ef9634b570d5
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	2	30.0	2548	6.430	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	20	26.5	2543	6.442	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	21	28.3	2544	6.439	256	0	pass	55597e24e117
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	22	28.0	2546	6.436	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	23	28.4	2544	6.439	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	24	30.5	2545	6.437	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	25	26.1	2545	6.437	256	0	pass	39d9b5cee2b7
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	26	26.5	2545	6.437	256	0	pass	33770f7d71a3
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	27	23.8	2546	6.435	256	0	pass	84d9a6335ca3
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	28	28.2	2548	6.430	256	0	pass	5a6ed4275279
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	29	28.9	2545	6.438	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	3	31.9	2547	6.433	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	4	26.2	2543	6.443	256	0	pass	88c3a0554df0
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	5	29.7	2547	6.432	256	0	pass	f25ab20b39d8
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	6	28.5	2549	6.427	256	0	pass	68194cb8e7ee
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	7	26.1	2546	6.435	256	0	pass	df1b9ef7e8ae
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	8	27.3	2548	6.431	256	0	pass	b118154b65be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	16384	9	29.8	2589	6.327	256	0	pass	f3c0a79127b1
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	0	28.8	2376	1.724	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	1	30.2	2375	1.725	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	10	27.0	2384	1.718	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	11	28.8	2381	1.720	256	0	pass	288c412ee2e4
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	12	31.4	2378	1.722	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	13	27.3	2378	1.723	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	14	27.7	2382	1.720	256	0	pass	a3240c0f4969
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	15	28.0	2378	1.722	256	0	pass	3b14bcbd430d
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	16	27.5	2374	1.725	256	0	pass	ef47c22c8a17
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	17	29.2	2381	1.720	256	0	pass	934e3e97f360
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	18	29.2	2375	1.725	256	0	pass	74e4387c01f9
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	19	26.8	2374	1.726	256	0	pass	e7641f97d2a4
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	2	27.3	2378	1.722	256	0	pass	7700a0886047
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	20	28.0	2381	1.721	256	0	pass	2861b9483252
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	21	23.9	2375	1.725	256	0	pass	b58f86d6bf33
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	22	28.4	2380	1.721	256	0	pass	ec6e30f18d10
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	23	27.8	2378	1.722	256	0	pass	712f510d7fca
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	24	26.1	2373	1.726	256	0	pass	5ba4f5600de4
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	25	26.6	2378	1.722	256	0	pass	d8f6bcb8a7be
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	26	27.2	2372	1.727	256	0	pass	45017d18e052
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	27	30.1	2383	1.719	256	0	pass	8adcd91e98cf
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	28	29.4	2380	1.721	256	0	pass	6c6f04d0e435
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	29	27.8	2380	1.721	256	0	pass	6583a518c585
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	3	28.1	2376	1.724	256	0	pass	542ed13231fe
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	4	24.0	2042	2.006	256	0	pass	50ece824b0b1
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	5	26.3	2378	1.722	256	0	pass	173ced58cf29
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	6	29.7	2379	1.722	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	7	27.1	2378	1.722	256	0	pass	92ad9fe49736
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	8	28.6	2380	1.721	256	0	pass	57df4fd4e94e
+tokenspeed upstream (platform fix only)	ts_up156s3-u1-g7	4096	9	29.6	2081	1.968	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	0	220.5	6296	2.602	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	1	213.5	6221	2.633	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	10	211.5	6288	2.605	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	11	204.5	6288	2.606	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	12	206.9	6250	2.622	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	13	196.8	6288	2.606	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	14	218.7	6285	2.607	256	0	pass	c7ca47f1a316
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	15	223.3	6285	2.607	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	16	199.1	6246	2.623	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	17	204.2	6284	2.607	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	18	197.1	6284	2.607	256	0	pass	eb22dc4444b7
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	19	220.1	6280	2.609	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	2	225.1	6219	2.634	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	20	247.4	6242	2.625	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	21	226.4	6277	2.610	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	22	220.4	6280	2.609	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	23	211.6	6278	2.610	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	24	205.5	6229	2.630	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	25	212.5	6270	2.613	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	26	244.2	6276	2.611	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	27	208.0	6273	2.612	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	28	218.1	4633	3.536	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	29	215.3	6279	2.609	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	3	235.1	6225	2.632	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	4	239.3	6216	2.636	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	5	211.2	6249	2.622	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	6	226.1	6246	2.623	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	7	216.5	6245	2.624	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	8	205.0	6219	2.635	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	16384	9	204.5	6280	2.609	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	0	226.8	5853	0.700	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	1	217.0	5792	0.707	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	10	232.0	5789	0.708	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	11	210.8	5790	0.707	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	12	228.3	5798	0.706	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	13	229.3	5789	0.707	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	14	218.1	3294	1.244	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	15	226.1	5775	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	16	117.8	921	4.445	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	17	208.8	2320	1.765	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	18	237.3	5772	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	19	237.8	5755	0.712	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	2	238.2	5806	0.706	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	20	226.8	5001	0.819	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	21	232.4	5779	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	22	223.5	5766	0.710	256	0	pass	f66bb08f60d3
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	23	221.7	5765	0.710	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	24	222.9	5758	0.711	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	25	219.6	5768	0.710	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	26	218.9	5757	0.711	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	27	212.3	5749	0.712	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	28	208.9	5748	0.713	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	29	229.8	5747	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	3	217.8	5708	0.718	256	0	pass	eb3f3d7cb55b
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	4	226.4	5729	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	5	222.4	5812	0.705	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	6	233.4	5812	0.705	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	7	218.1	1557	2.631	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	8	214.2	5782	0.708	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s1	4096	9	215.5	5797	0.707	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	0	220.6	6278	2.610	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	1	213.7	6216	2.636	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	10	211.6	6267	2.614	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	11	204.8	6264	2.615	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	12	207.0	6236	2.627	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	13	197.0	6270	2.613	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	14	218.2	6270	2.613	256	0	pass	c7ca47f1a316
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	15	224.4	4950	3.310	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	16	199.2	6233	2.629	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	17	204.5	6269	2.614	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	18	197.2	6268	2.614	256	0	pass	eb22dc4444b7
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	19	219.0	6268	2.614	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	2	225.3	6219	2.634	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	20	247.7	6230	2.630	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	21	226.7	6264	2.615	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	22	220.6	6264	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	23	137.0	6256	2.619	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	24	205.5	6232	2.629	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	25	213.0	6267	2.614	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	26	244.6	6259	2.618	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	27	207.5	6259	2.618	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	28	219.0	6228	2.631	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	29	215.3	6256	2.619	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	3	235.5	6207	2.640	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	4	239.4	6213	2.637	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	5	211.7	6238	2.626	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	6	226.2	6235	2.628	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	7	216.6	3312	4.947	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	8	205.3	6242	2.625	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	16384	9	204.7	6266	2.615	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	0	225.8	5833	0.702	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	1	218.2	5750	0.712	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	10	231.7	5744	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	11	210.5	5746	0.713	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	12	227.9	5753	0.712	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	13	229.2	5748	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	14	219.2	5744	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	15	225.8	5745	0.713	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	16	217.8	5737	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	17	208.5	5729	0.715	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	18	236.7	5736	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	19	237.7	5744	0.713	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	2	236.9	5773	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	20	226.6	5743	0.713	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	21	232.2	5744	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	22	223.2	5742	0.713	256	0	pass	f66bb08f60d3
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	23	221.6	5736	0.714	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	24	223.7	5728	0.715	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	25	219.5	5747	0.713	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	26	218.8	5740	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	27	212.2	5738	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	28	209.0	5742	0.713	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	29	228.7	5749	0.712	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	3	217.9	5686	0.720	256	0	pass	eb3f3d7cb55b
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	4	226.4	5670	0.722	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	5	221.9	5742	0.713	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	6	233.5	5737	0.714	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	7	217.4	5746	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	8	214.0	5738	0.714	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s2	4096	9	215.2	5749	0.712	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	0	221.0	4663	3.514	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	1	214.1	6222	2.633	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	10	211.6	6276	2.611	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	11	205.0	6284	2.607	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	12	207.4	6279	2.609	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	13	197.4	6278	2.610	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	14	219.2	6273	2.612	256	0	pass	c7ca47f1a316
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	15	224.8	6275	2.611	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	16	199.6	6276	2.611	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	17	204.9	6271	2.612	256	0	pass	63ec6ae133b8
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	18	196.4	6273	2.612	256	0	pass	eb22dc4444b7
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	19	220.8	6265	2.615	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	2	225.5	6237	2.627	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	20	248.1	6268	2.614	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	21	227.1	6269	2.614	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	22	221.0	6272	2.612	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	23	213.0	6260	2.617	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	24	206.4	6264	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	25	213.4	6262	2.617	256	0	pass	af0f297d5915
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	26	244.8	6264	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	27	208.8	6263	2.616	256	0	pass	f3c0a79127b1
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	28	220.0	6263	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	29	216.0	6256	2.619	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	3	235.8	6224	2.633	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	4	239.9	6215	2.636	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	5	210.7	6250	2.622	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	6	226.7	6253	2.620	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	7	217.3	6252	2.621	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	8	135.8	6258	2.618	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	16384	9	205.2	6286	2.606	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	0	226.8	5852	0.700	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	1	218.5	5765	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	10	231.5	5780	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	11	211.0	5776	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	12	227.2	5773	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	13	28.2	5571	0.735	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	14	219.2	5759	0.711	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	15	226.2	5778	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	16	217.6	5769	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	17	208.2	5775	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	18	237.0	5765	0.711	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	19	237.6	5773	0.710	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	2	238.2	5782	0.708	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	20	226.6	5774	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	21	232.3	5775	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	22	223.8	5776	0.709	256	0	pass	f66bb08f60d3
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	23	222.1	5770	0.710	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	24	224.2	5773	0.710	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	25	220.0	5777	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	26	219.3	5761	0.711	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	27	212.8	5760	0.711	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	28	209.5	5764	0.711	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	29	230.3	5766	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	3	218.0	5698	0.719	256	0	pass	eb3f3d7cb55b
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	4	226.5	5702	0.718	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	5	222.3	5769	0.710	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	6	233.6	5774	0.709	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	7	218.3	5772	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	8	213.8	5764	0.711	256	0	pass	a3240c0f4969
+Strata-rdna3 (community fork)	srdna3-iq4-s3	4096	9	215.2	5772	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	0	76.5	6299	2.601	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	1	198.6	4093	4.003	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	10	49.2	6296	2.602	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	11	188.3	6314	2.595	256	0	pass	d9ed2743f06c
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	12	191.2	6241	2.625	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	13	207.8	6301	2.600	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	14	217.1	6299	2.601	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	15	206.1	6306	2.598	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	16	206.8	6295	2.603	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	17	210.0	6291	2.604	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	18	215.7	6291	2.604	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	19	220.1	6294	2.603	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	2	199.6	691	23.705	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	20	200.4	6287	2.606	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	21	207.0	6290	2.605	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	22	205.0	6289	2.605	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	23	184.3	6289	2.605	256	0	pass	b82d12310284
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	24	200.6	6287	2.606	256	0	pass	889d29fe7087
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	25	194.3	6284	2.607	256	0	pass	faa24ddcd6fe
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	26	189.9	6280	2.609	256	0	pass	3904a8deba2f
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	27	213.2	6286	2.606	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	28	211.5	6283	2.608	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	29	217.4	6286	2.606	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	3	196.0	6239	2.626	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	4	207.4	6239	2.626	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	5	218.8	6274	2.612	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	6	205.2	6264	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	7	209.3	6260	2.617	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	8	201.0	6253	2.620	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s1	16384	9	200.6	6307	2.598	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	0	212.6	5833	0.702	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	1	194.5	5774	0.709	256	0	pass	1e550284a3ba
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	10	198.8	5757	0.712	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	11	206.6	5732	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	12	206.8	5761	0.711	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	13	202.9	5748	0.713	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	14	204.4	5728	0.715	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	15	220.8	5721	0.716	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	16	213.1	5739	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	17	201.3	5728	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	18	201.3	5729	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	19	205.9	5710	0.717	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	2	189.1	5741	0.713	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	20	210.9	5738	0.714	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	21	191.3	5728	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	22	136.2	5744	0.713	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	23	208.1	5738	0.714	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	24	212.8	5732	0.715	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	25	201.6	5702	0.718	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	26	192.4	5745	0.713	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	27	197.1	1851	2.213	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	28	204.5	3177	1.289	256	0	pass	3a4b99395bd7
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	29	206.0	5725	0.715	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	3	202.6	5724	0.716	256	0	pass	605b6ba9d93c
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	4	202.1	5679	0.721	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	5	210.9	5761	0.711	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	6	213.7	5759	0.711	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	7	203.8	5766	0.710	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	8	201.6	5767	0.710	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s1	4096	9	199.6	5757	0.711	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	0	216.0	6272	2.612	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	1	198.6	6201	2.642	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	10	201.5	6254	2.620	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	11	188.0	6253	2.620	256	0	pass	d9ed2743f06c
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	12	191.1	6253	2.620	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	13	207.4	5427	3.019	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	14	217.3	6260	2.617	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	15	206.0	6261	2.617	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	16	206.8	6252	2.621	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	17	210.6	6252	2.621	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	18	215.8	6244	2.624	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	19	220.1	6248	2.622	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	2	199.4	6192	2.646	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	20	200.1	6252	2.621	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	21	206.8	6122	2.676	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	22	204.9	6252	2.621	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	23	183.5	6255	2.619	256	0	pass	b82d12310284
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	24	200.7	6247	2.623	256	0	pass	889d29fe7087
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	25	194.2	6248	2.622	256	0	pass	faa24ddcd6fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	26	190.0	6248	2.622	256	0	pass	3904a8deba2f
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	27	213.0	6241	2.625	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	28	211.2	6240	2.625	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	29	217.1	6238	2.627	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	3	195.9	6198	2.644	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	4	207.3	6206	2.640	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	5	183.2	6233	2.629	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	6	205.3	6231	2.629	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	7	209.2	6225	2.632	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	8	201.1	6228	2.631	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s2	16384	9	200.4	6265	2.615	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	0	212.1	5819	0.704	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	1	193.9	5725	0.715	256	0	pass	1e550284a3ba
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	10	199.9	5718	0.716	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	11	205.9	5730	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	12	208.5	5729	0.715	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	13	203.3	5740	0.714	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	14	206.2	5733	0.714	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	15	221.0	5729	0.715	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	16	212.5	5720	0.716	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	17	201.3	5725	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	18	202.4	5731	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	19	205.8	5727	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	2	188.9	5714	0.717	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	20	210.9	5731	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	21	190.2	5721	0.716	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	22	204.2	5720	0.716	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	23	209.3	5716	0.717	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	24	212.7	5703	0.718	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	25	172.1	3100	1.321	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	26	191.4	5727	0.715	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	27	198.0	5714	0.717	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	28	204.5	5706	0.718	256	0	pass	3a4b99395bd7
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	29	205.9	5715	0.717	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	3	203.3	5662	0.723	256	0	pass	605b6ba9d93c
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	4	202.0	5683	0.721	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	5	210.8	5724	0.716	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	6	213.0	5730	0.715	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	7	203.6	5726	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	8	202.1	5727	0.715	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s2	4096	9	199.4	3652	1.122	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	0	216.9	6315	2.595	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	1	199.1	6228	2.631	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	10	201.9	6278	2.610	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	11	188.7	6280	2.609	256	0	pass	d9ed2743f06c
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	12	191.4	6282	2.608	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	13	208.1	6283	2.608	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	14	216.7	6280	2.609	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	15	205.6	6282	2.608	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	16	207.2	6270	2.613	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	17	211.1	6261	2.617	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	18	216.4	6272	2.612	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	19	220.8	6282	2.608	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	2	200.0	6235	2.628	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	20	200.8	6271	2.613	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	21	207.5	6270	2.613	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	22	205.0	6273	2.612	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	23	184.9	6270	2.613	256	0	pass	b82d12310284
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	24	201.2	6277	2.610	256	0	pass	889d29fe7087
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	25	194.8	6272	2.612	256	0	pass	faa24ddcd6fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	26	190.5	6264	2.616	256	0	pass	3904a8deba2f
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	27	212.9	6274	2.611	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	28	212.0	1029	15.925	256	0	pass	68194cb8e7ee
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	29	217.0	6321	2.592	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	3	196.4	4979	3.291	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	4	207.9	6235	2.628	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	5	220.1	6262	2.616	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	6	205.7	6252	2.620	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	7	209.7	6256	2.619	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	8	201.5	6248	2.622	256	0	pass	5a6ed4275279
+Strata-rdna3 (community fork)	srdna3-q4km-s3	16384	9	200.6	6290	2.605	256	0	pass	b118154b65be
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	0	213.0	5848	0.700	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	1	194.6	5790	0.707	256	0	pass	1e550284a3ba
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	10	198.4	5795	0.707	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	11	206.7	1190	3.441	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	12	208.9	5789	0.708	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	13	203.7	5790	0.707	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	14	206.7	5789	0.708	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	15	221.3	5782	0.708	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	16	213.7	5778	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	17	201.8	5780	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	18	199.3	5781	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	19	13.5	5777	0.709	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	2	189.4	5790	0.707	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	20	211.2	5782	0.708	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	21	189.3	5791	0.707	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	22	204.4	5787	0.708	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	23	208.8	5776	0.709	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	24	213.3	5767	0.710	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	25	202.2	5762	0.711	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	26	192.6	5759	0.711	256	0	pass	12376639e890
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	27	198.3	5731	0.715	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	28	205.0	5764	0.711	256	0	pass	3a4b99395bd7
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	29	206.4	5659	0.724	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	3	203.7	5734	0.714	256	0	pass	605b6ba9d93c
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	4	202.4	5743	0.713	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	5	211.2	5784	0.708	256	0	pass	542ed13231fe
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	6	213.8	5794	0.707	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	7	203.9	5789	0.708	256	0	pass	7700a0886047
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	8	201.8	5793	0.707	256	0	pass	3b14bcbd430d
+Strata-rdna3 (community fork)	srdna3-q4km-s3	4096	9	199.8	5788	0.708	256	0	pass	542ed13231fe
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	16384	0	220.4	6008	2.727	256	0	pass	68194cb8e7ee
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	16384	1	237.3	5957	2.750	256	0	pass	68194cb8e7ee
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	16384	2	224.1	5971	2.744	256	0	pass	68194cb8e7ee
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	4096	0	184.1	3217	1.273	256	0	pass	542ed13231fe
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	4096	1	226.8	5335	0.768	256	0	pass	3a4b99395bd7
+Strata-rdna3 (same-bytes check)	srdna3-iq3-smoke	4096	2	237.7	5341	0.767	256	0	pass	3b14bcbd430d
+Carnelian	carnml-final-s1	16384	0	141.2	5746	2.851	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	1	146.5	5699	2.875	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	10	157.9	5700	2.874	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	11	103.9	4943	3.315	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	12	142.3	5218	3.140	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	13	143.3	5682	2.883	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	14	139.1	5691	2.879	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	15	145.1	5689	2.880	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	16	139.9	5697	2.876	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	17	144.7	5675	2.887	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	18	145.1	5693	2.878	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	19	142.3	5698	2.876	256	0	pass	af0f297d5915
+Carnelian	carnml-final-s1	16384	2	146.3	5694	2.878	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	20	141.9	5695	2.877	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	21	149.6	5692	2.879	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	22	143.7	5692	2.879	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	23	160.0	5707	2.871	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	24	152.6	5703	2.873	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	25	142.6	5688	2.881	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	26	150.2	5682	2.883	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	27	149.0	5690	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	28	146.7	5703	2.873	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	29	156.5	5658	2.896	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	3	160.0	5704	2.872	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	4	156.5	5700	2.874	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	5	171.5	5695	2.877	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	6	164.0	5683	2.883	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	7	153.6	5709	2.870	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	16384	8	157.4	5710	2.869	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s1	16384	9	159.9	5684	2.883	256	0	pass	b118154b65be
+Carnelian	carnml-final-s1	4096	0	148.0	5356	0.765	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	1	133.9	5056	0.810	256	0	pass	542ed13231fe
+Carnelian	carnml-final-s1	4096	10	143.2	5066	0.809	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	11	139.6	5061	0.809	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s1	4096	12	150.9	5051	0.811	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	13	135.0	5062	0.809	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	14	151.7	5046	0.812	256	0	pass	6583a518c585
+Carnelian	carnml-final-s1	4096	15	135.6	5054	0.810	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s1	4096	16	148.1	5043	0.812	256	0	pass	12376639e890
+Carnelian	carnml-final-s1	4096	17	162.7	5089	0.805	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	18	154.5	5054	0.810	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	19	146.1	5035	0.814	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	2	150.1	4970	0.824	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	20	145.6	5064	0.809	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	21	141.8	5016	0.817	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	22	146.7	5067	0.808	256	0	pass	f66bb08f60d3
+Carnelian	carnml-final-s1	4096	23	146.3	5059	0.810	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	24	153.9	5073	0.807	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	25	151.6	5055	0.810	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	26	153.1	5060	0.809	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	27	144.9	5057	0.810	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s1	4096	28	150.5	5049	0.811	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	29	156.7	5059	0.810	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	3	133.2	4662	0.879	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	4	141.8	4549	0.900	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	5	129.8	4768	0.859	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	6	137.1	5070	0.808	256	0	pass	7700a0886047
+Carnelian	carnml-final-s1	4096	7	146.7	4815	0.851	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	8	116.2	4172	0.982	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s1	4096	9	132.7	5036	0.813	256	0	pass	6583a518c585
+Carnelian	carnml-final-s2	16384	0	135.8	5702	2.874	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	1	141.4	5663	2.893	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	10	146.1	5680	2.884	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	11	144.0	5683	2.883	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	12	143.9	5670	2.889	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	13	144.0	5677	2.886	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	14	139.3	5657	2.896	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	15	146.8	5598	2.927	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	16	140.8	5615	2.918	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	17	146.5	5677	2.886	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	18	150.5	5683	2.883	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	19	150.7	5140	3.188	256	0	pass	af0f297d5915
+Carnelian	carnml-final-s2	16384	2	136.7	5636	2.907	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	20	159.5	5690	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	21	162.0	5683	2.883	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	22	145.1	5684	2.882	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	23	155.0	5676	2.886	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	24	148.2	5674	2.887	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	25	148.6	5686	2.882	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	26	150.4	4367	3.752	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	27	149.3	5673	2.888	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	28	147.0	5688	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	29	157.7	5677	2.886	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	3	145.5	5644	2.903	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	4	142.6	5113	3.205	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	5	159.2	5684	2.883	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	6	153.3	5688	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	7	148.0	5688	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	16384	8	149.7	5680	2.885	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s2	16384	9	148.0	5669	2.890	256	0	pass	b118154b65be
+Carnelian	carnml-final-s2	4096	0	149.7	5333	0.768	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	1	142.3	5269	0.777	256	0	pass	542ed13231fe
+Carnelian	carnml-final-s2	4096	10	143.6	5018	0.816	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	11	142.5	5055	0.810	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s2	4096	12	150.8	4968	0.825	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	13	135.1	5039	0.813	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	14	139.5	4994	0.820	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	15	137.5	5015	0.817	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s2	4096	16	138.4	4958	0.826	256	0	pass	12376639e890
+Carnelian	carnml-final-s2	4096	17	151.0	4985	0.822	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	18	145.5	4972	0.824	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	19	142.6	4981	0.822	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	2	155.6	5142	0.797	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	20	142.9	4950	0.827	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	21	137.0	4969	0.824	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	22	141.8	4976	0.823	256	0	pass	f66bb08f60d3
+Carnelian	carnml-final-s2	4096	23	141.4	5004	0.819	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	24	148.9	4981	0.822	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	25	146.2	4956	0.826	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	26	148.1	4972	0.824	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	27	139.9	4999	0.819	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s2	4096	28	145.7	4933	0.830	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	29	151.3	4985	0.822	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	3	148.8	5130	0.798	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	4	150.4	5087	0.805	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	5	152.6	5070	0.808	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	6	138.2	5021	0.816	256	0	pass	7700a0886047
+Carnelian	carnml-final-s2	4096	7	153.9	4895	0.837	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	8	137.5	4895	0.837	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s2	4096	9	142.4	4947	0.828	256	0	pass	6583a518c585
+Carnelian	carnml-final-s3	16384	0	139.0	5743	2.853	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	1	147.6	5690	2.879	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	10	157.8	5518	2.969	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	11	157.2	5706	2.871	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	12	148.4	5700	2.874	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	13	149.9	5691	2.879	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	14	150.5	5704	2.872	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	15	142.5	5699	2.875	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	16	140.4	5686	2.881	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	17	150.2	5695	2.877	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	18	145.2	5699	2.875	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	19	149.8	5699	2.875	256	0	pass	af0f297d5915
+Carnelian	carnml-final-s3	16384	2	136.5	5689	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	20	143.3	5697	2.876	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	21	155.4	5692	2.878	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	22	152.1	5701	2.874	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	23	160.6	5703	2.873	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	24	152.5	5701	2.874	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	25	142.3	5697	2.876	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	26	149.6	5692	2.878	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	27	155.1	5697	2.876	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	28	152.9	5695	2.877	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	29	163.7	5689	2.880	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	3	151.1	5693	2.878	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	4	160.1	5692	2.879	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	5	155.4	5690	2.880	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	6	163.8	5677	2.886	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	7	155.4	5694	2.878	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	16384	8	154.5	5684	2.882	256	0	pass	f3c0a79127b1
+Carnelian	carnml-final-s3	16384	9	159.7	5685	2.882	256	0	pass	b118154b65be
+Carnelian	carnml-final-s3	4096	0	161.0	5393	0.760	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	1	148.1	5349	0.766	256	0	pass	542ed13231fe
+Carnelian	carnml-final-s3	4096	10	155.1	5079	0.807	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	11	151.3	5111	0.801	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s3	4096	12	163.4	5117	0.800	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	13	146.0	5062	0.809	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	14	164.1	5091	0.805	256	0	pass	6583a518c585
+Carnelian	carnml-final-s3	4096	15	147.9	5125	0.799	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s3	4096	16	149.6	5127	0.799	256	0	pass	12376639e890
+Carnelian	carnml-final-s3	4096	17	162.8	5116	0.801	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	18	155.3	5099	0.803	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	19	152.9	5116	0.801	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	2	167.2	5165	0.793	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	20	153.0	5075	0.807	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	21	148.3	5124	0.799	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	22	153.2	5073	0.807	256	0	pass	f66bb08f60d3
+Carnelian	carnml-final-s3	4096	23	152.1	5052	0.811	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	24	150.8	5113	0.801	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	25	146.7	5063	0.809	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	26	148.3	5081	0.806	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	27	139.6	5027	0.815	256	0	pass	eb3f3d7cb55b
+Carnelian	carnml-final-s3	4096	28	144.3	4999	0.819	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	29	150.1	5018	0.816	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	3	148.6	5175	0.792	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	4	150.1	5103	0.803	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	5	159.4	5082	0.806	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	6	153.9	5118	0.800	256	0	pass	7700a0886047
+Carnelian	carnml-final-s3	4096	7	166.0	5121	0.800	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	8	149.6	5114	0.801	256	0	pass	a3240c0f4969
+Carnelian	carnml-final-s3	4096	9	142.8	5114	0.801	256	0	pass	6583a518c585
+Strata upstream	strata-up-mtp4-s1	16384	0	125.2	5264	3.112	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	1	128.9	5229	3.133	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	10	127.3	5220	3.139	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	11	120.8	5226	3.135	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s1	16384	12	126.3	5222	3.137	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	13	129.1	5221	3.138	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	14	113.8	5219	3.140	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s1	16384	15	124.7	5223	3.137	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	16	130.5	5225	3.136	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	17	125.5	5222	3.137	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	18	115.8	5226	3.135	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s1	16384	19	123.0	5219	3.139	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s1	16384	2	127.5	5229	3.134	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	20	126.8	5216	3.141	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	21	119.8	5221	3.138	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s1	16384	22	120.9	5210	3.145	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s1	16384	23	119.4	5219	3.139	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s1	16384	24	132.9	5213	3.143	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	25	128.5	5222	3.138	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	26	124.3	5224	3.136	256	0	pass	5e4a69d85e14
+Strata upstream	strata-up-mtp4-s1	16384	27	133.1	5221	3.138	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	28	134.5	5224	3.136	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	29	129.2	5222	3.137	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s1	16384	3	135.3	5230	3.133	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	4	129.0	5228	3.134	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	5	130.4	5227	3.135	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	6	132.2	5229	3.133	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	7	125.4	5230	3.132	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s1	16384	8	123.2	5230	3.132	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s1	16384	9	121.0	5221	3.138	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s1	4096	0	128.1	4912	0.834	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	1	128.6	4709	0.870	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	10	135.2	4653	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	11	137.8	4660	0.879	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	12	138.8	4652	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	13	129.8	4640	0.883	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s1	4096	14	140.3	4650	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	15	131.7	4648	0.881	256	0	pass	542ed13231fe
+Strata upstream	strata-up-mtp4-s1	4096	16	129.8	4648	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	17	124.0	4632	0.884	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s1	4096	18	141.9	4642	0.882	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	19	132.9	4652	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	2	129.9	4712	0.869	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	20	131.8	4642	0.882	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	21	134.0	4630	0.885	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	22	135.1	4637	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	23	129.4	4373	0.937	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	24	131.7	4655	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	25	132.6	4650	0.881	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	26	132.5	4636	0.884	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	27	130.7	4643	0.882	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	28	136.7	4645	0.882	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	29	139.3	4653	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	3	128.4	4653	0.880	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	4	128.6	4649	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	5	133.6	4653	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	6	134.6	4664	0.878	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	7	133.9	4661	0.879	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s1	4096	8	136.7	4641	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s1	4096	9	132.3	4627	0.885	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	16384	0	122.4	5243	3.125	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	1	126.4	5201	3.150	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	10	128.2	5207	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	11	121.2	5209	3.145	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s2	16384	12	132.6	5206	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	13	133.3	5207	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	14	115.9	5202	3.150	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s2	16384	15	129.2	5206	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	16	135.2	5208	3.146	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	17	129.3	5206	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	18	123.2	5192	3.155	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s2	16384	19	128.6	5201	3.150	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s2	16384	2	126.5	5200	3.151	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	20	129.3	5202	3.149	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	21	123.7	5205	3.148	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s2	16384	22	122.4	5188	3.158	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s2	16384	23	121.4	5204	3.149	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s2	16384	24	139.5	5200	3.151	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	25	131.9	5206	3.147	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	26	126.1	5197	3.152	256	0	pass	5e4a69d85e14
+Strata upstream	strata-up-mtp4-s2	16384	27	133.8	5195	3.154	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	28	134.0	5199	3.151	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	29	127.6	5197	3.153	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s2	16384	3	136.4	5208	3.146	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	4	127.2	5199	3.151	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	5	132.4	5207	3.146	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	6	132.5	5205	3.148	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	7	126.9	5210	3.145	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s2	16384	8	127.9	5208	3.146	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s2	16384	9	124.4	5209	3.145	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s2	4096	0	128.8	4896	0.837	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	1	132.1	4670	0.877	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	10	136.5	4616	0.887	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	11	136.8	4636	0.884	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	12	137.7	4624	0.886	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	13	129.4	4621	0.886	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s2	4096	14	136.3	4609	0.889	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	15	131.8	4627	0.885	256	0	pass	542ed13231fe
+Strata upstream	strata-up-mtp4-s2	4096	16	131.1	4603	0.890	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	17	123.1	4583	0.894	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s2	4096	18	141.4	4587	0.893	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	19	132.1	4604	0.890	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	2	133.6	4671	0.877	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	20	129.8	4613	0.888	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	21	131.4	4608	0.889	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	22	133.2	4610	0.889	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	23	127.0	4595	0.891	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	24	129.8	4589	0.893	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	25	130.5	4611	0.888	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	26	130.4	4598	0.891	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	27	128.0	4607	0.889	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	28	135.0	4590	0.892	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	29	137.0	4615	0.888	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	3	131.1	4634	0.884	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	4	128.9	4631	0.885	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	5	132.4	4640	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	6	135.3	4615	0.887	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	7	132.7	4629	0.885	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s2	4096	8	135.7	1452	2.820	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s2	4096	9	130.4	4432	0.924	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	16384	0	125.3	5260	3.115	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	1	124.3	5227	3.135	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	10	125.7	5217	3.140	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	11	117.7	5213	3.143	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s3	16384	12	126.4	5218	3.140	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	13	131.7	5217	3.141	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	14	117.8	5215	3.142	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s3	16384	15	125.2	5213	3.143	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	16	131.5	5216	3.141	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	17	124.4	5218	3.140	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	18	117.0	5215	3.142	256	0	pass	1feb6de201dc
+Strata upstream	strata-up-mtp4-s3	16384	19	123.6	5206	3.147	256	0	pass	21ad319a8005
+Strata upstream	strata-up-mtp4-s3	16384	2	125.4	5222	3.137	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	20	125.8	5215	3.142	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	21	121.5	5208	3.146	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s3	16384	22	121.5	5207	3.146	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s3	16384	23	119.1	5210	3.145	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s3	16384	24	133.5	5215	3.142	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	25	127.0	5218	3.140	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	26	125.2	5216	3.141	256	0	pass	5e4a69d85e14
+Strata upstream	strata-up-mtp4-s3	16384	27	129.9	5216	3.141	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	28	127.0	5214	3.142	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	29	124.7	5208	3.146	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s3	16384	3	131.6	5221	3.138	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	4	122.6	5215	3.142	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	5	127.8	5174	3.167	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	6	129.2	5219	3.139	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	7	121.5	5219	3.139	256	0	pass	b118154b65be
+Strata upstream	strata-up-mtp4-s3	16384	8	126.4	5220	3.139	256	0	pass	eb22dc4444b7
+Strata upstream	strata-up-mtp4-s3	16384	9	124.2	5217	3.141	256	0	pass	bac33939b53c
+Strata upstream	strata-up-mtp4-s3	4096	0	130.5	4894	0.837	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	1	130.3	4692	0.873	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	10	127.0	4655	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	11	129.1	4647	0.881	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	12	128.1	4655	0.880	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	13	121.4	4639	0.883	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s3	4096	14	132.0	4661	0.879	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	15	128.5	4646	0.882	256	0	pass	542ed13231fe
+Strata upstream	strata-up-mtp4-s3	4096	16	129.4	4652	0.880	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	17	126.5	4654	0.880	256	0	pass	7700a0886047
+Strata upstream	strata-up-mtp4-s3	4096	18	141.0	4637	0.883	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	19	133.0	4647	0.881	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	2	132.4	4690	0.873	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	20	130.1	4651	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	21	129.8	4608	0.889	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	22	133.2	4646	0.882	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	23	129.3	4639	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	24	127.6	4656	0.880	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	25	132.3	4645	0.882	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	26	130.0	4636	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	27	130.4	4639	0.883	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	28	131.9	4642	0.882	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	29	138.3	4650	0.881	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	3	128.7	4654	0.880	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	4	128.2	4652	0.880	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	5	114.2	4664	0.878	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	6	129.7	4651	0.881	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	7	127.7	4661	0.879	256	0	pass	605b6ba9d93c
+Strata upstream	strata-up-mtp4-s3	4096	8	129.4	4652	0.881	256	0	pass	3b14bcbd430d
+Strata upstream	strata-up-mtp4-s3	4096	9	127.1	4648	0.881	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	16384	0	104.6	2632	6.225	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s1	16384	1	104.3	2118	7.734	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	10	100.3	2563	6.393	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	11	105.0	2572	6.371	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	12	95.8	2128	7.700	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	13	102.3	2574	6.366	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s1	16384	14	94.3	2569	6.378	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s1	16384	15	104.5	2589	6.329	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	16	108.4	2214	7.401	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	17	100.5	2567	6.381	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s1	16384	18	101.3	2566	6.386	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	19	105.5	2577	6.358	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	2	105.0	2586	6.335	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	20	99.9	2222	7.372	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	21	101.4	2572	6.369	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s1	16384	22	105.1	2564	6.389	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	23	84.2	2462	6.656	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	24	106.1	2576	6.361	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s1	16384	25	107.2	2586	6.335	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s1	16384	26	105.3	2577	6.358	256	0	pass	55597e24e117
+llama.cpp	llama-df2n3-s1	16384	27	100.5	2108	7.773	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s1	16384	28	107.6	2573	6.368	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s1	16384	29	102.2	2572	6.370	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s1	16384	3	109.3	2581	6.349	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	4	113.4	2565	6.387	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	5	101.3	2112	7.758	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	6	101.9	2562	6.395	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	7	106.5	2567	6.383	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	8	74.9	2570	6.374	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	16384	9	101.7	2586	6.335	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s1	4096	0	97.6	2509	1.632	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	1	49.9	2466	1.661	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s1	4096	10	105.3	2447	1.674	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	11	98.8	2453	1.670	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s1	4096	12	95.4	2455	1.669	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	13	102.4	2460	1.665	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	14	106.6	2466	1.661	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	15	104.5	2466	1.661	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	16	109.6	2465	1.662	256	0	pass	542ed13231fe
+llama.cpp	llama-df2n3-s1	4096	17	40.0	2459	1.665	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	18	98.2	2444	1.676	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	19	107.2	2421	1.692	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	2	103.0	2402	1.705	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	20	99.5	2344	1.747	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s1	4096	21	103.0	2399	1.707	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	22	106.5	2401	1.706	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	23	99.1	2408	1.701	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s1	4096	24	98.7	2405	1.703	256	0	pass	288c412ee2e4
+llama.cpp	llama-df2n3-s1	4096	25	107.7	1185	3.456	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s1	4096	26	102.0	2422	1.691	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	27	109.7	2399	1.707	256	0	pass	5e4a901ba918
+llama.cpp	llama-df2n3-s1	4096	28	108.9	2409	1.700	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	29	100.9	2406	1.702	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	3	98.8	2447	1.674	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	4	111.2	2450	1.672	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	5	104.4	2452	1.671	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s1	4096	6	104.0	2458	1.667	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s1	4096	7	100.6	2451	1.671	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s1	4096	8	97.3	2468	1.660	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s1	4096	9	51.2	2401	1.706	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	16384	0	104.2	2614	6.269	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s2	16384	1	103.8	1925	8.509	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	10	99.7	2549	6.429	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	11	104.6	2554	6.415	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	12	96.9	2116	7.744	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	13	103.0	2579	6.353	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s2	16384	14	93.8	2570	6.376	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s2	16384	15	104.4	2573	6.367	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	16	108.1	2012	8.141	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	17	100.8	2569	6.377	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s2	16384	18	100.9	2565	6.388	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	19	73.7	2578	6.356	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	2	104.7	2587	6.334	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	20	100.0	2581	6.349	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	21	101.6	2570	6.375	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s2	16384	22	104.3	2577	6.357	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	23	107.9	2281	7.183	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	24	105.8	2576	6.360	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s2	16384	25	107.9	2561	6.399	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s2	16384	26	105.7	2579	6.352	256	0	pass	55597e24e117
+llama.cpp	llama-df2n3-s2	16384	27	101.0	2262	7.244	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s2	16384	28	108.0	2569	6.378	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s2	16384	29	102.9	2565	6.388	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s2	16384	3	108.9	2572	6.369	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	4	112.8	2544	6.439	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	5	100.8	2236	7.328	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	6	101.6	2550	6.425	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	7	105.9	2560	6.401	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	8	97.0	2573	6.369	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	16384	9	101.1	2568	6.379	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s2	4096	0	97.0	2490	1.645	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	1	49.6	2452	1.670	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s2	4096	10	104.8	2432	1.684	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	11	98.8	2434	1.683	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	4096	12	95.2	2437	1.681	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	13	102.0	2444	1.676	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	14	106.4	2437	1.680	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	15	104.4	2449	1.673	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	16	109.3	2439	1.680	256	0	pass	542ed13231fe
+llama.cpp	llama-df2n3-s2	4096	17	39.9	2439	1.679	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	18	97.6	2419	1.693	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	19	106.9	2392	1.712	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	2	103.5	2385	1.718	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	20	99.6	2330	1.758	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s2	4096	21	102.4	2397	1.709	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	22	105.6	2403	1.704	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	23	98.9	2413	1.697	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	4096	24	98.9	2426	1.689	256	0	pass	288c412ee2e4
+llama.cpp	llama-df2n3-s2	4096	25	107.6	1129	3.627	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	4096	26	101.7	2396	1.709	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	27	109.7	2395	1.710	256	0	pass	5e4a901ba918
+llama.cpp	llama-df2n3-s2	4096	28	109.0	2395	1.710	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	29	100.9	2400	1.707	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	3	98.5	2450	1.672	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	4	111.0	2457	1.667	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	5	104.4	2463	1.663	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	4096	6	103.9	2467	1.661	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s2	4096	7	99.7	2452	1.671	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s2	4096	8	96.4	2463	1.663	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s2	4096	9	56.2	2382	1.719	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	16384	0	104.3	2637	6.214	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s3	16384	1	103.3	2598	6.307	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	10	100.8	2277	7.194	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	11	104.8	2589	6.328	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	12	95.9	2602	6.298	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	13	82.4	2577	6.357	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s3	16384	14	93.5	2574	6.366	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s3	16384	15	103.1	2586	6.335	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	16	108.3	2599	6.303	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	17	100.2	1991	8.228	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s3	16384	18	100.0	2567	6.382	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	19	104.6	2564	6.389	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	2	104.2	2158	7.591	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	20	99.4	2573	6.367	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	21	100.6	2108	7.771	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s3	16384	22	104.1	2565	6.388	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	23	108.2	2596	6.311	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	24	66.6	2604	6.291	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s3	16384	25	107.5	2563	6.393	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s3	16384	26	105.4	2571	6.374	256	0	pass	55597e24e117
+llama.cpp	llama-df2n3-s3	16384	27	101.5	2604	6.293	256	0	pass	68194cb8e7ee
+llama.cpp	llama-df2n3-s3	16384	28	107.3	2100	7.802	256	0	pass	5a6ed4275279
+llama.cpp	llama-df2n3-s3	16384	29	102.3	2569	6.376	256	0	pass	f3c0a79127b1
+llama.cpp	llama-df2n3-s3	16384	3	108.3	2601	6.300	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	4	112.5	2597	6.308	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	5	101.2	2602	6.297	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	6	102.2	2331	7.030	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	7	105.5	2556	6.410	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	8	101.4	2567	6.383	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	16384	9	101.8	2612	6.273	256	0	pass	b118154b65be
+llama.cpp	llama-df2n3-s3	4096	0	97.7	2503	1.636	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	1	96.2	2465	1.661	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s3	4096	10	104.9	2488	1.647	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	11	98.5	2487	1.647	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	4096	12	95.4	2480	1.652	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	13	102.6	2487	1.647	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	14	105.9	2487	1.647	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	15	104.3	2468	1.660	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	16	109.5	2488	1.646	256	0	pass	542ed13231fe
+llama.cpp	llama-df2n3-s3	4096	17	97.0	2480	1.651	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	18	97.8	2487	1.647	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	19	107.1	2429	1.687	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	2	104.0	2106	1.945	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	20	100.3	2376	1.724	256	0	pass	3a4b99395bd7
+llama.cpp	llama-df2n3-s3	4096	21	103.2	2431	1.685	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	22	106.3	2396	1.710	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	23	99.3	2446	1.675	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	4096	24	98.9	2446	1.675	256	0	pass	288c412ee2e4
+llama.cpp	llama-df2n3-s3	4096	25	108.1	2433	1.683	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	4096	26	102.4	2452	1.671	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	27	88.0	2380	1.721	256	0	pass	5e4a901ba918
+llama.cpp	llama-df2n3-s3	4096	28	108.9	2400	1.707	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	29	100.4	2408	1.701	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	3	98.9	2464	1.663	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	4	111.4	2480	1.652	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	5	104.4	2485	1.648	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	4096	6	104.0	2487	1.647	256	0	pass	605b6ba9d93c
+llama.cpp	llama-df2n3-s3	4096	7	100.3	2483	1.649	256	0	pass	3b14bcbd430d
+llama.cpp	llama-df2n3-s3	4096	8	96.8	2487	1.647	256	0	pass	7700a0886047
+llama.cpp	llama-df2n3-s3	4096	9	107.6	2409	1.701	256	0	pass	7700a0886047
+vLLM	vllm-mtp1-s1	16384	0	69.0	2438	6.720	256	0	pass	7cc4a64087f0
+vLLM	vllm-mtp1-s1	16384	1	68.4	2429	6.745	256	0	pass	68194cb8e7ee
+vLLM	vllm-mtp1-s1	16384	10	66.8	2437	6.723	256	0	pass	ef47c22c8a17
+vLLM	vllm-mtp1-s1	16384	11	69.7	2442	6.708	256	0	pass	f3c0a79127b1
+vLLM	vllm-mtp1-s1	16384	12	67.3	2441	6.711	256	0	pass	68194cb8e7ee
+vLLM	vllm-mtp1-s1	16384	13	65.3	2439	6.718	256	0	pass	7353cce7769e
+vLLM	vllm-mtp1-s1	16384	14	67.3	2447	6.695	256	0	pass	82d522aa0be1
+vLLM	vllm-mtp1-s1	16384	15	67.0	2440	6.716	256	0	pass	b118154b65be
+vLLM	vllm-mtp1-s1	16384	16	67.6	2442	6.711	256	0	pass	f3c0a79127b1
+vLLM	vllm-mtp1-s1	16384	17	68.2	2442	6.710	256	0	pass	f7cc58a1d735
+vLLM	vllm-mtp1-s1	16384	18	71.4	2444	6.704	256	1	pass	269e13921c67
+vLLM	vllm-mtp1-s1	16384	19	68.5	2439	6.718	256	0	pass	24d11c6d352e
+vLLM	vllm-mtp1-s1	16384	2	67.5	2413	6.789	256	0	pass	55597e24e117
+vLLM	vllm-mtp1-s1	16384	20	68.3	2441	6.713	256	0	pass	b118154b65be
+vLLM	vllm-mtp1-s1	16384	21	67.7	2448	6.692	256	0	pass	57e51467f7b6
+vLLM	vllm-mtp1-s1	16384	22	67.1	2447	6.694	256	0	pass	39d9b5cee2b7
+vLLM	vllm-mtp1-s1	16384	23	63.7	2450	6.688	256	0	pass	68194cb8e7ee
+vLLM	vllm-mtp1-s1	16384	24	69.9	2445	6.700	256	0	pass	038f51eca2b1
+vLLM	vllm-mtp1-s1	16384	25	66.9	2445	6.700	256	0	pass	b118154b65be
+vLLM	vllm-mtp1-s1	16384	26	67.8	2444	6.704	256	0	pass	69f78937d8d5
+vLLM	vllm-mtp1-s1	16384	27	68.3	2443	6.706	256	0	pass	5a6ed4275279
+vLLM	vllm-mtp1-s1	16384	28	67.8	2442	6.708	256	0	pass	69f78937d8d5
+vLLM	vllm-mtp1-s1	16384	29	68.0	2448	6.694	256	0	pass	5a6ed4275279
+vLLM	vllm-mtp1-s1	16384	3	66.1	2435	6.730	256	0	pass	69f78937d8d5
+vLLM	vllm-mtp1-s1	16384	4	64.7	2437	6.722	256	0	pass	69f78937d8d5
+vLLM	vllm-mtp1-s1	16384	5	68.6	2435	6.728	256	0	pass	b118154b65be
+vLLM	vllm-mtp1-s1	16384	6	64.0	2440	6.714	256	0	pass	c857dbf3b2ed
+vLLM	vllm-mtp1-s1	16384	7	66.9	2442	6.710	256	0	pass	b118154b65be
+vLLM	vllm-mtp1-s1	16384	8	67.9	2438	6.720	256	0	pass	24d11c6d352e
+vLLM	vllm-mtp1-s1	16384	9	67.8	2438	6.722	256	0	pass	69f78937d8d5
+vLLM	vllm-mtp1-s1	4096	0	68.4	2633	1.555	256	0	pass	57df4fd4e94e
+vLLM	vllm-mtp1-s1	4096	1	68.7	2597	1.577	256	0	pass	542ed13231fe
+vLLM	vllm-mtp1-s1	4096	10	67.4	2635	1.555	256	0	pass	1c7aae654bcd
+vLLM	vllm-mtp1-s1	4096	11	67.4	2603	1.574	256	0	pass	5e4a901ba918
+vLLM	vllm-mtp1-s1	4096	12	65.0	2635	1.555	256	0	pass	5467ddf01be0
+vLLM	vllm-mtp1-s1	4096	13	65.9	2635	1.554	256	0	pass	64d246e1d45b
+vLLM	vllm-mtp1-s1	4096	14	65.8	2634	1.555	256	0	pass	f0d60840524a
+vLLM	vllm-mtp1-s1	4096	15	68.6	2629	1.558	256	0	pass	542ed13231fe
+vLLM	vllm-mtp1-s1	4096	16	64.7	2629	1.558	256	0	pass	57df4fd4e94e
+vLLM	vllm-mtp1-s1	4096	17	66.3	2631	1.557	256	0	pass	288c412ee2e4
+vLLM	vllm-mtp1-s1	4096	18	66.5	2631	1.557	256	0	pass	8b4c296ca8a4
+vLLM	vllm-mtp1-s1	4096	19	69.8	2632	1.556	256	0	pass	9f6e77f5105d
+vLLM	vllm-mtp1-s1	4096	2	64.3	2603	1.574	256	0	pass	282f496e83f6
+vLLM	vllm-mtp1-s1	4096	20	67.9	2598	1.577	256	0	pass	542ed13231fe
+vLLM	vllm-mtp1-s1	4096	21	68.1	2600	1.575	256	0	pass	7700a0886047
+vLLM	vllm-mtp1-s1	4096	22	66.3	2603	1.574	256	0	pass	a55e055d40ac
+vLLM	vllm-mtp1-s1	4096	23	68.3	2634	1.555	256	0	pass	3b14bcbd430d
+vLLM	vllm-mtp1-s1	4096	24	67.6	2600	1.575	256	0	pass	a3240c0f4969
+vLLM	vllm-mtp1-s1	4096	25	70.1	2634	1.555	256	0	pass	7700a0886047
+vLLM	vllm-mtp1-s1	4096	26	66.7	2601	1.575	256	0	pass	3b14bcbd430d
+vLLM	vllm-mtp1-s1	4096	27	68.7	2634	1.555	256	0	pass	d61a1e805bbe
+vLLM	vllm-mtp1-s1	4096	28	68.9	2631	1.557	256	0	pass	467126395077
+vLLM	vllm-mtp1-s1	4096	29	65.8	2634	1.555	256	0	pass	3e29cedd1770
+vLLM	vllm-mtp1-s1	4096	3	64.9	2639	1.552	256	0	pass	16af7b7b10c3
+vLLM	vllm-mtp1-s1	4096	4	67.4	2596	1.578	256	0	pass	d82082c9eb8a
+vLLM	vllm-mtp1-s1	4096	5	68.5	2633	1.556	256	0	pass	605b6ba9d93c
+vLLM	vllm-mtp1-s1	4096	6	65.5	2630	1.557	256	0	pass	173ced58cf29
+vLLM	vllm-mtp1-s1	4096	7	66.7	2638	1.553	256	0	pass	2b04f1d2066b
+vLLM	vllm-mtp1-s1	4096	8	66.7	2637	1.553	256	0	pass	ef47c22c8a17
+vLLM	vllm-mtp1-s1	4096	9	67.4	2604	1.573	256	0	pass	8b4c296ca8a4
+SGLang (AMD RDNA contest image)	sgl-s1	16384	0	15.9	1617	10.133	256	0	pass	1e550284a3ba
+SGLang (AMD RDNA contest image)	sgl-s1	16384	1	15.8	1685	9.722	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	10	15.9	1684	9.730	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	11	15.9	1681	9.748	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	12	15.8	1680	9.751	256	0	pass	1feb6de201dc
+SGLang (AMD RDNA contest image)	sgl-s1	16384	13	15.8	1685	9.724	256	0	pass	1e550284a3ba
+SGLang (AMD RDNA contest image)	sgl-s1	16384	14	15.5	1679	9.759	256	0	pass	d9ed2743f06c
+SGLang (AMD RDNA contest image)	sgl-s1	16384	15	15.7	1679	9.760	256	0	pass	5a6ed4275279
+SGLang (AMD RDNA contest image)	sgl-s1	16384	16	15.9	1678	9.766	256	0	pass	5a6ed4275279
+SGLang (AMD RDNA contest image)	sgl-s1	16384	17	15.7	1679	9.756	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	18	15.9	1677	9.769	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	19	15.6	1682	9.743	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	2	15.8	1682	9.738	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	20	15.6	1680	9.751	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	21	15.7	1675	9.780	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	22	15.6	1679	9.756	256	0	pass	eb22dc4444b7
+SGLang (AMD RDNA contest image)	sgl-s1	16384	23	15.7	1679	9.756	256	0	pass	eb22dc4444b7
+SGLang (AMD RDNA contest image)	sgl-s1	16384	24	15.5	1678	9.765	256	0	pass	dbdbfce4517f
+SGLang (AMD RDNA contest image)	sgl-s1	16384	25	15.7	1677	9.770	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	26	15.7	1675	9.781	256	0	pass	d880f74bc285
+SGLang (AMD RDNA contest image)	sgl-s1	16384	27	15.6	1681	9.749	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	28	15.6	1679	9.760	256	0	pass	5a6ed4275279
+SGLang (AMD RDNA contest image)	sgl-s1	16384	29	15.6	1677	9.769	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	3	15.9	1683	9.734	256	0	pass	5a6ed4275279
+SGLang (AMD RDNA contest image)	sgl-s1	16384	4	15.7	1681	9.749	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	5	16.0	1678	9.766	256	0	pass	5a6ed4275279
+SGLang (AMD RDNA contest image)	sgl-s1	16384	6	15.9	1684	9.730	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	7	15.9	1684	9.729	256	0	pass	eb22dc4444b7
+SGLang (AMD RDNA contest image)	sgl-s1	16384	8	15.9	1684	9.729	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	16384	9	15.9	1684	9.732	256	0	pass	b118154b65be
+SGLang (AMD RDNA contest image)	sgl-s1	4096	0	15.8	1630	2.513	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	1	15.7	1849	2.216	256	0	pass	bd721a78d93b
+SGLang (AMD RDNA contest image)	sgl-s1	4096	10	15.9	1852	2.211	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	11	16.0	1851	2.213	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	12	16.0	1852	2.211	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	13	15.8	1852	2.211	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	14	15.7	1849	2.216	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	15	15.9	1848	2.216	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	16	15.8	1852	2.212	256	0	pass	542ed13231fe
+SGLang (AMD RDNA contest image)	sgl-s1	4096	17	15.8	1846	2.219	256	0	pass	12376639e890
+SGLang (AMD RDNA contest image)	sgl-s1	4096	18	16.0	1854	2.209	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	19	15.8	1847	2.217	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	2	15.6	1848	2.216	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	20	16.0	1852	2.212	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	21	15.7	1853	2.211	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	22	15.7	1848	2.217	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	23	15.5	1852	2.211	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	24	15.7	1848	2.217	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	25	15.8	1848	2.216	256	0	pass	605b6ba9d93c
+SGLang (AMD RDNA contest image)	sgl-s1	4096	26	16.0	1849	2.216	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	27	16.0	1853	2.211	256	0	pass	12376639e890
+SGLang (AMD RDNA contest image)	sgl-s1	4096	28	16.0	1853	2.210	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	29	15.8	1851	2.213	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	3	15.6	1839	2.227	256	0	pass	3b14bcbd430d
+SGLang (AMD RDNA contest image)	sgl-s1	4096	4	15.6	1840	2.226	256	0	pass	605b6ba9d93c
+SGLang (AMD RDNA contest image)	sgl-s1	4096	5	15.6	1843	2.222	256	0	pass	605b6ba9d93c
+SGLang (AMD RDNA contest image)	sgl-s1	4096	6	15.8	1845	2.220	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	7	16.0	1852	2.212	256	0	pass	542ed13231fe
+SGLang (AMD RDNA contest image)	sgl-s1	4096	8	15.9	1846	2.218	256	0	pass	7700a0886047
+SGLang (AMD RDNA contest image)	sgl-s1	4096	9	15.9	1848	2.216	256	0	pass	7700a0886047

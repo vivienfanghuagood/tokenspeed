@@ -1,0 +1,6 @@
+engine	tok_step_ros_4096	tok_step_ros_16384	ms_4096	ms_16384
+tokenspeed, final candidate (this branch)	3.32	3.22	9.3	9.3
+Strata-rdna3 (closest-bytes check), UD-IQ3_XXS	3.18	3.13	10.6	10.5
+Strata-rdna3 (community fork), UD-IQ4_XS	3.25	3.16	10.9	11.1
+Strata-rdna3 (community fork), UD-Q4_K_M	3.3	3.09	11.7	11.3
+tokenspeed upstream (fork base + gfx1100 platform fix)	3.50	3.38	84.7	83.3

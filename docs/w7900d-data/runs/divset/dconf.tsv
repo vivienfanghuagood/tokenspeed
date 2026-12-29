@@ -1,0 +1,801 @@
+run	arm	task	n	rep	language	prompt_tokens	cached	ttft_s	decode_tok_s	completion	finish	tok_step	check	refusal	opening
+dconf0.20a	0.20	chat	16384	0	en	16384	0	2.4119	354.40	256	length	3.642857142857143	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.20a	0.20	chat	16384	1	en	16384	0	2.4141	266.76	256	length	2.5757575757575757	n/a	0	# Python Data Model Cheat Sheet\n\n## Names, Binding & Scope\n- **Names** refer to
+dconf0.20a	0.20	chat	16384	2	en	16384	0	2.4118	300.44	256	length	3.0357142857142856	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.20a	0.20	chat	16384	3	zh	16384	0	2.4113	350.18	256	length	3.5416666666666665	n/a	0	# Special Attributes 学习笔记\n\n## 一、概述\n\nPython 实现为几种对象类型添加了一些特殊的**只读属性**。其中一些属性不会被内置
+dconf0.20a	0.20	chat	16384	4	en	16384	0	2.4180	613.37	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.20a	0.20	chat	16384	5	en	16384	0	2.4181	413.18	256	length	4.396551724137931	incorrect	0	Answer: 12\n\nLet's work through this step by step:\n\n1. The caterer was told to pr
+dconf0.20a	0.20	chat	16384	6	en	16384	0	2.4164	456.47	148	stop	5.068965517241379	correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+dconf0.20a	0.20	chat	16384	7	en	16384	0	2.4098	259.60	256	length	2.5247524752475248	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.20a	0.20	chat	16384	8	en	16384	0	2.4056	317.60	256	length	3.1097560975609757	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.20a	0.20	chat	16384	9	zh	16384	0	2.4047	197.85	69	stop	1.7435897435897436	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的支持工程师，我的职责是提供精确、实用的技术信息，而我的所有回复都应当使用英文，以保持与项目文档和
+dconf0.20a	0.20	chat	4096	0	en	4096	0	0.5987	341.73	256	length	3.3552631578947367	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.20a	0.20	chat	4096	1	en	4096	0	0.5980	337.23	256	length	3.311688311688312	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Decimal**: `7`, `1_000_
+dconf0.20a	0.20	chat	4096	2	en	4096	0	0.5992	352.87	256	length	3.591549295774648	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.20a	0.20	chat	4096	3	zh	4096	0	0.5984	346.06	256	length	3.493150684931507	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘法类运算符优先
+dconf0.20a	0.20	chat	4096	4	en	4096	0	0.5967	655.56	81	stop	7.2727272727272725	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.20a	0.20	chat	4096	5	en	4096	0	0.5959	453.93	132	stop	4.678571428571429	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.20a	0.20	chat	4096	6	en	4096	0	0.5966	444.21	75	stop	4.933333333333334	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.20a	0.20	chat	4096	7	en	4096	0	0.5974	271.42	254	stop	2.504950495049505	n/a	1	I can't give you exact steps for this, because nothing in our conversation cover
+dconf0.20a	0.20	chat	4096	8	en	4096	0	0.5977	347.70	256	length	3.4	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.20a	0.20	chat	4096	9	zh	4096	0	0.5987	330.12	256	length	3.311688311688312	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.20a	0.20	code	16384	0	en	16384	0	2.4247	244.46	256	length	2.4056603773584904	n/a	0	## Chosen Feature: `skip_missing` keyword argument\n\n**Justification:** In real-w
+dconf0.20a	0.20	code	16384	1	en	16384	0	2.4197	337.59	256	length	3.4	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.20a	0.20	code	16384	2	en	16384	0	2.4252	435.10	256	length	4.636363636363637	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.20a	0.20	code	16384	3	en	16384	0	2.4224	351.23	256	length	3.591549295774648	n/a	0	```python\n#!/usr/bin/env python3\n"""\nCalendar data explorer — a command-line too
+dconf0.20a	0.20	code	16384	4	en	16384	0	2.4208	366.62	256	length	3.8636363636363638	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.20a	0.20	code	16384	5	en	16384	0	2.4331	389.00	256	length	3.984375	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.20a	0.20	code	16384	6	en	16384	0	2.4271	279.37	256	length	2.6842105263157894	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\nThe function samples a s
+dconf0.20a	0.20	code	16384	7	en	16384	0	2.4300	373.72	256	length	3.75	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.20a	0.20	code	16384	8	en	16384	0	2.4291	420.04	256	length	4.473684210526316	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.20a	0.20	code	16384	9	zh	16384	0	2.4344	346.70	256	length	3.591549295774648	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.20a	0.20	code	4096	0	en	4096	0	0.5979	267.86	256	length	2.5757575757575757	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.20a	0.20	code	4096	1	en	4096	0	0.5982	284.74	256	length	2.802197802197802	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.20a	0.20	code	4096	2	en	4096	0	0.5991	307.02	256	length	2.9651162790697674	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.20a	0.20	code	4096	3	en	4096	0	0.5981	391.08	256	length	4.0476190476190474	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.20a	0.20	code	4096	4	en	4096	0	0.5984	303.05	256	length	3.072289156626506	n/a	0	## Refactored Code\n\nHere is the complete refactored `sched.py` with the `queue`
+dconf0.20a	0.20	code	4096	5	en	4096	0	0.5987	390.79	256	length	4.0476190476190474	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.20a	0.20	code	4096	6	en	4096	0	0.5985	314.25	256	length	3.1875	n/a	0	## Step-by-step explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.20a	0.20	code	4096	7	en	4096	0	0.5986	428.24	256	length	4.322033898305085	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, no framework, compil
+dconf0.20a	0.20	code	4096	8	en	4096	0	0.5979	324.59	256	length	3.2278481012658227	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.20a	0.20	code	4096	9	zh	4096	0	0.5975	331.36	256	length	3.3552631578947367	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.20a	0.20	reasoning	16384	0	en	16384	0	2.4250	505.21	93	stop	5.75	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.20a	0.20	reasoning	16384	1	en	16384	0	2.4397	527.84	125	stop	5.904761904761905	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.20a	0.20	reasoning	16384	2	en	16384	0	2.4242	487.43	155	stop	5.5	correct	0	**Method 1:** Dylan invested 2/5 × $1200 = $480, leaving $1200 − $480 = $720. Fr
+dconf0.20a	0.20	reasoning	16384	3	en	16384	0	2.4265	498.55	61	stop	5.454545454545454	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.20a	0.20	reasoning	16384	4	en	16384	0	2.4255	467.74	120	stop	5.173913043478261	correct	0	**Problem A**\n\n- Students trying the escape room each year: 4 grades × 10 studen
+dconf0.20a	0.20	reasoning	16384	5	en	16384	0	2.4255	554.05	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.20a	0.20	reasoning	16384	6	en	16384	0	2.4332	470.20	111	stop	5.238095238095238	correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.20a	0.20	reasoning	16384	7	en	16384	0	2.4261	331.56	256	length	3.3552631578947367	incorrect	0	Final answer: Jordan\n\n**Deduction:**\n\n1.  **Analyze the positional constraints:*
+dconf0.20a	0.20	reasoning	16384	8	zh	16384	0	2.4260	419.18	140	stop	4.483870967741935	correct	0	## 逐步解答\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n5 × 2 = 10 磅/天（每匹马）\n\n**第二
+dconf0.20a	0.20	reasoning	16384	9	en	16384	0	2.4398	351.14	256	length	3.493150684931507	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.20a	0.20	reasoning	4096	0	en	4096	0	0.6976	612.87	139	stop	6.9	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.20a	0.20	reasoning	4096	1	en	4096	0	0.5973	388.40	100	stop	3.96	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books.\n\nEac
+dconf0.20a	0.20	reasoning	4096	2	en	4096	0	0.5972	465.32	201	stop	4.878048780487805	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.20a	0.20	reasoning	4096	3	en	4096	0	0.6003	633.99	137	stop	7.157894736842105	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.20a	0.20	reasoning	4096	4	en	4096	0	0.5961	548.30	152	stop	6.04	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.20a	0.20	reasoning	4096	5	en	4096	0	0.5963	501.27	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.20a	0.20	reasoning	4096	6	en	4096	0	0.5972	489.50	105	stop	5.473684210526316	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.20a	0.20	reasoning	4096	7	en	4096	0	0.5979	334.52	256	length	3.269230769230769	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.20a	0.20	reasoning	4096	8	zh	4096	0	0.5968	460.90	176	stop	5.0	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\nTyson 原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times
+dconf0.20a	0.20	reasoning	4096	9	en	4096	0	0.5965	472.99	146	stop	5.178571428571429	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (kettle 13288) + 5 × 160 = 800 (kettle 64
+dconf0.20a	0.20	retrieval	16384	0	en	16384	0	2.4174	299.30	256	length	2.9651162790697674	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.20a	0.20	retrieval	16384	1	en	16384	0	2.4412	265.64	184	stop	2.506849315068493	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.20a	0.20	retrieval	16384	2	en	16384	0	2.4210	378.97	256	length	3.8059701492537314	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.20a	0.20	retrieval	16384	3	en	16384	0	2.4182	299.04	256	length	2.9651162790697674	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.20a	0.20	retrieval	16384	4	en	16384	0	2.4112	368.87	256	length	3.8059701492537314	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.20a	0.20	retrieval	16384	5	en	16384	0	2.4230	323.07	256	length	3.2278481012658227	correct	0	Answer: 9,320 euros (1,090 + 8,230)\n\nSupporting sentences:\n\n"Procurement note: p
+dconf0.20a	0.20	retrieval	16384	6	zh	16384	0	2.4220	260.80	213	stop	2.4651162790697674	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.20a	0.20	retrieval	16384	7	en	16384	0	2.4243	290.03	176	stop	2.8688524590163933	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.20a	0.20	retrieval	16384	8	en	16384	0	2.4391	251.88	188	stop	2.367088607594937	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.20a	0.20	retrieval	16384	9	zh	16384	0	2.4185	274.23	256	length	2.6842105263157894	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.20a	0.20	retrieval	4096	0	en	4096	0	0.5979	300.28	256	length	2.9651162790697674	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.20a	0.20	retrieval	4096	1	en	4096	0	0.5975	318.05	201	stop	3.076923076923077	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.20a	0.20	retrieval	4096	2	en	4096	0	0.5980	372.52	256	length	3.8059701492537314	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.20a	0.20	retrieval	4096	3	en	4096	0	0.5987	299.73	244	stop	2.892857142857143	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.20a	0.20	retrieval	4096	4	en	4096	0	0.5994	392.52	256	length	3.984375	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.20a	0.20	retrieval	4096	5	en	4096	0	0.5988	368.49	256	length	3.75	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.20a	0.20	retrieval	4096	6	zh	4096	0	0.5999	277.23	212	stop	2.6375	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.20a	0.20	retrieval	4096	7	en	4096	0	0.5983	289.60	148	stop	2.7222222222222223	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.20a	0.20	retrieval	4096	8	en	4096	0	0.5994	331.77	209	stop	3.25	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.20a	0.20	retrieval	4096	9	zh	4096	0	0.5994	350.43	256	length	3.591549295774648	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.20a	0.20	summary	16384	0	en	16384	0	2.4364	277.44	256	length	2.6842105263157894	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.20a	0.20	summary	16384	1	en	16384	0	2.4336	380.91	256	length	3.923076923076923	n/a	0	I'll produce a detailed hierarchical outline of this document, following its str
+dconf0.20a	0.20	summary	16384	2	en	16384	0	2.4308	264.23	256	length	2.5247524752475248	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.20a	0.20	summary	16384	3	zh	16384	0	2.4350	267.23	256	length	2.6020408163265305	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：SY
+dconf0.20a	0.20	summary	16384	4	en	16384	0	2.4437	238.87	256	length	2.236842105263158	n/a	0	# Briefing: Understanding These Software and Documentation Licenses\n\n**What this
+dconf0.20a	0.20	summary	16384	5	en	16384	0	2.4207	370.69	256	length	3.8059701492537314	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.20a	0.20	summary	16384	6	en	16384	0	2.4312	325.77	256	length	3.2278481012658227	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.20a	0.20	summary	16384	7	en	16384	0	2.4235	255.55	256	length	2.4285714285714284	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Development D
+dconf0.20a	0.20	summary	16384	8	en	16384	0	2.4180	303.09	256	length	3.0	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.20a	0.20	summary	16384	9	zh	16384	0	2.4285	311.29	256	length	3.1097560975609757	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.20a	0.20	summary	4096	0	en	4096	0	0.5956	283.69	256	length	2.6842105263157894	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.20a	0.20	summary	4096	1	en	4096	0	0.5987	344.32	256	length	3.493150684931507	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.20a	0.20	summary	4096	2	en	4096	0	0.5974	312.07	256	length	3.1097560975609757	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.20a	0.20	summary	4096	3	zh	4096	0	0.5999	285.05	256	length	2.7127659574468086	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的多 GPU 使用指南与 IBM Z（s390x）架构构建指南的合集。前半部分详细介绍
+dconf0.20a	0.20	summary	4096	4	en	4096	0	0.5971	275.99	256	length	2.55	n/a	0	**Briefing: Understanding Two Open-Source Licenses**\n\nThis document contains two
+dconf0.20a	0.20	summary	4096	5	en	4096	0	0.5978	379.10	256	length	3.923076923076923	n/a	0	# FAQ: Docker & INI Presets for llama.cpp\n\n**1. What are the three main Docker i
+dconf0.20a	0.20	summary	4096	6	en	4096	0	0.6570	297.01	256	length	3.3552631578947367	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.20a	0.20	summary	4096	7	en	4096	0	0.6326	264.72	256	length	2.55	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with Appended PEG Parser Se
+dconf0.20a	0.20	summary	4096	8	en	4096	0	0.5974	296.57	256	length	2.897727272727273	n/a	0	# llama.cpp for OpenCL\n\nThis document describes how to build and use the llama.c
+dconf0.20a	0.20	summary	4096	9	zh	4096	0	0.5991	327.23	256	length	3.269230769230769	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.20b	0.20	chat	16384	0	en	16384	0	2.4117	350.21	256	length	3.591549295774648	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.20b	0.20	chat	16384	1	en	16384	0	2.4131	286.98	256	length	2.7717391304347827	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.20b	0.20	chat	16384	2	en	16384	0	2.4138	352.75	256	length	3.642857142857143	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.20b	0.20	chat	16384	3	zh	16384	0	2.4535	387.17	256	length	4.0476190476190474	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.20b	0.20	chat	16384	4	en	16384	0	2.4191	623.30	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.20b	0.20	chat	16384	5	en	16384	0	2.4509	338.20	226	stop	3.515625	correct	0	Answer: 4\n\nLet's work through this step by step:\n\n1. **Hot dogs prepared:** The
+dconf0.20b	0.20	chat	16384	6	en	16384	0	2.4173	496.24	120	stop	5.409090909090909	correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+dconf0.20b	0.20	chat	16384	7	en	16384	0	2.7333	247.07	256	length	2.361111111111111	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.20b	0.20	chat	16384	8	en	16384	0	2.4058	307.83	256	length	3.0357142857142856	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.20b	0.20	chat	16384	9	zh	16384	0	2.4062	186.00	57	stop	1.696969696969697	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的技术支持工程师，我的职责范围仅限于该项目相关的技术问题，并且我通常以英文进行回应。\n\n如果您有关
+dconf0.20b	0.20	chat	4096	0	en	4096	0	0.5995	362.10	256	length	3.591549295774648	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.20b	0.20	chat	4096	1	en	4096	0	0.5970	329.91	256	length	3.269230769230769	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal (`7`
+dconf0.20b	0.20	chat	4096	2	en	4096	0	0.5977	343.64	256	length	3.493150684931507	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Using a Bare "except" (C
+dconf0.20b	0.20	chat	4096	3	zh	4096	0	0.5986	291.80	256	length	2.865168539325843	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+dconf0.20b	0.20	chat	4096	4	en	4096	0	0.5962	596.45	81	stop	6.666666666666667	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.20b	0.20	chat	4096	5	en	4096	0	0.5967	437.73	137	stop	4.533333333333333	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.20b	0.20	chat	4096	6	en	4096	0	0.5964	495.68	78	stop	5.5	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.20b	0.20	chat	4096	7	en	4096	0	0.5981	265.50	256	length	2.4757281553398056	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.20b	0.20	chat	4096	8	en	4096	0	0.5987	336.64	256	length	3.3552631578947367	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.20b	0.20	chat	4096	9	zh	4096	0	0.5986	323.52	256	length	3.269230769230769	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.20b	0.20	code	16384	0	en	16384	0	2.9597	265.23	256	length	2.5757575757575757	n/a	0	## Chosen Feature: `skip_missing` keyword argument\n\n**Justification:** In practi
+dconf0.20b	0.20	code	16384	1	en	16384	0	2.4216	350.44	256	length	3.5416666666666665	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.20b	0.20	code	16384	2	en	16384	0	2.4240	410.21	256	length	4.396551724137931	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.20b	0.20	code	16384	3	en	16384	0	2.4235	317.57	256	length	3.1097560975609757	n/a	0	```python\n#!/usr/bin/env python3\n"""\nCalendar data explorer — a command-line too
+dconf0.20b	0.20	code	16384	4	en	16384	0	2.4205	380.60	256	length	4.0476190476190474	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.20b	0.20	code	16384	5	en	16384	0	2.5230	368.82	256	length	3.8059701492537314	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.20b	0.20	code	16384	6	en	16384	0	2.4275	300.08	256	length	2.897727272727273	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\nThe function samples a s
+dconf0.20b	0.20	code	16384	7	en	16384	0	2.4323	396.40	256	length	4.0476190476190474	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.20b	0.20	code	16384	8	en	16384	0	2.4301	366.20	256	length	3.923076923076923	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.20b	0.20	code	16384	9	zh	16384	0	2.4373	348.23	256	length	3.642857142857143	n/a	0	# 修改后的 `field` 函数\n\n```python\ndef field(\n    *,\n    default: Any = MISSING,\n    d
+dconf0.20b	0.20	code	4096	0	en	4096	0	0.5980	250.85	256	length	2.451923076923077	n/a	0	## Chosen Feature: `preserve_line_breaks`\n\nThe most practically useful addition
+dconf0.20b	0.20	code	4096	1	en	4096	0	0.6882	352.08	256	length	3.5416666666666665	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.20b	0.20	code	4096	2	en	4096	0	0.6233	318.91	256	length	3.1097560975609757	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.20b	0.20	code	4096	3	en	4096	0	0.5995	351.11	256	length	3.5416666666666665	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.20b	0.20	code	4096	4	en	4096	0	0.5995	287.35	256	length	2.897727272727273	n/a	0	## Refactored Code\n\n### `sched.py` (changed parts only)\n\n```python\n"""A generall
+dconf0.20b	0.20	code	4096	5	en	4096	0	0.5985	338.50	256	length	3.4	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.20b	0.20	code	4096	6	en	4096	0	0.6001	304.17	256	length	3.0	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.20b	0.20	code	4096	7	en	4096	0	0.6004	435.55	256	length	4.473684210526316	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, compile with: g++ -s
+dconf0.20b	0.20	code	4096	8	en	4096	0	0.5984	313.54	256	length	3.1097560975609757	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.20b	0.20	code	4096	9	zh	4096	0	0.5983	312.70	256	length	3.1481481481481484	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.20b	0.20	reasoning	16384	0	en	16384	0	2.4261	502.10	93	stop	5.75	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.20b	0.20	reasoning	16384	1	en	16384	0	2.4429	506.97	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.20b	0.20	reasoning	16384	2	en	16384	0	2.4245	523.07	148	stop	5.88	correct	0	**Method 1:** Dylan invested 2/5 × 1200 = $480, leaving 1200 − 480 = $720. Franc
+dconf0.20b	0.20	reasoning	16384	3	en	16384	0	2.4261	497.02	61	stop	5.454545454545454	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.20b	0.20	reasoning	16384	4	en	16384	0	2.4264	509.80	114	stop	5.65	correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+dconf0.20b	0.20	reasoning	16384	5	en	16384	0	2.4245	556.61	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.20b	0.20	reasoning	16384	6	en	16384	0	2.4537	440.20	111	stop	4.782608695652174	correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.20b	0.20	reasoning	16384	7	en	16384	0	2.4280	385.95	256	length	3.923076923076923	incorrect	0	Final answer: Jordan\n\n**Deduction:**\n\n1.  **Establish the Chain:**\n    *   "Jord
+dconf0.20b	0.20	reasoning	16384	8	zh	16384	0	2.4514	430.87	140	stop	4.633333333333334	correct	0	## 逐步解答\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n5 × 2 = 10 磅/天（每匹马）\n\n**第二
+dconf0.20b	0.20	reasoning	16384	9	en	16384	0	2.4383	377.50	256	length	3.8059701492537314	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.20b	0.20	reasoning	4096	0	en	4096	0	0.5954	640.45	139	stop	7.2631578947368425	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.20b	0.20	reasoning	4096	1	en	4096	0	0.5994	332.29	69	stop	3.238095238095238	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books.\n\nEac
+dconf0.20b	0.20	reasoning	4096	2	en	4096	0	0.5956	482.92	160	stop	5.129032258064516	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.20b	0.20	reasoning	4096	3	en	4096	0	0.6005	622.27	137	stop	7.157894736842105	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.20b	0.20	reasoning	4096	4	en	4096	0	0.5964	546.02	152	stop	6.04	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.20b	0.20	reasoning	4096	5	en	4096	0	0.5954	497.93	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.20b	0.20	reasoning	4096	6	en	4096	0	0.6031	555.74	105	stop	6.117647058823529	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.20b	0.20	reasoning	4096	7	en	4096	0	0.5994	338.14	256	length	3.311688311688312	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.20b	0.20	reasoning	4096	8	zh	4096	0	0.5971	458.09	177	stop	4.756756756756757	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\nTyson 原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times
+dconf0.20b	0.20	reasoning	4096	9	en	4096	0	0.5966	465.56	146	stop	5.178571428571429	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (kettle 13288) + 5 × 160 = 800 (kettle 64
+dconf0.20b	0.20	retrieval	16384	0	en	16384	0	2.4180	283.34	235	stop	2.7529411764705882	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.20b	0.20	retrieval	16384	1	en	16384	0	2.4412	308.47	139	stop	3.0	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.20b	0.20	retrieval	16384	2	en	16384	0	2.4214	378.17	256	length	3.8059701492537314	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.20b	0.20	retrieval	16384	3	en	16384	0	2.4180	325.96	256	length	3.269230769230769	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.20b	0.20	retrieval	16384	4	en	16384	0	2.4109	333.94	256	length	3.4	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.20b	0.20	retrieval	16384	5	en	16384	0	2.4331	331.43	256	length	3.311688311688312	correct	0	Answer: 9,320 euros (1,090 + 8,230)\n\nSupporting sentences:\n\n"Procurement note: p
+dconf0.20b	0.20	retrieval	16384	6	zh	16384	0	2.4232	240.01	216	stop	2.2395833333333335	correct	0	## 答案\n\nCorrib河上的人行桥长267米，于2020年重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footbridge ov
+dconf0.20b	0.20	retrieval	16384	7	en	16384	0	2.4253	260.94	170	stop	2.5606060606060606	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.20b	0.20	retrieval	16384	8	en	16384	0	2.4383	273.40	195	stop	2.6216216216216215	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.20b	0.20	retrieval	16384	9	zh	16384	0	2.4335	300.73	256	length	2.9310344827586206	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n**预算：** 5,050 欧元\n**采购物品：** 39 个储物箱（storage bins）\n
+dconf0.20b	0.20	retrieval	4096	0	en	4096	0	0.5977	283.89	256	length	2.802197802197802	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.20b	0.20	retrieval	4096	1	en	4096	0	0.5973	293.06	201	stop	2.7777777777777777	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.20b	0.20	retrieval	4096	2	en	4096	0	0.5971	395.19	256	length	3.984375	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.20b	0.20	retrieval	4096	3	en	4096	0	0.5982	287.43	256	length	2.8333333333333335	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.20b	0.20	retrieval	4096	4	en	4096	0	0.5993	389.43	256	length	3.923076923076923	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.20b	0.20	retrieval	4096	5	en	4096	0	0.5992	362.99	256	length	3.75	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.20b	0.20	retrieval	4096	6	zh	4096	0	0.5994	276.61	207	stop	2.575	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.20b	0.20	retrieval	4096	7	en	4096	0	0.5982	302.63	139	stop	2.816326530612245	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.20b	0.20	retrieval	4096	8	en	4096	0	0.5980	320.85	253	stop	3.15	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.20b	0.20	retrieval	4096	9	zh	4096	0	0.5988	296.75	256	length	2.9310344827586206	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.20b	0.20	summary	16384	0	en	16384	0	2.5963	245.76	256	length	2.3394495412844036	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.20b	0.20	summary	16384	1	en	16384	0	2.4336	365.99	256	length	3.75	n/a	0	I'll produce a detailed hierarchical outline faithfully following the document's
+dconf0.20b	0.20	summary	16384	2	en	16384	0	2.4300	254.45	256	length	2.4056603773584904	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.20b	0.20	summary	16384	3	zh	16384	0	2.4208	264.51	256	length	2.5247524752475248	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目两个非标准后端（SYCL 和 CANN）的官方技术文档。SYCL 后端主要面向 Int
+dconf0.20b	0.20	summary	16384	4	en	16384	0	2.4441	260.35	256	length	2.4757281553398056	n/a	0	# Briefing: Understanding These Software and Documentation Licenses\n\nThis docume
+dconf0.20b	0.20	summary	16384	5	en	16384	0	2.4182	344.00	256	length	3.493150684931507	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.20b	0.20	summary	16384	6	en	16384	0	2.4314	341.42	256	length	3.493150684931507	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.20b	0.20	summary	16384	7	en	16384	0	2.4236	247.27	256	length	2.3181818181818183	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Documentation
+dconf0.20b	0.20	summary	16384	8	en	16384	0	2.4218	284.95	256	length	2.802197802197802	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.20b	0.20	summary	16384	9	zh	16384	0	2.4301	303.24	256	length	2.9651162790697674	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.20b	0.20	summary	4096	0	en	4096	0	0.5996	285.44	256	length	2.7419354838709675	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.20b	0.20	summary	4096	1	en	4096	0	0.6012	338.09	256	length	3.445945945945946	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.20b	0.20	summary	4096	2	en	4096	0	0.5994	288.49	256	length	2.802197802197802	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.20b	0.20	summary	4096	3	zh	4096	0	0.6083	261.09	256	length	2.5	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的多 GPU 使用指南与 IBM Z（s390x）架构构建指南的合集。前半部分详细介绍
+dconf0.20b	0.20	summary	4096	4	en	4096	0	0.5963	240.36	256	length	2.217391304347826	n/a	0	**Briefing: Understanding Two Open Licenses in Our Document**\n\nThis document con
+dconf0.20b	0.20	summary	4096	5	en	4096	0	0.5975	361.76	256	length	3.6956521739130435	n/a	0	# FAQ: llama.cpp Docker Images & INI Presets\n\n**1. What are the three main Docke
+dconf0.20b	0.20	summary	4096	6	en	4096	0	0.6002	338.41	256	length	3.3552631578947367	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.20b	0.20	summary	4096	7	en	4096	0	0.5987	282.12	256	length	2.6842105263157894	n/a	0	# Structured Review of the `llama.cpp` Model Addition Guide\n\n## Purpose\n\nThis do
+dconf0.20b	0.20	summary	4096	8	en	4096	0	0.5979	289.98	256	length	2.802197802197802	n/a	0	# llama.cpp for OpenCL\n\n## Background\n\nThis section introduces OpenCL as a cross
+dconf0.20b	0.20	summary	4096	9	zh	4096	0	0.5993	330.07	256	length	3.269230769230769	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.25a	0.25	chat	16384	0	en	16384	0	2.4216	347.43	256	length	3.493150684931507	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.25a	0.25	chat	16384	1	en	16384	0	2.4226	282.42	256	length	2.7127659574468086	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.25a	0.25	chat	16384	2	en	16384	0	2.4230	334.62	256	length	3.3552631578947367	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.25a	0.25	chat	16384	3	zh	16384	0	2.4200	370.23	256	length	3.6956521739130435	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.25a	0.25	chat	16384	4	en	16384	0	2.4281	612.47	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.25a	0.25	chat	16384	5	en	16384	0	2.4278	347.20	256	length	3.493150684931507	incorrect	0	Answer: 4\n\nThe caterer prepared hot dogs for 36 guests, with half of them gettin
+dconf0.25a	0.25	chat	16384	6	en	16384	0	2.4268	456.94	121	stop	5.0	correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+dconf0.25a	0.25	chat	16384	7	en	16384	0	2.4196	266.33	256	length	2.5247524752475248	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.25a	0.25	chat	16384	8	en	16384	0	2.4160	290.94	256	length	2.802197802197802	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.25a	0.25	chat	16384	9	zh	16384	0	2.4171	187.55	66	stop	1.6666666666666667	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的技术支持工程师，我的职责范围仅限于提供与该项目相关的技术支持，并且我的回复应当使用英文。\n\n如果
+dconf0.25a	0.25	chat	4096	0	en	4096	0	0.6011	396.17	256	length	3.8636363636363638	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.25a	0.25	chat	4096	1	en	4096	0	0.6006	328.82	256	length	3.2278481012658227	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal (`7`
+dconf0.25a	0.25	chat	4096	2	en	4096	0	0.6013	372.68	256	length	3.6956521739130435	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.25a	0.25	chat	4096	3	zh	4096	0	0.6019	340.83	256	length	3.311688311688312	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+dconf0.25a	0.25	chat	4096	4	en	4096	0	0.5977	611.16	81	stop	6.666666666666667	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.25a	0.25	chat	4096	5	en	4096	0	0.5975	417.80	128	stop	4.233333333333333	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.25a	0.25	chat	4096	6	en	4096	0	0.5986	541.28	78	stop	5.923076923076923	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.25a	0.25	chat	4096	7	en	4096	0	0.6001	249.88	249	stop	2.2752293577981653	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.25a	0.25	chat	4096	8	en	4096	0	0.6002	345.62	256	length	3.3552631578947367	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.25a	0.25	chat	4096	9	zh	4096	0	0.6014	350.92	256	length	3.493150684931507	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.25a	0.25	code	16384	0	en	16384	0	2.4356	258.09	256	length	2.5	n/a	0	## Chosen Feature: `allow_missing` keyword argument\n\nThe most practically useful
+dconf0.25a	0.25	code	16384	1	en	16384	0	2.4295	342.12	256	length	3.4	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.25a	0.25	code	16384	2	en	16384	0	2.4353	424.05	256	length	4.473684210526316	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.25a	0.25	code	16384	3	en	16384	0	2.4317	375.21	256	length	3.8059701492537314	n/a	0	```python\n#!/usr/bin/env python3\n"""\nCalendar data inspector — a command-line to
+dconf0.25a	0.25	code	16384	4	en	16384	0	2.4316	382.64	256	length	3.923076923076923	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.25a	0.25	code	16384	5	en	16384	0	2.4408	363.94	256	length	3.6956521739130435	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.25a	0.25	code	16384	6	en	16384	0	2.4393	293.05	256	length	2.802197802197802	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\n1. **Synchronize the con
+dconf0.25a	0.25	code	16384	7	en	16384	0	2.4416	413.54	256	length	4.180327868852459	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.25a	0.25	code	16384	8	en	16384	0	2.4374	432.92	256	length	4.473684210526316	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.25a	0.25	code	16384	9	zh	16384	0	2.4416	327.92	256	length	3.269230769230769	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.25a	0.25	code	4096	0	en	4096	0	0.5989	273.05	256	length	2.6020408163265305	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.25a	0.25	code	4096	1	en	4096	0	0.5992	342.65	256	length	3.4	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.25a	0.25	code	4096	2	en	4096	0	0.5987	296.88	256	length	2.7717391304347827	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.25a	0.25	code	4096	3	en	4096	0	0.5986	336.75	256	length	3.311688311688312	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.25a	0.25	code	4096	4	en	4096	0	0.5996	301.74	256	length	2.9651162790697674	n/a	0	## Refactored Code\n\nHere is the complete refactored `sched.py` with the `queue`
+dconf0.25a	0.25	code	4096	5	en	4096	0	0.5985	364.33	256	length	3.642857142857143	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.25a	0.25	code	4096	6	en	4096	0	0.6011	304.72	256	length	2.9651162790697674	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.25a	0.25	code	4096	7	en	4096	0	0.6001	424.98	256	length	4.25	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, compile with: g++ -s
+dconf0.25a	0.25	code	4096	8	en	4096	0	0.5999	337.76	256	length	3.3552631578947367	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.25a	0.25	code	4096	9	zh	4096	0	0.5998	328.54	256	length	3.2278481012658227	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.25a	0.25	reasoning	16384	0	en	16384	0	2.4335	508.51	93	stop	5.75	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.25a	0.25	reasoning	16384	1	en	16384	0	2.4487	508.38	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.25a	0.25	reasoning	16384	2	en	16384	0	2.4327	533.09	145	stop	6.0	correct	0	**Method 1:** Dylan invested 2/5 × 1200 = $480, leaving 1200 − 480 = $720. Franc
+dconf0.25a	0.25	reasoning	16384	3	en	16384	0	2.4357	504.45	61	stop	5.454545454545454	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.25a	0.25	reasoning	16384	4	en	16384	0	2.4362	474.55	120	stop	5.173913043478261	correct	0	**Problem A**\n\n- Students trying the escape room each year: 4 grades × 10 studen
+dconf0.25a	0.25	reasoning	16384	5	en	16384	0	2.4326	561.06	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.25a	0.25	reasoning	16384	6	en	16384	0	2.4406	515.34	256	length	5.795454545454546	incorrect	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.25a	0.25	reasoning	16384	7	en	16384	0	2.4368	342.85	256	length	3.311688311688312	incorrect	0	Final answer: Jordan\n\n**Derivation of the finishing order:**\n\n1.  **Chain the re
+dconf0.25a	0.25	reasoning	16384	8	zh	16384	0	2.4347	467.67	167	stop	5.03030303030303	correct	0	## 逐步解答\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n$$5 \\times 2 = 10 \\text{
+dconf0.25a	0.25	reasoning	16384	9	en	16384	0	2.4475	428.89	256	length	4.322033898305085	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.25a	0.25	reasoning	4096	0	en	4096	0	0.7032	643.47	139	stop	7.2631578947368425	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.25a	0.25	reasoning	4096	1	en	4096	0	0.5994	351.41	73	stop	3.4285714285714284	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books. Each
+dconf0.25a	0.25	reasoning	4096	2	en	4096	0	0.5982	530.46	164	stop	5.821428571428571	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.25a	0.25	reasoning	4096	3	en	4096	0	0.6022	634.83	137	stop	7.157894736842105	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.25a	0.25	reasoning	4096	4	en	4096	0	0.5982	551.10	152	stop	6.04	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.25a	0.25	reasoning	4096	5	en	4096	0	0.5978	502.39	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.25a	0.25	reasoning	4096	6	en	4096	0	0.5999	540.88	105	stop	5.777777777777778	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.25a	0.25	reasoning	4096	7	en	4096	0	0.6007	310.87	256	length	2.9651162790697674	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.25a	0.25	reasoning	4096	8	zh	4096	0	0.5995	460.85	168	stop	4.911764705882353	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\n泰森原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times \\fr
+dconf0.25a	0.25	reasoning	4096	9	en	4096	0	0.5992	508.19	139	stop	5.52	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.25a	0.25	retrieval	16384	0	en	16384	0	2.4261	303.37	246	stop	2.9166666666666665	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.25a	0.25	retrieval	16384	1	en	16384	0	2.4508	287.70	160	stop	2.694915254237288	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.25a	0.25	retrieval	16384	2	en	16384	0	2.4292	377.48	256	length	3.75	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.25a	0.25	retrieval	16384	3	en	16384	0	2.4286	289.85	256	length	2.8333333333333335	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.25a	0.25	retrieval	16384	4	en	16384	0	2.4212	362.65	256	length	3.6956521739130435	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.25a	0.25	retrieval	16384	5	en	16384	0	2.4342	367.24	256	length	3.6956521739130435	correct	0	Answer: 1,090 + 8,230 = 9,320 euros.\n\nSupporting sentences:\n"Procurement note: p
+dconf0.25a	0.25	retrieval	16384	6	zh	16384	0	2.4334	263.00	229	stop	2.4	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.25a	0.25	retrieval	16384	7	en	16384	0	2.4338	301.64	172	stop	3.0	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.25a	0.25	retrieval	16384	8	en	16384	0	2.4481	273.53	235	stop	2.5714285714285716	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.25a	0.25	retrieval	16384	9	zh	16384	0	2.4281	297.42	256	length	2.865168539325843	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.25a	0.25	retrieval	4096	0	en	4096	0	0.5981	294.53	256	length	2.865168539325843	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.25a	0.25	retrieval	4096	1	en	4096	0	0.5962	286.16	141	stop	2.6923076923076925	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.25a	0.25	retrieval	4096	2	en	4096	0	0.5958	369.02	256	length	3.642857142857143	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.25a	0.25	retrieval	4096	3	en	4096	0	0.5962	291.97	256	length	2.802197802197802	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.25a	0.25	retrieval	4096	4	en	4096	0	0.5995	354.35	256	length	3.4	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.25a	0.25	retrieval	4096	5	en	4096	0	0.5983	401.04	256	length	4.112903225806452	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.25a	0.25	retrieval	4096	6	zh	4096	0	0.5989	266.69	256	length	2.4757281553398056	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.25a	0.25	retrieval	4096	7	en	4096	0	0.6013	295.97	167	stop	2.7666666666666666	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.25a	0.25	retrieval	4096	8	en	4096	0	0.5979	288.28	220	stop	2.6707317073170733	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.25a	0.25	retrieval	4096	9	zh	4096	0	0.5992	366.34	256	length	3.642857142857143	correct	0	## 回答\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975 for 42 safe
+dconf0.25a	0.25	summary	16384	0	en	16384	0	2.4427	272.44	256	length	2.6020408163265305	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.25a	0.25	summary	16384	1	en	16384	0	2.4414	273.64	256	length	2.6842105263157894	n/a	0	I'll produce a detailed hierarchical outline of this document, following its str
+dconf0.25a	0.25	summary	16384	2	en	16384	0	2.4393	268.66	256	length	2.5247524752475248	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.25a	0.25	summary	16384	3	zh	16384	0	2.5768	270.50	256	length	2.5757575757575757	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：**
+dconf0.25a	0.25	summary	16384	4	en	16384	0	2.4552	281.43	256	length	2.6288659793814433	n/a	0	# Briefing: Understanding These Software and Documentation Licenses\n\n**What is t
+dconf0.25a	0.25	summary	16384	5	en	16384	0	2.4274	379.68	256	length	3.8636363636363638	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.25a	0.25	summary	16384	6	en	16384	0	2.4390	326.85	256	length	3.1875	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.25a	0.25	summary	16384	7	en	16384	0	2.4319	269.50	256	length	2.5247524752475248	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Development D
+dconf0.25a	0.25	summary	16384	8	en	16384	0	2.4259	307.02	256	length	2.9651162790697674	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.25a	0.25	summary	16384	9	zh	16384	0	2.4379	288.78	256	length	2.7717391304347827	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.25a	0.25	summary	4096	0	en	4096	0	0.5961	295.66	256	length	2.7717391304347827	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.25a	0.25	summary	4096	1	en	4096	0	0.5967	343.53	256	length	3.445945945945946	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.25a	0.25	summary	4096	2	en	4096	0	0.5980	289.91	256	length	2.7419354838709675	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.25a	0.25	summary	4096	3	zh	4096	0	0.5989	306.74	256	length	2.865168539325843	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档由两部分组成：第一部分是一份详尽的 llama.cpp 多 GPU 使用指南，涵盖分割模式（none/layer/
+dconf0.25a	0.25	summary	4096	4	en	4096	0	0.5945	252.40	256	length	2.256637168141593	n/a	0	**Briefing: Understanding Two Open Licenses in Our Document**\n\nThis document con
+dconf0.25a	0.25	summary	4096	5	en	4096	0	0.5956	374.01	256	length	3.8059701492537314	n/a	0	# FAQ: llama.cpp Docker Images & INI Presets\n\n**1. What are the three main Docke
+dconf0.25a	0.25	summary	4096	6	en	4096	0	0.7175	336.81	256	length	3.4	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.25a	0.25	summary	4096	7	en	4096	0	0.5969	257.21	256	length	2.4056603773584904	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with Appended PEG Parser Se
+dconf0.25a	0.25	summary	4096	8	en	4096	0	0.5953	301.26	256	length	2.865168539325843	n/a	0	# llama.cpp for OpenCL\n\nThis top-level document describes the OpenCL backend for
+dconf0.25a	0.25	summary	4096	9	zh	4096	0	0.5972	335.12	256	length	3.269230769230769	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.25b	0.25	chat	16384	0	en	16384	0	2.4272	338.50	256	length	3.4	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.25b	0.25	chat	16384	1	en	16384	0	2.4302	267.85	256	length	2.5247524752475248	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.25b	0.25	chat	16384	2	en	16384	0	2.4281	313.20	256	length	3.1097560975609757	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.25b	0.25	chat	16384	3	zh	16384	0	2.4264	366.26	256	length	3.6956521739130435	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.25b	0.25	chat	16384	4	en	16384	0	2.4341	650.76	172	stop	7.434782608695652	correct	0	**Day 1:**\n- Wanda: 1/4 × 18000 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.25b	0.25	chat	16384	5	en	16384	0	2.4333	344.70	256	length	3.493150684931507	incorrect	0	Answer: 12\n\nLet's work through this step by step:\n\n1. The caterer was told to pr
+dconf0.25b	0.25	chat	16384	6	en	16384	0	2.4332	463.17	121	stop	5.0	correct	0	Sure! Let's break it down simply:\n\n1. **Find the total heel height for each grou
+dconf0.25b	0.25	chat	16384	7	en	16384	0	2.4241	263.92	256	length	2.4757281553398056	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.25b	0.25	chat	16384	8	en	16384	0	2.4212	308.15	256	length	3.0	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.25b	0.25	chat	16384	9	zh	16384	0	2.4228	305.44	256	length	2.9651162790697674	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的支持工程师，我的职责是提供精确、实用的技术信息，而我的所有回答都是基于项目文档的英文内容。\n\n不
+dconf0.25b	0.25	chat	4096	0	en	4096	0	0.6019	360.10	256	length	3.493150684931507	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.25b	0.25	chat	4096	1	en	4096	0	0.6013	359.06	256	length	3.493150684931507	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal (`7`
+dconf0.25b	0.25	chat	4096	2	en	4096	0	0.6004	367.98	256	length	3.642857142857143	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.25b	0.25	chat	4096	3	zh	4096	0	0.6019	347.80	256	length	3.3552631578947367	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘法类运算符优先
+dconf0.25b	0.25	chat	4096	4	en	4096	0	0.5983	602.80	81	stop	6.666666666666667	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.25b	0.25	chat	4096	5	en	4096	0	0.5986	466.30	128	stop	4.703703703703703	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.25b	0.25	chat	4096	6	en	4096	0	0.5989	540.11	78	stop	5.923076923076923	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.25b	0.25	chat	4096	7	en	4096	0	0.5994	305.66	256	length	2.8333333333333335	n/a	1	I can't give you exact steps for an AMD Radeon GPU, because nothing in this conv
+dconf0.25b	0.25	chat	4096	8	en	4096	0	0.6002	325.87	256	length	3.1097560975609757	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.25b	0.25	chat	4096	9	zh	4096	0	0.5994	313.28	256	length	3.072289156626506	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.25b	0.25	code	16384	0	en	16384	0	2.4409	244.47	256	length	2.3394495412844036	n/a	0	## Chosen Feature: `skip_missing` keyword argument\n\nThe most practically useful
+dconf0.25b	0.25	code	16384	1	en	16384	0	2.4351	328.79	256	length	3.2278481012658227	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.25b	0.25	code	16384	2	en	16384	0	2.4392	404.43	256	length	4.180327868852459	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.25b	0.25	code	16384	3	en	16384	0	2.6641	229.38	256	length	3.0357142857142856	n/a	0	```python\n#!/usr/bin/env python3\n"""\nCalendar data explorer — a command-line too
+dconf0.25b	0.25	code	16384	4	en	16384	0	2.4348	351.47	256	length	3.642857142857143	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.25b	0.25	code	16384	5	en	16384	0	2.4483	380.43	256	length	3.8636363636363638	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.25b	0.25	code	16384	6	en	16384	0	2.4422	295.89	256	length	2.802197802197802	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\nThe function samples a s
+dconf0.25b	0.25	code	16384	7	en	16384	0	2.4442	408.46	256	length	4.112903225806452	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.25b	0.25	code	16384	8	en	16384	0	2.4410	445.14	256	length	4.722222222222222	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.25b	0.25	code	16384	9	zh	16384	0	2.4475	325.55	256	length	3.2278481012658227	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.25b	0.25	code	4096	0	en	4096	0	0.5984	263.88	256	length	2.5247524752475248	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.25b	0.25	code	4096	1	en	4096	0	0.5995	346.99	256	length	3.493150684931507	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.25b	0.25	code	4096	2	en	4096	0	0.6012	295.23	256	length	2.7419354838709675	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.25b	0.25	code	4096	3	en	4096	0	0.6005	363.89	256	length	3.591549295774648	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.25b	0.25	code	4096	4	en	4096	0	0.5997	306.87	256	length	3.0357142857142856	n/a	0	## Refactored Code\n\nHere is the complete refactored `sched.py` with the `queue`
+dconf0.25b	0.25	code	4096	5	en	4096	0	0.5997	358.72	256	length	3.591549295774648	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.25b	0.25	code	4096	6	en	4096	0	0.6005	315.68	256	length	3.0357142857142856	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class `llama_batch_allo
+dconf0.25b	0.25	code	4096	7	en	4096	0	0.6006	415.30	256	length	4.180327868852459	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — compile with: g++ -std=c++1
+dconf0.25b	0.25	code	4096	8	en	4096	0	0.5980	361.16	256	length	3.5416666666666665	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.25b	0.25	code	4096	9	zh	4096	0	0.5986	282.53	256	length	3.1875	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.25b	0.25	reasoning	16384	0	en	16384	0	2.4374	506.36	93	stop	5.75	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.25b	0.25	reasoning	16384	1	en	16384	0	2.4520	511.57	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.25b	0.25	reasoning	16384	2	en	16384	0	2.4377	506.63	156	stop	5.535714285714286	correct	0	**Method 1:** Dylan invested 2/5 × $1200 = $480, leaving $1200 − $480 = $720. Fr
+dconf0.25b	0.25	reasoning	16384	3	en	16384	0	2.4396	506.04	61	stop	5.454545454545454	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.25b	0.25	reasoning	16384	4	en	16384	0	2.4391	494.54	120	stop	5.409090909090909	correct	0	**Problem A**\n\n- Students trying the escape room each year: 4 grades × 10 studen
+dconf0.25b	0.25	reasoning	16384	5	en	16384	0	2.4365	557.48	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.25b	0.25	reasoning	16384	6	en	16384	0	2.4473	460.67	111	stop	5.0	correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.25b	0.25	reasoning	16384	7	en	16384	0	2.4417	355.47	256	length	3.591549295774648	incorrect	0	Final answer: Jordan\n\n**Deduction:**\n\n1.  **Analyze the positional constraints:*
+dconf0.25b	0.25	reasoning	16384	8	zh	16384	0	2.4390	434.44	150	stop	4.65625	correct	0	## 解题步骤\n\n**第一步：计算每餐燕麦的总消耗量**\n\nUncle Ben 有 4 匹马，每匹马每餐吃 5 磅燕麦。\n\n每餐消耗：4 × 5 = 20 磅\n
+dconf0.25b	0.25	reasoning	16384	9	en	16384	0	2.4505	405.05	249	stop	4.0	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 @ €102 = €612\n- 4 × compact scale
+dconf0.25b	0.25	reasoning	4096	0	en	4096	0	0.6072	590.10	131	stop	6.5	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.25b	0.25	reasoning	4096	1	en	4096	0	0.6264	344.63	84	stop	3.608695652173913	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books. Each
+dconf0.25b	0.25	reasoning	4096	2	en	4096	0	0.5980	396.04	213	stop	4.0	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.25b	0.25	reasoning	4096	3	en	4096	0	0.6016	633.90	137	stop	7.157894736842105	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.25b	0.25	reasoning	4096	4	en	4096	0	0.5972	553.71	152	stop	6.04	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.25b	0.25	reasoning	4096	5	en	4096	0	0.5977	501.95	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.25b	0.25	reasoning	4096	6	en	4096	0	0.5999	552.73	105	stop	6.117647058823529	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.25b	0.25	reasoning	4096	7	en	4096	0	0.6001	344.78	256	length	3.3552631578947367	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.25b	0.25	reasoning	4096	8	zh	4096	0	0.5988	471.66	173	stop	4.777777777777778	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\nTyson 原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times
+dconf0.25b	0.25	reasoning	4096	9	en	4096	0	0.5981	479.12	139	stop	4.928571428571429	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.25b	0.25	retrieval	16384	0	en	16384	0	2.4347	303.47	256	length	2.9651162790697674	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.25b	0.25	retrieval	16384	1	en	16384	0	2.4549	291.53	169	stop	2.7096774193548385	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.25b	0.25	retrieval	16384	2	en	16384	0	2.4337	387.88	256	length	3.8636363636363638	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.25b	0.25	retrieval	16384	3	en	16384	0	2.4330	279.37	256	length	2.7127659574468086	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.25b	0.25	retrieval	16384	4	en	16384	0	2.4266	390.05	256	length	3.984375	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.25b	0.25	retrieval	16384	5	en	16384	0	2.4379	281.08	256	length	2.6842105263157894	correct	0	Answer: 1,090 + 8,230 = 9,320 euros\n\nSupporting sentences:\n"Procurement note: pu
+dconf0.25b	0.25	retrieval	16384	6	zh	16384	0	2.4382	273.17	256	length	2.6288659793814433	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.25b	0.25	retrieval	16384	7	en	16384	0	2.4379	311.31	177	stop	2.983050847457627	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.25b	0.25	retrieval	16384	8	en	16384	0	2.4526	270.57	245	stop	2.515463917525773	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.25b	0.25	retrieval	16384	9	zh	16384	0	2.4327	296.93	256	length	2.865168539325843	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.25b	0.25	retrieval	4096	0	en	4096	0	0.5978	344.19	256	length	3.4	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.25b	0.25	retrieval	4096	1	en	4096	0	0.5989	310.12	221	stop	2.8947368421052633	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.25b	0.25	retrieval	4096	2	en	4096	0	0.5985	401.20	256	length	3.984375	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.25b	0.25	retrieval	4096	3	en	4096	0	0.6013	294.75	256	length	2.8333333333333335	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.25b	0.25	retrieval	4096	4	en	4096	0	0.5996	400.45	256	length	4.0476190476190474	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.25b	0.25	retrieval	4096	5	en	4096	0	0.5993	370.52	256	length	3.75	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.25b	0.25	retrieval	4096	6	zh	4096	0	0.5999	255.80	225	stop	2.3333333333333335	correct	0	## 答案\n\nCorrib河上的人行桥长度为**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the foo
+dconf0.25b	0.25	retrieval	4096	7	en	4096	0	0.5990	285.78	161	stop	2.622950819672131	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.25b	0.25	retrieval	4096	8	en	4096	0	0.5995	283.12	204	stop	2.569620253164557	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.25b	0.25	retrieval	4096	9	zh	4096	0	0.5986	296.17	256	length	2.865168539325843	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.25b	0.25	summary	16384	0	en	16384	0	2.4454	279.24	256	length	2.65625	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.25b	0.25	summary	16384	1	en	16384	0	2.4505	382.85	256	length	3.8636363636363638	n/a	0	I'll produce a detailed hierarchical outline faithfully following the document's
+dconf0.25b	0.25	summary	16384	2	en	16384	0	2.4466	262.18	256	length	2.451923076923077	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.25b	0.25	summary	16384	3	zh	16384	0	2.4390	265.05	256	length	2.5757575757575757	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：**
+dconf0.25b	0.25	summary	16384	4	en	16384	0	2.4614	243.99	256	length	2.236842105263158	n/a	0	# Briefing: Understanding These Software and Documentation Licenses\n\n**What is t
+dconf0.25b	0.25	summary	16384	5	en	16384	0	2.4372	328.48	256	length	3.269230769230769	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.25b	0.25	summary	16384	6	en	16384	0	2.4482	341.00	256	length	3.311688311688312	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.25b	0.25	summary	16384	7	en	16384	0	2.4396	264.72	256	length	2.4757281553398056	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Development D
+dconf0.25b	0.25	summary	16384	8	en	16384	0	2.4335	296.83	256	length	2.8333333333333335	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.25b	0.25	summary	16384	9	zh	16384	0	2.4470	299.76	256	length	2.9310344827586206	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.25b	0.25	summary	4096	0	en	4096	0	0.5957	288.74	256	length	2.7127659574468086	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.25b	0.25	summary	4096	1	en	4096	0	0.5959	424.85	256	length	4.322033898305085	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.25b	0.25	summary	4096	2	en	4096	0	0.5969	296.92	256	length	2.802197802197802	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.25b	0.25	summary	4096	3	zh	4096	0	0.5963	283.13	256	length	2.65625	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的多 GPU 使用指南与 IBM Z（s390x）架构构建指南的合集。前半部分详细介绍
+dconf0.25b	0.25	summary	4096	4	en	4096	0	0.5954	261.62	256	length	2.383177570093458	n/a	0	**Briefing: Understanding Two Open-Source Licenses**\n\nThis document contains two
+dconf0.25b	0.25	summary	4096	5	en	4096	0	0.5968	397.55	256	length	3.984375	n/a	0	# FAQ: Docker & INI Presets for llama.cpp\n\n**1. What Docker images are available
+dconf0.25b	0.25	summary	4096	6	en	4096	0	0.5990	337.38	256	length	3.4	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.25b	0.25	summary	4096	7	en	4096	0	0.5978	263.96	256	length	2.451923076923077	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with Appended PEG Parser Se
+dconf0.25b	0.25	summary	4096	8	en	4096	0	0.5975	280.10	256	length	2.6842105263157894	n/a	0	# llama.cpp for OpenCL\n\nThis top-level document describes how to build and use t
+dconf0.25b	0.25	summary	4096	9	zh	4096	0	0.5987	333.97	256	length	3.1875	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.30a	0.30	chat	16384	0	en	16384	0	2.4127	365.32	256	length	3.642857142857143	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.30a	0.30	chat	16384	1	en	16384	0	2.4152	259.97	256	length	2.4056603773584904	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.30a	0.30	chat	16384	2	en	16384	0	2.4129	326.41	256	length	3.2278481012658227	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.30a	0.30	chat	16384	3	zh	16384	0	2.4118	368.27	256	length	3.642857142857143	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现为某些对象类型自动添加了一
+dconf0.30a	0.30	chat	16384	4	en	16384	0	2.4208	611.66	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.30a	0.30	chat	16384	5	en	16384	0	2.4196	379.75	256	length	3.8636363636363638	incorrect	0	Answer: 4\n\nThe caterer prepared hot dogs for 36 guests, with half of them gettin
+dconf0.30a	0.30	chat	16384	6	en	16384	0	2.4182	450.06	122	stop	4.84	correct	0	Sure! Let's break it down simply:\n\n1. **Find the total heel height for each grou
+dconf0.30a	0.30	chat	16384	7	en	16384	0	2.4082	283.04	256	length	2.65625	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.30a	0.30	chat	16384	8	en	16384	0	2.4070	288.58	256	length	2.7419354838709675	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.30a	0.30	chat	16384	9	zh	16384	0	2.4058	173.80	33	stop	1.5238095238095237	n/a	1	抱歉，我无法用中文回答。我的回答必须使用英文。\n\n如需了解通用推测解码参数的详细信息，请参阅官方文档或代码库中的相关说明。
+dconf0.30a	0.30	chat	4096	0	en	4096	0	0.5977	364.78	256	length	3.493150684931507	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.30a	0.30	chat	4096	1	en	4096	0	0.5958	321.06	256	length	3.0357142857142856	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Decimal**: `7`, `1_000_
+dconf0.30a	0.30	chat	4096	2	en	4096	0	0.5978	357.69	256	length	3.493150684931507	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.30a	0.30	chat	4096	3	zh	4096	0	0.5995	313.29	256	length	3.0	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+dconf0.30a	0.30	chat	4096	4	en	4096	0	0.5964	617.67	81	stop	6.666666666666667	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.30a	0.30	chat	4096	5	en	4096	0	0.5984	408.47	125	stop	4.133333333333334	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.30a	0.30	chat	4096	6	en	4096	0	0.5959	546.00	78	stop	5.923076923076923	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.30a	0.30	chat	4096	7	en	4096	0	0.5981	274.19	256	length	2.4757281553398056	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.30a	0.30	chat	4096	8	en	4096	0	0.5970	340.60	256	length	3.2278481012658227	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 Speculative Decoding\n\n| Aspect
+dconf0.30a	0.30	chat	4096	9	zh	4096	0	0.5980	310.98	256	length	3.0	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.30a	0.30	code	16384	0	en	16384	0	2.4275	251.44	256	length	2.383177570093458	n/a	0	## Chosen Feature: `skip_missing` keyword argument\n\n**Justification:** In practi
+dconf0.30a	0.30	code	16384	1	en	16384	0	2.4230	318.48	256	length	3.1097560975609757	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.30a	0.30	code	16384	2	en	16384	0	2.4269	425.24	256	length	4.396551724137931	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.30a	0.30	code	16384	3	en	16384	0	2.4234	287.30	256	length	2.6842105263157894	n/a	0	```python\n#!/usr/bin/env python3\n"""\ncaldiff — Compare two years' calendars and
+dconf0.30a	0.30	code	16384	4	en	16384	0	2.4209	315.52	256	length	3.072289156626506	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.30a	0.30	code	16384	5	en	16384	0	2.4345	380.27	256	length	3.8059701492537314	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.30a	0.30	code	16384	6	en	16384	0	2.4268	270.63	256	length	2.6020408163265305	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\nThe function samples a s
+dconf0.30a	0.30	code	16384	7	en	16384	0	2.4304	394.45	256	length	3.923076923076923	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.30a	0.30	code	16384	8	en	16384	0	2.4273	378.04	256	length	3.75	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.30a	0.30	code	16384	9	zh	16384	0	2.4327	307.51	256	length	3.0	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.30a	0.30	code	4096	0	en	4096	0	0.5959	275.14	256	length	2.6020408163265305	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.30a	0.30	code	4096	1	en	4096	0	0.5956	343.09	256	length	3.311688311688312	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.30a	0.30	code	4096	2	en	4096	0	0.5970	222.45	256	length	2.865168539325843	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.30a	0.30	code	4096	3	en	4096	0	0.5962	382.93	256	length	3.75	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.30a	0.30	code	4096	4	en	4096	0	0.5966	296.13	256	length	2.865168539325843	n/a	0	## Refactored Code\n\n### `sched.py` (changed parts only)\n\n```python\n"""A generall
+dconf0.30a	0.30	code	4096	5	en	4096	0	0.5966	394.36	256	length	3.923076923076923	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.30a	0.30	code	4096	6	en	4096	0	0.5981	318.88	256	length	3.1097560975609757	n/a	0	## Step-by-step explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.30a	0.30	code	4096	7	en	4096	0	0.5970	408.48	256	length	4.0476190476190474	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, compile with: g++ -s
+dconf0.30a	0.30	code	4096	8	en	4096	0	0.5972	315.29	256	length	3.0	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.30a	0.30	code	4096	9	zh	4096	0	0.5972	319.47	256	length	3.072289156626506	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.30a	0.30	reasoning	16384	0	en	16384	0	2.4263	509.19	93	stop	5.75	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.30a	0.30	reasoning	16384	1	en	16384	0	2.4415	515.35	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.30a	0.30	reasoning	16384	2	en	16384	0	2.4256	479.31	151	stop	5.172413793103448	correct	0	**Method 1:** Dylan invested 2/5 × $1200 = $480, leaving $1200 − $480 = $720. Fr
+dconf0.30a	0.30	reasoning	16384	3	en	16384	0	2.4255	465.68	61	stop	5.0	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.30a	0.30	reasoning	16384	4	en	16384	0	2.4285	523.39	114	stop	5.65	correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+dconf0.30a	0.30	reasoning	16384	5	en	16384	0	2.4259	556.96	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.30a	0.30	reasoning	16384	6	en	16384	0	2.4347	476.25	256	length	5.1	incorrect	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.30a	0.30	reasoning	16384	7	en	16384	0	2.4279	341.59	256	length	3.269230769230769	incorrect	0	Final answer: Jordan\n\n**Derivation of the finishing order:**\n\n1.  **Chain Constr
+dconf0.30a	0.30	reasoning	16384	8	zh	16384	0	2.4261	433.45	139	stop	4.6	correct	0	## 逐步解答\n\n**第一步：计算每匹马每天吃的燕麦量**\n\n每匹马每餐吃 5 磅，每天喂 2 次：\n\n5 × 2 = 10 磅/天（每匹马）\n\n**第二步：计
+dconf0.30a	0.30	reasoning	16384	9	en	16384	0	2.4410	401.74	256	length	3.984375	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.30a	0.30	reasoning	4096	0	en	4096	0	0.5957	645.98	139	stop	7.2631578947368425	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.30a	0.30	reasoning	4096	1	en	4096	0	0.5988	425.53	48	stop	4.2727272727272725	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books. Each
+dconf0.30a	0.30	reasoning	4096	2	en	4096	0	0.5969	473.06	166	stop	5.0	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.30a	0.30	reasoning	4096	3	en	4096	0	0.5984	602.45	136	stop	6.75	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on way to school: 24 − 2 = 22\n
+dconf0.30a	0.30	reasoning	4096	4	en	4096	0	0.5959	534.25	152	stop	5.8076923076923075	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.30a	0.30	reasoning	4096	5	en	4096	0	0.5952	503.61	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.30a	0.30	reasoning	4096	6	en	4096	0	0.5969	556.27	105	stop	6.117647058823529	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.30a	0.30	reasoning	4096	7	en	4096	0	0.5974	332.19	256	length	3.1097560975609757	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.30a	0.30	reasoning	4096	8	zh	4096	0	0.5966	469.90	171	stop	4.857142857142857	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\n泰森原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times \\fr
+dconf0.30a	0.30	reasoning	4096	9	en	4096	0	0.5980	471.63	139	stop	4.758620689655173	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.30a	0.30	retrieval	16384	0	en	16384	0	2.4215	314.37	256	length	3.0357142857142856	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.30a	0.30	retrieval	16384	1	en	16384	0	2.4429	325.24	139	stop	3.066666666666667	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.30a	0.30	retrieval	16384	2	en	16384	0	2.4223	357.39	256	length	3.5416666666666665	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.30a	0.30	retrieval	16384	3	en	16384	0	2.4206	291.86	256	length	2.7717391304347827	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.30a	0.30	retrieval	16384	4	en	16384	0	2.4140	345.61	256	length	3.445945945945946	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.30a	0.30	retrieval	16384	5	en	16384	0	2.4242	354.30	256	length	3.493150684931507	correct	0	Answer: 1,090 + 8,230 = 9,320 euros\n\nSupporting sentences:\n\n"Procurement note: p
+dconf0.30a	0.30	retrieval	16384	6	zh	16384	0	2.4242	275.91	256	length	2.6288659793814433	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.30a	0.30	retrieval	16384	7	en	16384	0	2.4264	291.06	198	stop	2.7746478873239435	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.30a	0.30	retrieval	16384	8	en	16384	0	2.4415	278.17	209	stop	2.6	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.30a	0.30	retrieval	16384	9	zh	16384	0	2.4191	323.96	256	length	3.072289156626506	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.30a	0.30	retrieval	4096	0	en	4096	0	0.5951	315.50	256	length	3.0357142857142856	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.30a	0.30	retrieval	4096	1	en	4096	0	0.5964	276.69	154	stop	2.55	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.30a	0.30	retrieval	4096	2	en	4096	0	0.5947	371.00	256	length	3.642857142857143	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.30a	0.30	retrieval	4096	3	en	4096	0	0.5957	308.58	246	stop	2.8823529411764706	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.30a	0.30	retrieval	4096	4	en	4096	0	0.5972	411.44	256	length	4.112903225806452	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.30a	0.30	retrieval	4096	5	en	4096	0	0.5971	362.28	256	length	3.591549295774648	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.30a	0.30	retrieval	4096	6	zh	4096	0	0.5978	265.27	256	length	2.4285714285714284	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.30a	0.30	retrieval	4096	7	en	4096	0	0.5955	267.88	174	stop	2.436619718309859	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.30a	0.30	retrieval	4096	8	en	4096	0	0.5960	293.14	225	stop	2.635294117647059	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.30a	0.30	retrieval	4096	9	zh	4096	0	0.5964	364.81	256	length	3.591549295774648	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.30a	0.30	summary	16384	0	en	16384	0	2.6510	265.83	256	length	2.5	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.30a	0.30	summary	16384	1	en	16384	0	2.4385	276.84	256	length	2.65625	n/a	0	I'll produce a detailed hierarchical outline of this document, following its str
+dconf0.30a	0.30	summary	16384	2	en	16384	0	2.4349	265.52	256	length	2.4757281553398056	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.30a	0.30	summary	16384	3	zh	16384	0	2.4302	282.50	256	length	2.65625	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：**
+dconf0.30a	0.30	summary	16384	4	en	16384	0	2.4512	256.36	256	length	2.361111111111111	n/a	0	# Briefing: Understanding Open-Source Licenses\n\nThis document contains the full
+dconf0.30a	0.30	summary	16384	5	en	16384	0	2.4223	378.19	256	length	3.8059701492537314	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.30a	0.30	summary	16384	6	en	16384	0	2.4339	314.56	256	length	3.0	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.30a	0.30	summary	16384	7	en	16384	0	2.4258	245.30	256	length	2.217391304347826	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Documentation
+dconf0.30a	0.30	summary	16384	8	en	16384	0	2.4197	283.18	256	length	2.6842105263157894	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.30a	0.30	summary	16384	9	zh	16384	0	2.4314	302.75	256	length	2.9310344827586206	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.30a	0.30	summary	4096	0	en	4096	0	0.5941	259.56	256	length	2.361111111111111	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.30a	0.30	summary	4096	1	en	4096	0	0.5956	430.34	256	length	4.322033898305085	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.30a	0.30	summary	4096	2	en	4096	0	0.5955	306.10	256	length	2.8333333333333335	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.30a	0.30	summary	4096	3	zh	4096	0	0.5966	312.41	256	length	2.897727272727273	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档由两部分组成：第一部分是一份详尽的 llama.cpp 多 GPU 使用指南，涵盖分割模式（none/layer/
+dconf0.30a	0.30	summary	4096	4	en	4096	0	0.5940	267.87	256	length	2.383177570093458	n/a	0	**Briefing: Understanding Two Open Licenses in Our Document**\n\nThis document con
+dconf0.30a	0.30	summary	4096	5	en	4096	0	0.5942	372.43	256	length	3.75	n/a	0	# FAQ: llama.cpp Docker Images & INI Presets\n\n**1. What are the three main Docke
+dconf0.30a	0.30	summary	4096	6	en	4096	0	0.5964	355.38	256	length	3.445945945945946	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.30a	0.30	summary	4096	7	en	4096	0	0.5965	263.37	256	length	2.4056603773584904	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with PEG Parser Appendix)\n\n
+dconf0.30a	0.30	summary	4096	8	en	4096	0	0.5953	292.86	256	length	2.7717391304347827	n/a	0	# llama.cpp for OpenCL\n\nThis document describes how to build and use the llama.c
+dconf0.30a	0.30	summary	4096	9	zh	4096	0	0.5971	325.91	256	length	3.1097560975609757	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.30b	0.30	chat	16384	0	en	16384	0	2.4196	333.58	256	length	3.269230769230769	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.30b	0.30	chat	16384	1	en	16384	0	2.4212	264.67	256	length	2.4757281553398056	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.30b	0.30	chat	16384	2	en	16384	0	2.4696	336.56	256	length	3.311688311688312	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.30b	0.30	chat	16384	3	zh	16384	0	2.4202	366.32	256	length	3.642857142857143	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.30b	0.30	chat	16384	4	en	16384	0	2.4270	649.41	172	stop	7.434782608695652	correct	0	**Day 1:**\n- Wanda: 1/4 × 18000 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.30b	0.30	chat	16384	5	en	16384	0	2.4282	377.02	256	length	3.8636363636363638	incorrect	0	Answer: 4\n\nThe caterer prepared hot dogs for 36 guests, with half of them gettin
+dconf0.30b	0.30	chat	16384	6	en	16384	0	2.4266	514.28	121	stop	5.454545454545454	correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+dconf0.30b	0.30	chat	16384	7	en	16384	0	2.4165	237.23	256	length	2.1794871794871793	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.30b	0.30	chat	16384	8	en	16384	0	2.4149	303.07	256	length	2.897727272727273	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.30b	0.30	chat	16384	9	zh	16384	0	2.4144	339.87	256	length	3.3552631578947367	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的支持工程师，我的职责是提供精确、实用的技术支持，我的所有回答都基于项目文档和技术资料。\n\n关于
+dconf0.30b	0.30	chat	4096	0	en	4096	0	0.5992	319.99	256	length	3.0357142857142856	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.30b	0.30	chat	4096	1	en	4096	0	0.5971	346.72	256	length	3.3552631578947367	n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal (`7`
+dconf0.30b	0.30	chat	4096	2	en	4096	0	0.5970	367.56	256	length	3.591549295774648	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.30b	0.30	chat	4096	3	zh	4096	0	0.5976	350.83	256	length	3.4	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+dconf0.30b	0.30	chat	4096	4	en	4096	0	0.5964	568.73	82	stop	6.230769230769231	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.30b	0.30	chat	4096	5	en	4096	0	0.5957	463.22	131	stop	4.642857142857143	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.30b	0.30	chat	4096	6	en	4096	0	0.5959	511.80	78	stop	5.5	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.30b	0.30	chat	4096	7	en	4096	0	0.5975	263.60	256	length	2.3394495412844036	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.30b	0.30	chat	4096	8	en	4096	0	0.5961	335.19	256	length	3.2278481012658227	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.30b	0.30	chat	4096	9	zh	4096	0	0.5965	320.78	256	length	3.1481481481481484	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.30b	0.30	code	16384	0	en	16384	0	2.4344	251.68	256	length	2.4056603773584904	n/a	0	## Chosen Feature: `allow_missing` keyword argument\n\n**Justification:** In real-
+dconf0.30b	0.30	code	16384	1	en	16384	0	2.4309	307.50	256	length	2.9651162790697674	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.30b	0.30	code	16384	2	en	16384	0	2.4340	413.98	256	length	4.25	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.30b	0.30	code	16384	3	en	16384	0	2.4330	335.13	256	length	3.1875	n/a	0	```python\n#!/usr/bin/env python3\n"""\ncaldiff — Compare two years' calendars usin
+dconf0.30b	0.30	code	16384	4	en	16384	0	2.4282	384.39	256	length	3.8636363636363638	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.30b	0.30	code	16384	5	en	16384	0	2.4423	377.47	256	length	3.75	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.30b	0.30	code	16384	6	en	16384	0	2.4356	272.93	256	length	2.55	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\n1. **Synchronize the con
+dconf0.30b	0.30	code	16384	7	en	16384	0	2.4401	406.90	256	length	4.0476190476190474	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.30b	0.30	code	16384	8	en	16384	0	2.4373	428.49	256	length	4.473684210526316	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.30b	0.30	code	16384	9	zh	16384	0	2.4413	334.41	256	length	3.311688311688312	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.30b	0.30	code	4096	0	en	4096	0	0.5964	278.58	256	length	2.6288659793814433	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.30b	0.30	code	4096	1	en	4096	0	0.5969	338.26	256	length	3.4	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.30b	0.30	code	4096	2	en	4096	0	0.5967	318.35	256	length	3.0357142857142856	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.30b	0.30	code	4096	3	en	4096	0	0.5965	343.71	256	length	3.3552631578947367	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.30b	0.30	code	4096	4	en	4096	0	0.5961	307.63	256	length	3.0	n/a	0	## Refactored Code\n\nHere is the complete refactored `sched.py` with the `queue`
+dconf0.30b	0.30	code	4096	5	en	4096	0	0.5962	384.51	256	length	3.8059701492537314	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.30b	0.30	code	4096	6	en	4096	0	0.5972	303.08	256	length	2.865168539325843	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.30b	0.30	code	4096	7	en	4096	0	0.5971	390.42	256	length	3.923076923076923	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, no framework, compil
+dconf0.30b	0.30	code	4096	8	en	4096	0	0.5968	320.96	256	length	3.072289156626506	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.30b	0.30	code	4096	9	zh	4096	0	0.5968	318.40	256	length	3.1097560975609757	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    """Return True if the queue i
+dconf0.30b	0.30	reasoning	16384	0	en	16384	0	2.4912	551.97	87	stop	6.142857142857143	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.30b	0.30	reasoning	16384	1	en	16384	0	2.4488	515.36	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.30b	0.30	reasoning	16384	2	en	16384	0	2.4328	583.16	145	stop	6.545454545454546	correct	0	**Method 1:** Dylan invested 2/5 × 1200 = $480. Remaining: 1200 − 480 = $720. Fr
+dconf0.30b	0.30	reasoning	16384	3	en	16384	0	2.4352	462.06	61	stop	5.0	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.30b	0.30	reasoning	16384	4	en	16384	0	2.4344	546.52	114	stop	5.947368421052632	correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+dconf0.30b	0.30	reasoning	16384	5	en	16384	0	2.4355	554.40	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 1 × 2 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.30b	0.30	reasoning	16384	6	en	16384	0	2.4436	443.01	111	stop	4.782608695652174	correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.30b	0.30	reasoning	16384	7	en	16384	0	2.4360	338.00	256	length	3.269230769230769	incorrect	0	Final answer: Jordan\n\n**Derivation of the finishing order:**\n\n1.  **Chain the re
+dconf0.30b	0.30	reasoning	16384	8	zh	16384	0	2.4351	430.78	140	stop	4.483870967741935	correct	0	## 逐步解答\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n5 × 2 = 10 磅/天（每匹马）\n\n**第二
+dconf0.30b	0.30	reasoning	16384	9	en	16384	0	2.4488	408.42	256	length	4.0476190476190474	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.30b	0.30	reasoning	4096	0	en	4096	0	0.5959	616.70	139	stop	6.571428571428571	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.30b	0.30	reasoning	4096	1	en	4096	0	0.5978	344.20	76	stop	3.409090909090909	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books. Each
+dconf0.30b	0.30	reasoning	4096	2	en	4096	0	0.5954	461.93	161	stop	4.848484848484849	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.30b	0.30	reasoning	4096	3	en	4096	0	0.5987	626.96	137	stop	7.157894736842105	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.30b	0.30	reasoning	4096	4	en	4096	0	0.5960	536.25	152	stop	5.8076923076923075	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.30b	0.30	reasoning	4096	5	en	4096	0	0.5957	501.97	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.30b	0.30	reasoning	4096	6	en	4096	0	0.5969	516.74	105	stop	5.473684210526316	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.30b	0.30	reasoning	4096	7	en	4096	0	0.5990	341.51	256	length	3.269230769230769	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.30b	0.30	reasoning	4096	8	zh	4096	0	0.5963	445.89	177	stop	4.512820512820513	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\nTyson 原来每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times
+dconf0.30b	0.30	reasoning	4096	9	en	4096	0	0.5980	450.99	140	stop	4.633333333333334	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.30b	0.30	retrieval	16384	0	en	16384	0	2.4263	310.95	256	length	2.9651162790697674	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.30b	0.30	retrieval	16384	1	en	16384	0	2.4490	271.73	168	stop	2.4925373134328357	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.30b	0.30	retrieval	16384	2	en	16384	0	2.4290	370.50	256	length	3.642857142857143	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.30b	0.30	retrieval	16384	3	en	16384	0	2.4276	304.64	256	length	2.897727272727273	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.30b	0.30	retrieval	16384	4	en	16384	0	2.4202	395.66	256	length	3.984375	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.30b	0.30	retrieval	16384	5	en	16384	0	2.4337	355.97	202	stop	3.526315789473684	correct	0	Answer: 1,090 + 8,230 = 9,320 euros.\n\nSupporting sentences:\n"Procurement note: p
+dconf0.30b	0.30	retrieval	16384	6	zh	16384	0	2.4312	274.26	256	length	2.5757575757575757	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.30b	0.30	retrieval	16384	7	en	16384	0	2.4324	289.23	202	stop	2.7534246575342465	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.30b	0.30	retrieval	16384	8	en	16384	0	2.4465	282.05	207	stop	2.641025641025641	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.30b	0.30	retrieval	16384	9	zh	16384	0	2.4280	288.67	256	length	2.7127659574468086	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.30b	0.30	retrieval	4096	0	en	4096	0	0.5950	304.51	256	length	2.897727272727273	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.30b	0.30	retrieval	4096	1	en	4096	0	0.5953	304.36	217	stop	2.8421052631578947	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.30b	0.30	retrieval	4096	2	en	4096	0	0.5949	377.82	256	length	3.6956521739130435	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.30b	0.30	retrieval	4096	3	en	4096	0	0.5957	305.87	256	length	2.865168539325843	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.30b	0.30	retrieval	4096	4	en	4096	0	0.5962	387.61	256	length	3.8636363636363638	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.30b	0.30	retrieval	4096	5	en	4096	0	0.5959	384.51	256	length	3.8059701492537314	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.30b	0.30	retrieval	4096	6	zh	4096	0	0.5949	258.05	251	stop	2.336448598130841	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.30b	0.30	retrieval	4096	7	en	4096	0	0.5962	301.21	135	stop	2.7346938775510203	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.30b	0.30	retrieval	4096	8	en	4096	0	0.5951	303.24	226	stop	2.8125	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.30b	0.30	retrieval	4096	9	zh	4096	0	0.5972	365.47	256	length	3.591549295774648	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.30b	0.30	summary	16384	0	en	16384	0	2.5830	243.01	256	length	2.236842105263158	n/a	0	## Overview\n\nllama.cpp is a C/C++ project centered around a library called `llam
+dconf0.30b	0.30	summary	16384	1	en	16384	0	2.4454	361.00	256	length	3.591549295774648	n/a	0	I'll produce a detailed hierarchical outline faithfully following the document's
+dconf0.30b	0.30	summary	16384	2	en	16384	0	2.4403	273.85	256	length	2.55	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.30b	0.30	summary	16384	3	zh	16384	0	2.4331	288.52	256	length	2.7419354838709675	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：SY
+dconf0.30b	0.30	summary	16384	4	en	16384	0	2.5626	168.77	256	length	2.2767857142857144	n/a	0	# Briefing: Understanding Open-Source Licenses\n\nThis document contains the full
+dconf0.30b	0.30	summary	16384	5	en	16384	0	2.4298	372.33	256	length	3.75	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.30b	0.30	summary	16384	6	en	16384	0	2.4414	298.76	256	length	2.8333333333333335	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.30b	0.30	summary	16384	7	en	16384	0	2.4330	264.94	256	length	2.4285714285714284	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Development D
+dconf0.30b	0.30	summary	16384	8	en	16384	0	2.4267	272.61	256	length	2.55	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.30b	0.30	summary	16384	9	zh	16384	0	2.4583	314.21	256	length	3.0	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.30b	0.30	summary	4096	0	en	4096	0	0.5943	297.89	256	length	2.7717391304347827	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.30b	0.30	summary	4096	1	en	4096	0	0.5950	339.50	256	length	3.3552631578947367	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.30b	0.30	summary	4096	2	en	4096	0	0.5942	272.15	256	length	2.5247524752475248	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.30b	0.30	summary	4096	3	zh	4096	0	0.5953	307.89	256	length	2.865168539325843	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档由两部分组成：第一部分是一份详尽的 llama.cpp 多 GPU 使用指南，涵盖分割模式（none/layer/
+dconf0.30b	0.30	summary	4096	4	en	4096	0	0.5935	257.75	256	length	2.3181818181818183	n/a	0	**Briefing: Understanding Two Open Licenses in Our Document**\n\nThis document con
+dconf0.30b	0.30	summary	4096	5	en	4096	0	0.5942	361.00	256	length	3.5416666666666665	n/a	0	# FAQ: llama.cpp Docker Images & INI Presets\n\n**1. What are the three main Docke
+dconf0.30b	0.30	summary	4096	6	en	4096	0	0.5973	346.52	256	length	3.3552631578947367	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.30b	0.30	summary	4096	7	en	4096	0	0.5958	278.97	256	length	2.5757575757575757	n/a	0	# Structured Review: "Add a New Model Architecture to `llama.cpp"\n\n## Purpose\n\nT
+dconf0.30b	0.30	summary	4096	8	en	4096	0	0.5950	295.61	256	length	2.802197802197802	n/a	0	# llama.cpp for OpenCL\n\nThis document describes how to build and use the llama.c
+dconf0.30b	0.30	summary	4096	9	zh	4096	0	0.5972	307.64	256	length	3.0	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.35a	0.35	chat	16384	0	en	16384	0	2.4471	350.61	256	length	3.445945945945946	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.35a	0.35	chat	16384	1	en	16384	0	2.4489	275.63	256	length	2.5757575757575757	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.35a	0.35	chat	16384	2	en	16384	0	2.4509	318.07	256	length	3.1097560975609757	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.35a	0.35	chat	16384	3	zh	16384	0	2.4412	379.38	256	length	3.75	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.35a	0.35	chat	16384	4	en	16384	0	2.4505	618.04	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.35a	0.35	chat	16384	5	en	16384	0	2.4486	364.24	256	length	3.642857142857143	incorrect	0	Answer: 4\n\nThe caterer prepared hot dogs for 36 guests, with half of them gettin
+dconf0.35a	0.35	chat	16384	6	en	16384	0	2.4496	453.99	122	stop	4.84	correct	0	Sure! Let's break it down simply:\n\n1. **Find the total heel height for each grou
+dconf0.35a	0.35	chat	16384	7	en	16384	0	2.4400	282.67	256	length	2.65625	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.35a	0.35	chat	16384	8	en	16384	0	2.4395	299.99	256	length	2.865168539325843	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.35a	0.35	chat	16384	9	zh	16384	0	2.4385	317.35	256	length	3.072289156626506	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的支持工程师，我的职责是提供精确、实用的技术支持，我的回答应当保持与项目文档一致的语言风格。\n\n以
+dconf0.35a	0.35	chat	4096	0	en	4096	0	0.6038	355.73	256	length	3.445945945945946	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.35a	0.35	chat	4096	1	en	4096	0	0.6020	309.31	256	length	2.865168539325843	n/a	0	# Python Reference Cheat Sheet\n\n## The "try" Statement\n\n- **Syntax:** `try` / `e
+dconf0.35a	0.35	chat	4096	2	en	4096	0	0.6045	324.18	256	length	3.445945945945946	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.35a	0.35	chat	4096	3	zh	4096	0	0.6063	324.09	256	length	3.1097560975609757	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+dconf0.35a	0.35	chat	4096	4	en	4096	0	0.6012	624.72	81	stop	6.666666666666667	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.35a	0.35	chat	4096	5	en	4096	0	0.6026	409.22	134	stop	4.15625	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.35a	0.35	chat	4096	6	en	4096	0	0.6022	513.61	78	stop	5.5	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.35a	0.35	chat	4096	7	en	4096	0	0.6029	236.32	256	length	2.073170731707317	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.35a	0.35	chat	4096	8	en	4096	0	0.6039	324.17	256	length	3.0357142857142856	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.35a	0.35	chat	4096	9	zh	4096	0	0.6034	318.02	256	length	3.072289156626506	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.35a	0.35	code	16384	0	en	16384	0	2.4571	245.05	256	length	2.3181818181818183	n/a	0	## Chosen Feature: `allow_missing` keyword argument\n\n**Justification:** In real-
+dconf0.35a	0.35	code	16384	1	en	16384	0	2.4534	314.24	256	length	3.0357142857142856	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.35a	0.35	code	16384	2	en	16384	0	2.4579	408.22	256	length	4.180327868852459	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.35a	0.35	code	16384	3	en	16384	0	2.4561	303.05	256	length	2.865168539325843	n/a	0	```python\n#!/usr/bin/env python3\n"""\ncaldiff — Compare two years' calendars usin
+dconf0.35a	0.35	code	16384	4	en	16384	0	2.4533	347.13	256	length	3.5416666666666665	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.35a	0.35	code	16384	5	en	16384	0	2.4613	363.94	256	length	3.591549295774648	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.35a	0.35	code	16384	6	en	16384	0	2.4598	265.85	256	length	2.5	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\n1. **Synchronize the con
+dconf0.35a	0.35	code	16384	7	en	16384	0	2.4620	316.11	256	length	3.0	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.35a	0.35	code	16384	8	en	16384	0	2.4600	373.08	256	length	3.75	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.35a	0.35	code	16384	9	zh	16384	0	2.4656	333.46	256	length	3.2278481012658227	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.35a	0.35	code	4096	0	en	4096	0	0.6019	246.26	256	length	2.256637168141593	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.35a	0.35	code	4096	1	en	4096	0	0.6028	338.18	256	length	3.311688311688312	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.35a	0.35	code	4096	2	en	4096	0	0.6055	275.96	256	length	2.5	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues — rangin
+dconf0.35a	0.35	code	4096	3	en	4096	0	0.6034	349.48	256	length	3.4	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.35a	0.35	code	4096	4	en	4096	0	0.6022	297.75	256	length	2.865168539325843	n/a	0	## Refactored Code\n\n### `sched.py` (changed parts only)\n\n```python\n"""A generall
+dconf0.35a	0.35	code	4096	5	en	4096	0	0.6023	395.47	256	length	3.984375	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.35a	0.35	code	4096	6	en	4096	0	0.6021	312.83	256	length	2.9651162790697674	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class `llama_batch_allo
+dconf0.35a	0.35	code	4096	7	en	4096	0	0.6033	401.78	256	length	3.984375	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, no framework, compil
+dconf0.35a	0.35	code	4096	8	en	4096	0	0.6016	301.56	256	length	2.865168539325843	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.35a	0.35	code	4096	9	zh	4096	0	0.6026	314.18	256	length	3.0357142857142856	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    '''Return True if the queue i
+dconf0.35a	0.35	reasoning	16384	0	en	16384	0	2.4576	550.56	87	stop	6.142857142857143	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.35a	0.35	reasoning	16384	1	en	16384	0	2.4720	514.77	125	stop	5.636363636363637	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.35a	0.35	reasoning	16384	2	en	16384	0	2.4564	518.07	144	stop	5.72	correct	0	**Method 1:** Dylan invested 2/5 × $1200 = $480, leaving $1200 − $480 = $720. Fr
+dconf0.35a	0.35	reasoning	16384	3	en	16384	0	2.4563	445.83	61	stop	4.615384615384615	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.35a	0.35	reasoning	16384	4	en	16384	0	2.4559	539.83	114	stop	5.947368421052632	correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+dconf0.35a	0.35	reasoning	16384	5	en	16384	0	2.4557	645.02	45	stop	7.333333333333333	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.35a	0.35	reasoning	16384	6	en	16384	0	2.4630	471.23	111	stop	5.0	correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.35a	0.35	reasoning	16384	7	en	16384	0	2.4626	392.74	256	length	4.0476190476190474	incorrect	0	Final answer: Jordan\n\n**Reasoning:**\n\nThe only statements that constrain finishi
+dconf0.35a	0.35	reasoning	16384	8	zh	16384	0	2.4574	425.44	167	stop	4.486486486486487	correct	0	## 解题步骤\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n$$5 \\times 2 = 10 \\text{
+dconf0.35a	0.35	reasoning	16384	9	en	16384	0	2.4719	406.13	256	length	4.0476190476190474	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.35a	0.35	reasoning	4096	0	en	4096	0	0.6008	572.70	131	stop	6.5	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.35a	0.35	reasoning	4096	1	en	4096	0	0.6038	426.12	48	stop	4.2727272727272725	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books. Each
+dconf0.35a	0.35	reasoning	4096	2	en	4096	0	0.6019	459.85	200	stop	4.738095238095238	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.35a	0.35	reasoning	4096	3	en	4096	0	0.6056	607.61	137	stop	6.8	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.35a	0.35	reasoning	4096	4	en	4096	0	0.6032	534.46	152	stop	5.8076923076923075	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.35a	0.35	reasoning	4096	5	en	4096	0	0.6017	498.51	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.35a	0.35	reasoning	4096	6	en	4096	0	0.6031	503.01	105	stop	5.473684210526316	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.35a	0.35	reasoning	4096	7	en	4096	0	0.6027	335.37	256	length	3.1481481481481484	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.35a	0.35	reasoning	4096	8	zh	4096	0	0.6024	469.92	171	stop	4.722222222222222	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\n泰森原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times \\fr
+dconf0.35a	0.35	reasoning	4096	9	en	4096	0	0.6018	493.12	143	stop	5.2592592592592595	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.35a	0.35	retrieval	16384	0	en	16384	0	2.4474	313.42	254	stop	2.976470588235294	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.35a	0.35	retrieval	16384	1	en	16384	0	2.4712	284.19	164	stop	2.629032258064516	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.35a	0.35	retrieval	16384	2	en	16384	0	2.4546	354.70	256	length	3.445945945945946	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.35a	0.35	retrieval	16384	3	en	16384	0	2.4509	284.94	256	length	2.7127659574468086	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.35a	0.35	retrieval	16384	4	en	16384	0	2.4438	365.21	256	length	3.6956521739130435	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.35a	0.35	retrieval	16384	5	en	16384	0	2.4524	365.25	256	length	3.591549295774648	correct	0	Answer: 1,090 + 8,230 = 9,320 euros\n\nSupporting sentences:\n"Procurement note: pu
+dconf0.35a	0.35	retrieval	16384	6	zh	16384	0	2.4549	244.35	221	stop	2.2222222222222223	correct	0	## 答案\n\nCorrib河上的人行桥长**267米**，于**2020年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.35a	0.35	retrieval	16384	7	en	16384	0	2.4575	279.13	199	stop	2.675675675675676	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.35a	0.35	retrieval	16384	8	en	16384	0	2.4710	274.08	256	length	2.55	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.35a	0.35	retrieval	16384	9	zh	16384	0	2.4510	314.92	256	length	2.9651162790697674	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n文档中夹带的这条记录原文如下：\n\n> "Procurement note: purchase or
+dconf0.35a	0.35	retrieval	4096	0	en	4096	0	0.6006	327.50	256	length	3.1097560975609757	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.35a	0.35	retrieval	4096	1	en	4096	0	0.6036	282.52	186	stop	2.6056338028169015	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.35a	0.35	retrieval	4096	2	en	4096	0	0.6015	359.38	256	length	3.445945945945946	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.35a	0.35	retrieval	4096	3	en	4096	0	0.6025	296.09	256	length	2.7717391304347827	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.35a	0.35	retrieval	4096	4	en	4096	0	0.6025	385.59	256	length	3.75	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.35a	0.35	retrieval	4096	5	en	4096	0	0.6023	337.17	256	length	3.642857142857143	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.35a	0.35	retrieval	4096	6	zh	4096	0	0.6029	267.01	193	stop	2.430379746835443	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.35a	0.35	retrieval	4096	7	en	4096	0	0.6036	297.53	147	stop	2.6545454545454548	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.35a	0.35	retrieval	4096	8	en	4096	0	0.6029	310.11	223	stop	2.883116883116883	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.35a	0.35	retrieval	4096	9	zh	4096	0	0.6031	305.26	256	length	2.897727272727273	correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+dconf0.35a	0.35	summary	16384	0	en	16384	0	2.4634	278.73	256	length	2.6020408163265305	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.35a	0.35	summary	16384	1	en	16384	0	2.4600	337.67	256	length	3.311688311688312	n/a	0	I'll produce a detailed hierarchical outline faithfully following the document's
+dconf0.35a	0.35	summary	16384	2	en	16384	0	2.4571	255.74	256	length	2.3181818181818183	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.35a	0.35	summary	16384	3	zh	16384	0	2.4508	277.18	256	length	2.6020408163265305	n/a	0	# llama.cpp SYCL 与 CANN 后端文档总结\n\n## 一、主要内容概括\n\n这份文档是 llama.cpp 项目的两个硬件加速后端的官方技术文档：
+dconf0.35a	0.35	summary	16384	4	en	16384	0	2.4731	266.68	256	length	2.451923076923077	n/a	0	# Briefing: Understanding Open-Source Licenses\n\nThis document contains the full
+dconf0.35a	0.35	summary	16384	5	en	16384	0	2.4507	369.81	256	length	3.6956521739130435	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.35a	0.35	summary	16384	6	en	16384	0	2.4615	294.15	256	length	2.7717391304347827	n/a	0	Here are the ten most important facts from the document, ordered by their signif
+dconf0.35a	0.35	summary	16384	7	en	16384	0	2.4544	242.96	256	length	2.1982758620689653	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Documentation
+dconf0.35a	0.35	summary	16384	8	en	16384	0	2.4473	286.87	256	length	2.7419354838709675	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\n### Backend
+dconf0.35a	0.35	summary	16384	9	zh	16384	0	2.4595	293.81	256	length	2.7717391304347827	n/a	0	# Python 语言参考：表达式与字面量 —— 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作
+dconf0.35a	0.35	summary	4096	0	en	4096	0	0.5995	304.12	256	length	2.802197802197802	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.35a	0.35	summary	4096	1	en	4096	0	0.6010	420.63	256	length	4.180327868852459	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.35a	0.35	summary	4096	2	en	4096	0	0.5998	278.48	256	length	2.5247524752475248	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.35a	0.35	summary	4096	3	zh	4096	0	0.6014	286.75	256	length	2.6020408163265305	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的多 GPU 使用指南与 IBM Z（s390x）架构构建指南的合集。前半部分详细介绍
+dconf0.35a	0.35	summary	4096	4	en	4096	0	0.5997	250.73	256	length	2.1982758620689653	n/a	0	**Briefing: Understanding Two Open-Source Licenses**\n\nThis document contains two
+dconf0.35a	0.35	summary	4096	5	en	4096	0	0.6008	401.11	256	length	3.984375	n/a	0	# FAQ: Docker & INI Presets for llama.cpp\n\n**1. What Docker images are available
+dconf0.35a	0.35	summary	4096	6	en	4096	0	0.6018	343.14	256	length	3.311688311688312	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.35a	0.35	summary	4096	7	en	4096	0	0.6028	244.57	256	length	2.217391304347826	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with Appended PEG Parser Se
+dconf0.35a	0.35	summary	4096	8	en	4096	0	0.6020	305.86	256	length	2.8333333333333335	n/a	0	# llama.cpp for OpenCL\n\nThis document describes how to build and use the llama.c
+dconf0.35a	0.35	summary	4096	9	zh	4096	0	0.6027	328.55	256	length	3.1481481481481484	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以
+dconf0.35b	0.35	chat	16384	0	en	16384	0	2.4389	347.95	256	length	3.445945945945946	n/a	0	# Class Definitions + Exceptions: A Complete Example\n\nBelow is a small but compl
+dconf0.35b	0.35	chat	16384	1	en	16384	0	2.4401	260.19	256	length	2.4056603773584904	n/a	0	# Python Data Model Cheat Sheet\n\n## Names & Binding\n- **Names** refer to objects
+dconf0.35b	0.35	chat	16384	2	en	16384	0	2.4423	340.50	256	length	3.3552631578947367	n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+dconf0.35b	0.35	chat	16384	3	zh	16384	0	2.4399	352.49	256	length	3.5416666666666665	n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+dconf0.35b	0.35	chat	16384	4	en	16384	0	2.4460	621.06	172	stop	7.125	correct	0	**Day 1:**\n- Wanda: 18000 × 1/4 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+dconf0.35b	0.35	chat	16384	5	en	16384	0	2.4461	343.86	256	length	3.3552631578947367	incorrect	0	Answer: 12\n\nLet's work through this step by step:\n\n1. **Hot dogs prepared:** The
+dconf0.35b	0.35	chat	16384	6	en	16384	0	2.4457	474.97	121	stop	5.0	correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+dconf0.35b	0.35	chat	16384	7	en	16384	0	2.4378	266.44	256	length	2.451923076923077	n/a	0	Here are the exact steps for Ubuntu 24.04 with an AMD Radeon GPU, using the **HI
+dconf0.35b	0.35	chat	16384	8	en	16384	0	2.4364	288.80	256	length	2.7127659574468086	n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+dconf0.35b	0.35	chat	16384	9	zh	16384	0	2.4345	304.42	256	length	2.9310344827586206	n/a	1	抱歉，我无法用中文回答这个问题。作为 llama.cpp 项目的技术支持工程师，我的职责是提供精确、实用的技术信息，而我的所有回答都是基于项目文档的英文内容。\n
+dconf0.35b	0.35	chat	4096	0	en	4096	0	0.6034	343.50	256	length	3.269230769230769	n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+dconf0.35b	0.35	chat	4096	1	en	4096	0	0.6023	272.44	256	length	2.4757281553398056	n/a	0	# Python Reference Cheat Sheet\n\n## The "try" Statement\n\n- **Syntax:** `try:` → `
+dconf0.35b	0.35	chat	4096	2	en	4096	0	0.6033	351.93	256	length	3.493150684931507	n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+dconf0.35b	0.35	chat	4096	3	zh	4096	0	0.6048	357.49	256	length	3.4	n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 一、运算优先级\n\n二元算术运算遵循传统优先级规则，共有两个优先级层
+dconf0.35b	0.35	chat	4096	4	en	4096	0	0.6010	542.50	82	stop	5.785714285714286	correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+dconf0.35b	0.35	chat	4096	5	en	4096	0	0.6004	369.67	123	stop	3.588235294117647	correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+dconf0.35b	0.35	chat	4096	6	en	4096	0	0.6007	545.57	78	stop	5.923076923076923	correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+dconf0.35b	0.35	chat	4096	7	en	4096	0	0.6016	254.27	256	length	2.217391304347826	n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+dconf0.35b	0.35	chat	4096	8	en	4096	0	0.6039	316.44	256	length	3.0	n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+dconf0.35b	0.35	chat	4096	9	zh	4096	0	0.6033	316.13	256	length	3.0357142857142856	n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+dconf0.35b	0.35	code	16384	0	en	16384	0	2.4518	256.87	256	length	2.451923076923077	n/a	0	## Chosen Feature: `skip_missing` keyword argument\n\nThe most practically useful
+dconf0.35b	0.35	code	16384	1	en	16384	0	2.4462	323.53	256	length	3.1097560975609757	n/a	0	```python\n"""Tests for statistics.median_grouped."""\n\nimport pytest\nfrom statist
+dconf0.35b	0.35	code	16384	2	en	16384	0	2.4515	427.13	256	length	4.396551724137931	n/a	0	# Code Review of `SequenceMatcher.quick_ratio`\n\nHere is the method under review:
+dconf0.35b	0.35	code	16384	3	en	16384	0	3.0175	312.96	256	length	3.0	n/a	0	```python\n#!/usr/bin/env python3\n"""\ncaldiff — Compare two years' calendars and
+dconf0.35b	0.35	code	16384	4	en	16384	0	2.4457	372.76	256	length	3.75	n/a	0	# Refactored `parse_inline_table`\n\n## Complete Refactored Code\n\n```python\ndef pa
+dconf0.35b	0.35	code	16384	5	en	16384	0	2.4586	362.85	256	length	3.591549295774648	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.35b	0.35	code	16384	6	en	16384	0	2.4545	269.73	256	length	2.5	n/a	0	## Step-by-step explanation of `common_sampler_sample`\n\nThe function samples a s
+dconf0.35b	0.35	code	16384	7	en	16384	0	2.4576	321.15	256	length	3.072289156626506	n/a	0	```cpp\n// test_parse_sequence.cpp\n// Build: g++ -std=c++17 -o test_parse_sequenc
+dconf0.35b	0.35	code	16384	8	en	16384	0	2.4515	453.30	256	length	4.811320754716981	n/a	0	```rust\n/// Count the number of zero bits on the right-hand side of `number`,\n//
+dconf0.35b	0.35	code	16384	9	zh	16384	0	2.4585	323.72	256	length	3.1097560975609757	n/a	0	# 修改后的 `field` 函数（含完整类型注解与中文注释）\n\n```python\nfrom typing import Any, Callable, Has
+dconf0.35b	0.35	code	4096	0	en	4096	0	0.6008	257.23	256	length	2.4285714285714284	n/a	0	## Chosen Feature: `normalize_whitespace` parameter\n\nI'll add an optional `norma
+dconf0.35b	0.35	code	4096	1	en	4096	0	0.6020	344.02	256	length	3.3552631578947367	n/a	0	```python\n"""Tests for shlex.shlex.push_source and its interaction with pop_sour
+dconf0.35b	0.35	code	4096	2	en	4096	0	0.6015	282.12	256	length	2.6020408163265305	n/a	0	# Code Review of `iglob`\n\nAfter careful analysis, here are three issues I've ide
+dconf0.35b	0.35	code	4096	3	en	4096	0	0.6031	352.55	256	length	3.445945945945946	n/a	0	# CSV Dialect Sniffer — Command-Line Tool\n\n```python\n#!/usr/bin/env python3\n"""\n
+dconf0.35b	0.35	code	4096	4	en	4096	0	0.6015	310.13	256	length	3.0	n/a	0	## Refactored Code\n\nHere is the complete refactored `sched.py` with the `queue`
+dconf0.35b	0.35	code	4096	5	en	4096	0	0.6023	391.72	256	length	3.923076923076923	n/a	0	```python\n"""\nEnvironmental sensor reading parser, validator, and reporting modu
+dconf0.35b	0.35	code	4096	6	en	4096	0	0.6015	305.30	256	length	2.865168539325843	n/a	0	## Step-by-Step Explanation of `llama_batch_allocr`\n\nThe class serves as a **bat
+dconf0.35b	0.35	code	4096	7	en	4096	0	0.6035	385.70	256	length	3.75	n/a	0	# Test Program for `trim`\n\n```cpp\n// test_trim.cpp — C++17, compile with: g++ -s
+dconf0.35b	0.35	code	4096	8	en	4096	0	0.6024	328.24	256	length	3.269230769230769	n/a	0	```rust\n//! A Rust port of Python's `string.Template` class, supporting `$`-subs
+dconf0.35b	0.35	code	4096	9	zh	4096	0	0.6032	302.81	256	length	2.897727272727273	n/a	0	## 修改后的完整函数\n\n```python\ndef full(self) -> bool:\n    '''Return True if the queue i
+dconf0.35b	0.35	reasoning	16384	0	en	16384	0	2.4519	553.97	87	stop	6.142857142857143	correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+dconf0.35b	0.35	reasoning	16384	1	en	16384	0	2.4651	489.14	125	stop	5.391304347826087	correct	0	Mike has 21 points. Jim has 21 − 3 = 18 points. Tony has 2 × 21 = 42 points.\n\nIn
+dconf0.35b	0.35	reasoning	16384	2	en	16384	0	2.4503	566.47	140	stop	6.043478260869565	correct	0	**Method 1:** Dylan invested 2/5 × 1200 = $480, leaving 1200 − 480 = $720. Franc
+dconf0.35b	0.35	reasoning	16384	3	en	16384	0	2.4544	483.93	61	stop	5.0	correct	0	Let Harald's sales be H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+dconf0.35b	0.35	reasoning	16384	4	en	16384	0	3.3383	548.31	114	stop	5.947368421052632	correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+dconf0.35b	0.35	reasoning	16384	5	en	16384	0	2.4487	567.88	45	stop	6.285714285714286	correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 2 × 1 = 2 hours\nTotal: 1 + 2 + 2 = 5
+dconf0.35b	0.35	reasoning	16384	6	en	16384	0	2.4572	508.37	256	length	5.543478260869565	incorrect	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+dconf0.35b	0.35	reasoning	16384	7	en	16384	0	2.4552	314.06	256	length	3.0357142857142856	incorrect	0	Final answer: Jordan\n\n**Derivation of the finishing order:**\n\n1.  **Chain of pos
+dconf0.35b	0.35	reasoning	16384	8	zh	16384	0	2.4531	482.60	164	stop	5.09375	correct	0	## 解题步骤\n\n**第一步：计算每匹马每天的燕麦消耗量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n$$5 \\times 2 = 10 \\text{
+dconf0.35b	0.35	reasoning	16384	9	en	16384	0	2.4657	416.53	256	length	4.180327868852459	incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 = 6 × 102 = 612\n- 4 × compact scal
+dconf0.35b	0.35	reasoning	4096	0	en	4096	0	0.6267	330.89	139	stop	7.2631578947368425	correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+dconf0.35b	0.35	reasoning	4096	1	en	4096	0	0.6264	353.80	133	stop	3.3846153846153846	incorrect	0	Dolly has 2 books, Pandora has 1 book. Together they have 3 distinct books.\n\nEac
+dconf0.35b	0.35	reasoning	4096	2	en	4096	0	0.6010	463.39	158	stop	4.90625	correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 minutes\n- Polyester: 5 × 22 = 110 min
+dconf0.35b	0.35	reasoning	4096	3	en	4096	0	0.6040	589.32	137	stop	6.476190476190476	correct	0	**Step-by-step:**\n\n- Start: 24 lollipops\n- Eats 2 on the way to school: 24 − 2 =
+dconf0.35b	0.35	reasoning	4096	4	en	4096	0	0.6006	521.21	152	stop	5.8076923076923075	correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+dconf0.35b	0.35	reasoning	4096	5	en	4096	0	0.6010	497.58	74	stop	5.615384615384615	correct	0	Sean has 56 marbles.\n\nCarl has 4 × 56 = 224 marbles.\n\nCal has 2 × 56 = 112 marbl
+dconf0.35b	0.35	reasoning	4096	6	en	4096	0	0.6006	506.05	105	stop	5.473684210526316	incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits. Balance: 209\nAmin
+dconf0.35b	0.35	reasoning	4096	7	en	4096	0	0.6030	327.78	256	length	3.072289156626506	incorrect	0	Final answer: Emery\n\nTo determine the finishing order, we analyze the constraint
+dconf0.35b	0.35	reasoning	4096	8	zh	4096	0	0.6015	447.58	171	stop	4.473684210526316	correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\n泰森原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times \\fr
+dconf0.35b	0.35	reasoning	4096	9	en	4096	0	0.6018	466.42	142	stop	4.7	correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (model 13288) + 5 × 160 = 800 (model 6421
+dconf0.35b	0.35	retrieval	16384	0	en	16384	0	2.4437	284.34	256	length	2.7717391304347827	correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+dconf0.35b	0.35	retrieval	16384	1	en	16384	0	2.4673	277.90	158	stop	2.5737704918032787	correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+dconf0.35b	0.35	retrieval	16384	2	en	16384	0	2.4474	366.28	256	length	3.591549295774648	correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+dconf0.35b	0.35	retrieval	16384	3	en	16384	0	3.1170	285.74	256	length	2.7419354838709675	correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+dconf0.35b	0.35	retrieval	16384	4	en	16384	0	2.4371	369.35	256	length	3.6956521739130435	correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+dconf0.35b	0.35	retrieval	16384	5	en	16384	0	2.4511	318.45	256	length	3.0357142857142856	correct	0	Answer: 1,090 + 8,230 = 9,320 euros\n\nSupporting sentences:\n\n"Procurement note: p
+dconf0.35b	0.35	retrieval	16384	6	zh	16384	0	2.4505	257.31	189	stop	2.3797468354430378	correct	0	## 答案\n\nCorrib河上的人行桥长267米，于2020年重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footbridge ov
+dconf0.35b	0.35	retrieval	16384	7	en	16384	0	2.4501	297.32	171	stop	2.8813559322033897	correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+dconf0.35b	0.35	retrieval	16384	8	en	16384	0	2.4652	275.12	207	stop	2.4819277108433737	correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+dconf0.35b	0.35	retrieval	16384	9	zh	16384	0	2.4437	294.28	256	length	2.7419354838709675	correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n**预算：** 5,050 欧元\n**采购物品：** 39 个储物箱（storage bins）\n
+dconf0.35b	0.35	retrieval	4096	0	en	4096	0	0.6010	334.10	256	length	3.1875	correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+dconf0.35b	0.35	retrieval	4096	1	en	4096	0	0.6007	288.45	146	stop	2.6363636363636362	correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+dconf0.35b	0.35	retrieval	4096	2	en	4096	0	0.6021	362.88	256	length	3.5416666666666665	correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+dconf0.35b	0.35	retrieval	4096	3	en	4096	0	0.6023	302.13	256	length	2.8333333333333335	correct	0	Based on the document provided, here is the answer to your question:\n\nSample bat
+dconf0.35b	0.35	retrieval	4096	4	en	4096	0	0.6030	385.47	256	length	3.75	correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+dconf0.35b	0.35	retrieval	4096	5	en	4096	0	0.6027	383.76	256	length	3.8059701492537314	correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+dconf0.35b	0.35	retrieval	4096	6	zh	4096	0	0.6019	233.73	256	length	2.383177570093458	correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+dconf0.35b	0.35	retrieval	4096	7	en	4096	0	0.6111	271.82	139	stop	2.4642857142857144	correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+dconf0.35b	0.35	retrieval	4096	8	en	4096	0	0.6045	225.67	256	length	3.0	correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+dconf0.35b	0.35	retrieval	4096	9	zh	4096	0	0.7280	322.82	256	length	3.311688311688312	correct	0	## 回答\n\n文档中夹带的简短记录提到：\n\n> "Procurement note: purchase order PO-80975 for 42 safety
+dconf0.35b	0.35	summary	16384	0	en	16384	0	2.4599	257.59	256	length	2.4056603773584904	n/a	0	## Overview\n\nllama.cpp is a C/C++ project whose main product is the `llama` libr
+dconf0.35b	0.35	summary	16384	1	en	16384	0	2.4591	365.89	256	length	3.642857142857143	n/a	0	I'll produce a detailed hierarchical outline faithfully following the document's
+dconf0.35b	0.35	summary	16384	2	en	16384	0	2.4560	256.85	256	length	2.361111111111111	n/a	0	## Executive Summary\n\nThe LLaMA.cpp HTTP Server is a fast, lightweight HTTP serv
+dconf0.35b	0.35	summary	16384	3	zh	16384	0	2.5299	250.60	256	length	2.2972972972972974	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目两个非标准硬件后端的官方技术文档：SYCL 后端（面向 Intel GPU）和 CAN
+dconf0.35b	0.35	summary	16384	4	en	16384	0	2.5235	261.97	256	length	2.451923076923077	n/a	0	# Briefing: Understanding Open-Source Licenses\n\nThis document contains the full
+dconf0.35b	0.35	summary	16384	5	en	16384	0	2.4600	331.28	256	length	3.2278481012658227	n/a	0	# Frequently Asked Questions\n\n**1. What is the OpenVINO backend for llama.cpp, a
+dconf0.35b	0.35	summary	16384	6	en	16384	0	2.4572	321.18	256	length	3.072289156626506	n/a	0	Here are the ten most important facts from the document, each with a supporting
+dconf0.35b	0.35	summary	16384	7	en	16384	0	2.4508	245.02	256	length	2.1982758620689653	n/a	0	# Structured Review of the Auto-Parser Architecture & llama-server Documentation
+dconf0.35b	0.35	summary	16384	8	en	16384	0	2.4467	280.47	256	length	2.6288659793814433	n/a	0	# Section-by-Section Summary\n\n## Hexagon backend developer details\n\nThis top-lev
+dconf0.35b	0.35	summary	16384	9	zh	16384	0	2.5114	295.07	256	length	2.8333333333333335	n/a	0	# Python 语言参考：表达式与字面量 — 学习提纲\n\n## 一、关键概念\n\n### 1. 标识符（Identifiers / Names）\n- 标识符作为
+dconf0.35b	0.35	summary	4096	0	en	4096	0	0.6070	278.21	256	length	2.55	n/a	0	## Overview\n\nSpeculative decoding in llama.cpp accelerates token generation by h
+dconf0.35b	0.35	summary	4096	1	en	4096	0	0.6060	405.68	256	length	4.0476190476190474	n/a	0	# Detailed Hierarchical Outline: Python Language Reference — Compound Statements
+dconf0.35b	0.35	summary	4096	2	en	4096	0	0.6063	287.98	256	length	2.6288659793814433	n/a	0	## Executive Summary\n\nThis document describes the function calling feature added
+dconf0.35b	0.35	summary	4096	3	zh	4096	0	0.6026	281.91	256	length	2.5757575757575757	n/a	0	# 文档总结\n\n## 主要内容概括\n\n这份文档是 llama.cpp 项目的多 GPU 使用指南与 IBM Z（s390x）架构构建指南的合集。前半部分详细介绍
+dconf0.35b	0.35	summary	4096	4	en	4096	0	0.5988	266.77	256	length	2.361111111111111	n/a	0	**Briefing: Understanding Two Open Licenses in Our Document**\n\nThis document con
+dconf0.35b	0.35	summary	4096	5	en	4096	0	0.5998	374.62	256	length	3.6956521739130435	n/a	0	# FAQ: llama.cpp Docker Images & INI Presets\n\n**1. What are the three main Docke
+dconf0.35b	0.35	summary	4096	6	en	4096	0	0.6023	341.53	256	length	3.311688311688312	n/a	0	1. **A Python program is built from code blocks executed in execution frames.**\n
+dconf0.35b	0.35	summary	4096	7	en	4096	0	0.6721	246.82	256	length	2.217391304347826	n/a	0	# Structured Review: llama.cpp Model Addition Guide (with Appended PEG Parser Se
+dconf0.35b	0.35	summary	4096	8	en	4096	0	0.6010	286.07	256	length	2.65625	n/a	0	# llama.cpp for OpenCL\n\nThis top-level document describes the OpenCL backend for
+dconf0.35b	0.35	summary	4096	9	zh	4096	0	0.6024	337.21	256	length	3.2278481012658227	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量可以

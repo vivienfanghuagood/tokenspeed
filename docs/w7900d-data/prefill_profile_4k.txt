@@ -1,0 +1,37 @@
+forwards 1 span_ms 1613.6 busy_ms 1598.8 idle_ms 14.9
+class                                            ms  %span     n  gap_ms
+MoE gate_up (stage1)                         546.87   33.9    40    0.18
+MoE down (stage2)                            412.08   25.5    40    0.21
+QSA attention                                169.73   10.5    10    0.04
+GDN chunked prefill                          105.19    6.5   390    1.76
+hc / hc3                                      95.73    5.9   322    1.65
+dense: GDN in_proj (qkvz+ba)                  87.87    5.4    30    0.18
+dense: out_proj (GDN+QSA)                     42.18    2.6    40    0.25
+MoE combine + route buffer zero               29.37    1.8    81    0.40
+shared expert                                 23.97    1.5   160    0.77
+dense: QSA q/gate/kv proj                     22.11    1.4    10    0.06
+hc / hc3 (combine+norm)                       18.10    1.1    79    0.40
+QSA indexer + KV write                         7.20    0.4    61    0.30
+GDN conv                                       6.75    0.4    31    0.12
+router / top-k                                 6.09    0.4   120    0.60
+PLE / embedding                                5.48    0.3     9    0.88
+drafter ctx prefill (fc + K/V proj)            3.93    0.2    59    0.24
+GDN gated norm                                 3.70    0.2    30    0.11
+QSA q/k norm+rope (prologue)                   3.31    0.2    10    0.04
+MoE act quant (mxfp4)                          3.23    0.2    40    0.20
+QSA output gate                                2.01    0.1    10    0.05
+norms / elementwise / copies                   1.38    0.1   218    4.97
+LM head (last token)                           1.06    0.1    35    0.13
+tail other GEMM                                0.71    0.0     2    0.01
+norms / elementwise                            0.29    0.0     2    0.01
+final hc/norm + head/sampler glue              0.29    0.0    18    0.09
+sampler / spec bookkeeping                     0.06    0.0    14    0.06
+other: _repeat_cols_kernel.kd                  0.05    0.0     1    0.01
+other: _extend_locs_kernel.kd                  0.02    0.0     2    0.13
+other: _prep_tape_kernel.kd                    0.01    0.0     1    0.05
+other: void at::native::(anonymous namespace)::     0.01    0.0     3    0.07
+other: _unpack_packed_groups_kernel.kd         0.01    0.0     3    0.50
+other: compute_position_kernel.kd              0.00    0.0     1    0.08
+other: _decode_tables_kernel.kd                0.00    0.0     1    0.20
+other: _expand_block_table_rows_kernel.kd      0.00    0.0     1    0.10
+unclassified: [('_unpack_packed_groups_kernel.kd', 3), ('_extend_locs_kernel.kd', 2), ('void at::native::(anonymous namespace)::searchsorted_cuda_ke', 2), ('_expand_block_table_rows_kernel.kd', 1), ('void at::native::(anonymous namespace)::indexSelectSmallInde', 1), ('compute_position_kernel.kd', 1), ('_prep_tape_kernel.kd', 1), ('_decode_tables_kernel.kd', 1), ('_repeat_cols_kernel.kd', 1)]

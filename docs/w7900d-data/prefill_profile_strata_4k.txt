@@ -1,0 +1,11 @@
+window 23630.0-24260.0 ms: kernels 4787 span 615.5 ms busy 579.2 ms
+  dense GEMM (Q8_0->fp16 WMMA, incl shared expert)        157.2 ms n=595
+  MoE routed experts (gate_up+down)                       145.1 ms n=156
+  hc (down/upmix/norm-write)                              106.1 ms n=530
+  QSA attention                                            57.9 ms n=20
+  GDN (conv+chunked+out norm)                              50.3 ms n=232
+  MoE route/group/combine (+shared add)                    23.6 ms n=234
+  QSA indexer/KV write/gate/rope                           18.2 ms n=330
+  DFlash2 drafter context (8-row loop)                     17.6 ms n=2560
+  other                                                     3.2 ms n=130
+  other top: [('strata::kernels::(anonymous namespace)::rms_rep_kernel(float const*, f', 1.12), ('strata::kernels::(anonymous namespace)::conv_residual_batch_kernel(flo', 0.73), ('strata::kernels::(anonymous namespace)::gate_kernel(float const*, floa', 0.38), ('strata::kernels::(anonymous namespace)::broadcast_batch_kernel(float c', 0.24), ('strata::prefill::route_hist_kernel(int const*, long, int*, int)', 0.19), ('strata::kernels::(anonymous namespace)::tap_rows_kernel(float const*, ', 0.15)]

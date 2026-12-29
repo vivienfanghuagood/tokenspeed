@@ -1,0 +1,9 @@
+- reasoning answer checks at 16K (diverse set, competitor card, final candidate): 16/20, Strata-rdna3 UD-IQ4_XS 18/20; at 4K 12/20 and 14/20.
+- ledger task (120 items per length): final candidate 81/120 (4K) and 84/120 (16K); upstream 75/120 and 79/120; w57（上一个构建） 65/120 and 59/120.
+- GSM8K-300: tokenspeed 最终候选（本分支） 286/300, decode build 288/300, Strata-rdna3 UD-IQ4_XS 291/300, Strata upstream 293/300, llama.cpp 291/300.
+- full GSM8K, final vs decode build: final lower on 31 problems, higher on 32, sign test p = 1.00; run-by-run against w57: exact McNemar p 0.090 / 0.405 / 0.392.
+- GSM8K-300 field (same harness, tokenspeed 最终候选（本分支）): ours 286/300; below: upstream tokenspeed 283/300; level: vLLM 286/300; above: Carnelian 287/300, Strata-rdna3（社区分支） UD-Q4_K_M 289/300, Strata-rdna3（社区分支） UD-IQ4_XS 291/300, llama.cpp 291/300, SGLang 291/300, Strata upstream 293/300.
+- 8-shot GSM8K, final vs the grid-fix build: McNemar p = 0.37.
+- refused prompts on the diverse set, competitor card (`competitors/divset_arms.tsv`): chat-16K-r9: tokenspeed w57（上一个构建） (2 of 2 runs); tokenspeed 最终候选（本分支） (2 of 2 runs); Strata-rdna3（社区分支），UD-IQ4_XS (2 of 2 runs); Strata-rdna3（字节数最接近的对照），UD-IQ3_XXS (2 of 2 runs); Carnelian, UD-IQ4_XS (2 of 2 runs).
+- refusals on the diverse set (set's detector): final candidate (gate cards) 2/200, final candidate (competitor card) 2/200, w56 = w57 + the dropped alignment (gate cards) 4/200, upstream (competitor card) 0/200.
+- answer checks on the diverse set: final candidate (gate cards) 78/92 (85%), final candidate (competitor card) 78/92 (85%), upstream (competitor card) 82/92 (89%).

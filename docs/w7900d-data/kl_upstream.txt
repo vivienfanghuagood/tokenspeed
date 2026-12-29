@@ -1,0 +1,2 @@
+# kl-ref-2k (forced continuations, prefill path) vs BF16, no drafter; upstream code at the fork base + gfx1100 platform fix, no TSW7 switches (klgate2.sh NOFL=1)
+upstream: positions 2046 KL mean 0.1123 p95 0.3995 p99 1.5581 top1 94.72%

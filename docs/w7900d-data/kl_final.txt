@@ -1,0 +1,2 @@
+# kl-ref-2k (forced continuations, prefill path) vs BF16, no drafter; final candidate (w57 + GPTQ int4 output-side decode copies + deterministic hc3 reduction)
+final candidate: positions 2046 KL mean 0.0950 p95 0.3154 p99 1.4192 top1 95.50%

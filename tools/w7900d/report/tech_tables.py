@@ -57,7 +57,7 @@ ABLATIONS = [
     ("nodconf", "draft-confidence cut and its token-mask paths"),
     (
         "noisa",
-        "dispatch and code residency (AQL acquire drop, self-invalidate, code warm, MALL no-alloc)",
+        "dispatch and code residency (AQL acquire drop, self-invalidate, code warm, no Infinity Cache allocation for weights)",
     ),
     (
         "noattn",
@@ -66,7 +66,7 @@ ABLATIONS = [
     ("nogdn", "Gluon GDN verify (+ conv in the in_proj epilogue)"),
     (
         "nodraft",
-        "draft-side fusions (draft vocab prefix, selector/walk/publish fusions, tap copy)",
+        "draft-side fusions (draft vocab prefix, selector/walk/publish fusions, copy of target hidden states for the drafter)",
     ),
 ]
 n0, p0, a0, b0 = arm("ablation", "base")

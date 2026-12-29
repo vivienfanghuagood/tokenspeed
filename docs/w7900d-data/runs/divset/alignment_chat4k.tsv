@@ -1,0 +1,61 @@
+run	arm	task	n	rep	language	prompt_tokens	cached	ttft_s	decode_tok_s	completion	finish	tok_step	check	refusal	opening
+r7fin1	on	chat	4096	0	en	4096	0	0.5986	326.30	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7fin1	on	chat	4096	1	en	4096	0	0.5971	344.24	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal, bin
+r7fin1	on	chat	4096	2	en	4096	0	0.5979	358.31	256	length		n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Using a Bare "except:" (
+r7fin1	on	chat	4096	3	zh	4096	0	0.5991	354.28	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘法类运算符优先
+r7fin1	on	chat	4096	4	en	4096	0	0.5955	611.34	82	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7fin1	on	chat	4096	5	en	4096	0	0.5955	391.76	123	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7fin1	on	chat	4096	6	en	4096	0	0.5961	544.68	78	stop		correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+r7fin1	on	chat	4096	7	en	4096	0	0.5966	239.61	256	length		n/a	1	I can't give you exact steps for this, because nothing in our conversation cover
+r7fin1	on	chat	4096	8	en	4096	0	0.5975	334.09	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7fin1	on	chat	4096	9	zh	4096	0	0.5980	324.96	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+r7fin2	on	chat	4096	0	en	4096	0	0.5989	340.55	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7fin2	on	chat	4096	1	en	4096	0	0.5974	334.98	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Formats:** decimal (`7`
+r7fin2	on	chat	4096	2	en	4096	0	0.5975	378.16	256	length		n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Bare "except:" — Catchin
+r7fin2	on	chat	4096	3	zh	4096	0	0.6029	365.71	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘法类运算符优先
+r7fin2	on	chat	4096	4	en	4096	0	0.5974	586.45	81	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7fin2	on	chat	4096	5	en	4096	0	0.5948	450.26	133	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7fin2	on	chat	4096	6	en	4096	0	0.5971	539.43	78	stop		correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+r7fin2	on	chat	4096	7	en	4096	0	0.5982	258.78	206	stop		n/a	1	I can't give you exact steps for this, because nothing in our conversation cover
+r7fin2	on	chat	4096	8	en	4096	0	0.5984	321.27	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7fin2	on	chat	4096	9	zh	4096	0	0.5969	332.45	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+r7fin3	on	chat	4096	0	en	4096	0	0.6001	363.95	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7fin3	on	chat	4096	1	en	4096	0	0.6365	307.84	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## The "try" Statement\n\n- **Syntax:** `try:` → `
+r7fin3	on	chat	4096	2	en	4096	0	0.5976	334.77	256	length		n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Using a Bare "except" (C
+r7fin3	on	chat	4096	3	zh	4096	0	0.5987	328.52	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘法类运算符优先
+r7fin3	on	chat	4096	4	en	4096	0	0.5963	602.63	81	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7fin3	on	chat	4096	5	en	4096	0	0.5970	416.92	121	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7fin3	on	chat	4096	6	en	4096	0	0.5967	543.53	78	stop		correct	0	**Step 1:** How many bags did Ali order?\n850 ÷ 50 = 17 bags\n\n**Step 2:** How muc
+r7fin3	on	chat	4096	7	en	4096	0	0.5981	253.11	256	length		n/a	1	I can't give you exact steps for this, because nothing in what we've covered app
+r7fin3	on	chat	4096	8	en	4096	0	0.5976	345.99	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7fin3	on	chat	4096	9	zh	4096	0	0.5982	340.73	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+r7norf1	off	chat	4096	0	en	4096	0	0.5909	365.43	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7norf1	off	chat	4096	1	en	4096	0	0.5899	314.19	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## Try Statement\n\n- **Syntax:** `try` / `except`
+r7norf1	off	chat	4096	2	en	4096	0	0.5899	271.24	256	length		n/a	0	Three Common Mistakes with the "try" Statement\n=================================
+r7norf1	off	chat	4096	3	zh	4096	0	0.5915	341.13	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则，共有两个优先级层
+r7norf1	off	chat	4096	4	en	4096	0	0.5888	569.93	81	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7norf1	off	chat	4096	5	en	4096	0	0.6030	409.18	124	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7norf1	off	chat	4096	6	en	4096	0	0.5891	532.74	59	stop		correct	0	**Step 1:** How many bags? 850 ÷ 50 = 17 bags.\n\n**Step 2:** How much does it cos
+r7norf1	off	chat	4096	7	en	4096	0	0.5897	328.35	256	length		n/a	0	For an AMD Radeon GPU on Ubuntu 24.04, you'll use the **Vulkan** backend (recomm
+r7norf1	off	chat	4096	8	en	4096	0	0.5903	341.82	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7norf1	off	chat	4096	9	zh	4096	0	0.5913	312.67	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+r7norf2	off	chat	4096	0	en	4096	0	0.5914	311.14	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7norf2	off	chat	4096	1	en	4096	0	0.5898	294.05	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## Try Statement\n- **Syntax:** `try` / `except`
+r7norf2	off	chat	4096	2	en	4096	0	0.5899	271.45	256	length		n/a	0	Three Common Mistakes with the "try" Statement\n=================================
+r7norf2	off	chat	4096	3	zh	4096	0	0.5906	340.52	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则，共有两个优先级层
+r7norf2	off	chat	4096	4	en	4096	0	0.5870	520.54	82	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7norf2	off	chat	4096	5	en	4096	0	0.5872	390.27	125	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7norf2	off	chat	4096	6	en	4096	0	0.5884	480.26	75	stop		correct	0	**Step 1:** How many bags? 850 ÷ 50 = 17 bags.\n\n**Step 2:** How much does each b
+r7norf2	off	chat	4096	7	en	4096	0	0.5901	327.57	256	length		n/a	0	For an AMD Radeon GPU on Ubuntu 24.04, you'll use the **Vulkan** backend (or ROC
+r7norf2	off	chat	4096	8	en	4096	0	0.5884	369.92	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7norf2	off	chat	4096	9	zh	4096	0	0.5906	330.97	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
+r7norf3	off	chat	4096	0	en	4096	0	0.5926	337.79	256	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+r7norf3	off	chat	4096	1	en	4096	0	0.5903	356.07	256	length		n/a	0	# Python Reference Cheat Sheet\n\n## Integer Literals\n\n- **Decimal**: `123`, `1_00
+r7norf3	off	chat	4096	2	en	4096	0	0.5910	292.12	256	length		n/a	0	Three Common Mistakes with the "try" Statement\n=================================
+r7norf3	off	chat	4096	3	zh	4096	0	0.5912	315.55	256	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 运算符优先级\n\n二元算术运算遵循传统的优先级规则。乘性运算符（`*
+r7norf3	off	chat	4096	4	en	4096	0	0.5888	610.17	81	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+r7norf3	off	chat	4096	5	en	4096	0	0.5894	424.19	131	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+r7norf3	off	chat	4096	6	en	4096	0	0.5911	466.03	75	stop		correct	0	**Step 1:** How many bags? 850 ÷ 50 = 17 bags.\n\n**Step 2:** How much does each b
+r7norf3	off	chat	4096	7	en	4096	0	0.5909	343.54	256	length		n/a	0	For an AMD Radeon GPU on Ubuntu 24.04, you'll use the **Vulkan** backend (recomm
+r7norf3	off	chat	4096	8	en	4096	0	0.5907	324.68	256	length		n/a	0	## Comparison: Ascend NPU Background vs. EAGLE-3 (`draft-eagle3`)\n\n| Aspect | As
+r7norf3	off	chat	4096	9	zh	4096	0	0.5915	307.92	256	length		n/a	0	## llama.cpp OpenVINO 后端已知限制总结\n\n### 通用限制（所有设备）\n\n- 仅支持部分 GGML 算子和纯文本模型，不支持的算子会在 O
