@@ -48,8 +48,12 @@ _LAST = {}  # the last launched compiled kernels (ISA / register inspection)
 _BV = int(os.environ.get("TSW7_GDN_PF_BV", "32"))
 _SCAN_WARPS = int(os.environ.get("TSW7_GDN_PF_SW", "8"))
 _SCAN_STAGES = int(os.environ.get("TSW7_GDN_PF_SS", "1"))
-_INV = int(os.environ.get("TSW7_GDN_PF_INV", "1"))  # 0: bf16x3 FP32-accurate inverse, 1: FP16 inverse
-_HPP = int(os.environ.get("TSW7_GDN_PF_HPP", "2"))  # value heads a prep program (1 or HV / Hg)
+_INV = int(
+    os.environ.get("TSW7_GDN_PF_INV", "1")
+)  # 0: bf16x3 FP32-accurate inverse, 1: FP16 inverse
+_HPP = int(
+    os.environ.get("TSW7_GDN_PF_HPP", "2")
+)  # value heads a prep program (1 or HV / Hg)
 _PREP64 = int(os.environ.get("TSW7_GDN_PF_P64", "0"))  # 1: the whole-64 prep variant
 _PREP_WARPS = int(os.environ.get("TSW7_GDN_PF_PW", "4"))
 
@@ -77,7 +81,9 @@ def _inv32(A, eye, MODE: tl.constexpr):
     # sub-blocks of every 2b-block (FLA's merge formula, applied to all blocks at once; stable, unlike the Neumann
     # product form, which cancels catastrophically on heads with little decay)
     r = tl.arange(0, 32)
-    x = r[:, None] ^ r[None, :]  # same 2b-block, different b-blocks  <=>  b <= i ^ j < 2b
+    x = (
+        r[:, None] ^ r[None, :]
+    )  # same 2b-block, different b-blocks  <=>  b <= i ^ j < 2b
     T = eye
     for s in tl.static_range(5):
         E = tl.where((x >= (1 << s)) & (x < (2 << s)), A, 0.0)
@@ -107,19 +113,29 @@ def _gate_p(Aqk, gi, gj, DIAG: tl.constexpr):
 
 
 @triton.jit(do_not_specialize=["n_rows"])
-def _gdnpf_l2norm_kernel(q, k, qn, kn, n_rows, sq, sk, Hg: tl.constexpr, K: tl.constexpr, BR: tl.constexpr):
+def _gdnpf_l2norm_kernel(
+    q, k, qn, kn, n_rows, sq, sk, Hg: tl.constexpr, K: tl.constexpr, BR: tl.constexpr
+):
     # rows (token, key head) of q and k -> FLA l2norm_fwd (x / sqrt(sum x^2 + 1e-6), FP32) into [T, Hg, K]
     r = tl.program_id(0).to(tl.int64) * BR + tl.arange(0, BR)
     m = r < n_rows
     t = r // Hg
     h = r % Hg
     c = tl.arange(0, K)
-    x = tl.load(q + (t * sq + h * K)[:, None] + c[None, :], mask=m[:, None], other=0.0).to(tl.float32)
+    x = tl.load(
+        q + (t * sq + h * K)[:, None] + c[None, :], mask=m[:, None], other=0.0
+    ).to(tl.float32)
     x = x / tl.sqrt(tl.sum(x * x, axis=1) + 1e-6)[:, None]
-    tl.store(qn + r[:, None] * K + c[None, :], x.to(qn.dtype.element_ty), mask=m[:, None])
-    x = tl.load(k + (t * sk + h * K)[:, None] + c[None, :], mask=m[:, None], other=0.0).to(tl.float32)
+    tl.store(
+        qn + r[:, None] * K + c[None, :], x.to(qn.dtype.element_ty), mask=m[:, None]
+    )
+    x = tl.load(
+        k + (t * sk + h * K)[:, None] + c[None, :], mask=m[:, None], other=0.0
+    ).to(tl.float32)
     x = x / tl.sqrt(tl.sum(x * x, axis=1) + 1e-6)[:, None]
-    tl.store(kn + r[:, None] * K + c[None, :], x.to(kn.dtype.element_ty), mask=m[:, None])
+    tl.store(
+        kn + r[:, None] * K + c[None, :], x.to(kn.dtype.element_ty), mask=m[:, None]
+    )
 
 
 @triton.jit
@@ -130,16 +146,30 @@ def _cat32(a, b):
 
 @triton.jit(do_not_specialize=["n_hpp"])
 def _gdnpf_prep_kernel(
-    qn, kn, g, beta,
-    Tm, P, gc,
-    cu_seqlens, chunk_indices,
-    sq, sk, n_hpp,
-    HV: tl.constexpr, Hg: tl.constexpr, K: tl.constexpr, INV: tl.constexpr, HPP: tl.constexpr,
+    qn,
+    kn,
+    g,
+    beta,
+    Tm,
+    P,
+    gc,
+    cu_seqlens,
+    chunk_indices,
+    sq,
+    sk,
+    n_hpp,
+    HV: tl.constexpr,
+    Hg: tl.constexpr,
+    K: tl.constexpr,
+    INV: tl.constexpr,
+    HPP: tl.constexpr,
 ):
     # a program per (64-token chunk, key head), both value heads of the key head; the chunk as two 32-row halves
     # (lo, hi).  Writes the gate's in-chunk cumsum gc, T = (I + A)^-1 (FP16) and P = (q k^T) e^(dg) (bf16, causal).
     i_c = tl.program_id(0)
-    i_h0 = tl.program_id(1) * HPP  # first value head of this program (HPP value heads, one key head)
+    i_h0 = (
+        tl.program_id(1) * HPP
+    )  # first value head of this program (HPP value heads, one key head)
     i_hk = i_h0 // (HV // Hg)
     i_n = tl.load(chunk_indices + i_c * 2).to(tl.int64)
     i_t = tl.load(chunk_indices + i_c * 2 + 1).to(tl.int64)
@@ -183,21 +213,37 @@ def _gdnpf_prep_kernel(
     # blocks are dead before the inverses below.)
     for j in tl.range(0, n_hpp, num_stages=1, loop_unroll_factor=1):
         i_h = i_h0 + j
-        gl = tl.cumsum(tl.load(g + rl * HV + i_h, mask=ml, other=0.0).to(tl.float32), axis=0)
-        gh = tl.cumsum(tl.load(g + rh * HV + i_h, mask=mh, other=0.0).to(tl.float32), axis=0)
+        gl = tl.cumsum(
+            tl.load(g + rl * HV + i_h, mask=ml, other=0.0).to(tl.float32), axis=0
+        )
+        gh = tl.cumsum(
+            tl.load(g + rh * HV + i_h, mask=mh, other=0.0).to(tl.float32), axis=0
+        )
         gh = gh + tl.sum(tl.where(r32 == 31, gl, 0.0), axis=0)
         # whole 128-byte rows a store: half-row stores cost a read-modify-write once T / P leave the MALL
         # (prep 0.93 -> 0.52 ms per 8K chunk)
         pr = P + i_h * 64 + tl.arange(0, 64)[None, :]
-        tl.store(pr + rl[:, None] * (HV * 64),
-                 _cat32(_gate_p(Q00, gl, gl, True), tl.zeros([32, 32], dtype=tl.float32)).to(pt), mask=ml[:, None])
-        tl.store(pr + rh[:, None] * (HV * 64),
-                 _cat32(_gate_p(Q10, gh, gl, False), _gate_p(Q11, gh, gh, True)).to(pt), mask=mh[:, None])
+        tl.store(
+            pr + rl[:, None] * (HV * 64),
+            _cat32(_gate_p(Q00, gl, gl, True), tl.zeros([32, 32], dtype=tl.float32)).to(
+                pt
+            ),
+            mask=ml[:, None],
+        )
+        tl.store(
+            pr + rh[:, None] * (HV * 64),
+            _cat32(_gate_p(Q10, gh, gl, False), _gate_p(Q11, gh, gh, True)).to(pt),
+            mask=mh[:, None],
+        )
     for j in tl.range(0, n_hpp, num_stages=1, loop_unroll_factor=1):
         i_h = i_h0 + j
         # the gate's cumsum within the chunk (FP32)
-        gl = tl.cumsum(tl.load(g + rl * HV + i_h, mask=ml, other=0.0).to(tl.float32), axis=0)
-        gh = tl.cumsum(tl.load(g + rh * HV + i_h, mask=mh, other=0.0).to(tl.float32), axis=0)
+        gl = tl.cumsum(
+            tl.load(g + rl * HV + i_h, mask=ml, other=0.0).to(tl.float32), axis=0
+        )
+        gh = tl.cumsum(
+            tl.load(g + rh * HV + i_h, mask=mh, other=0.0).to(tl.float32), axis=0
+        )
         gh = gh + tl.sum(tl.where(r32 == 31, gl, 0.0), axis=0)
         tl.store(gc + rl * HV + i_h, gl, mask=ml)
         tl.store(gc + rh * HV + i_h, gh, mask=mh)
@@ -206,10 +252,16 @@ def _gdnpf_prep_kernel(
         # T = (I + A)^-1, A = beta k k^T e^(dg) strictly lower
         T00 = _inv32(_gate_a(K00, gl, gl, bl, True), eye, INV)
         tr = Tm + i_h * 64 + tl.arange(0, 64)[None, :]
-        tl.store(tr + rl[:, None] * (HV * 64), _cat32(T00, tl.zeros([32, 32], dtype=tl.float32)).to(tt), mask=ml[:, None])
+        tl.store(
+            tr + rl[:, None] * (HV * 64),
+            _cat32(T00, tl.zeros([32, 32], dtype=tl.float32)).to(tt),
+            mask=ml[:, None],
+        )
         T11 = _inv32(_gate_a(K11, gh, gh, bh, True), eye, INV)
         T10 = -_dot32(_dot32(T11, _gate_a(K10, gh, gl, bh, False), INV), T00, INV)
-        tl.store(tr + rh[:, None] * (HV * 64), _cat32(T10, T11).to(tt), mask=mh[:, None])
+        tl.store(
+            tr + rh[:, None] * (HV * 64), _cat32(T10, T11).to(tt), mask=mh[:, None]
+        )
 
 
 @triton.jit
@@ -221,18 +273,31 @@ def _inv64(A, MODE: tl.constexpr):
     T = tl.where(i == j, 1.0, 0.0)
     for s in tl.static_range(6):
         b = 1 << s
-        E = tl.where(((i // (2 * b)) == (j // (2 * b))) & ((i // b) != (j // b)), A, 0.0)
+        E = tl.where(
+            ((i // (2 * b)) == (j // (2 * b))) & ((i // b) != (j // b)), A, 0.0
+        )
         T = T - _dot32(_dot32(T, E, MODE), T, MODE)
     return T
 
 
 @triton.jit
 def _gdnpf_prep64_kernel(
-    qn, kn, g, beta,
-    Tm, P, gc,
-    cu_seqlens, chunk_indices,
-    sq, sk,
-    HV: tl.constexpr, Hg: tl.constexpr, K: tl.constexpr, INV: tl.constexpr, HPP: tl.constexpr,
+    qn,
+    kn,
+    g,
+    beta,
+    Tm,
+    P,
+    gc,
+    cu_seqlens,
+    chunk_indices,
+    sq,
+    sk,
+    HV: tl.constexpr,
+    Hg: tl.constexpr,
+    K: tl.constexpr,
+    INV: tl.constexpr,
+    HPP: tl.constexpr,
 ):
     # as _gdnpf_prep_kernel, on whole 64x64 tiles
     i_c = tl.program_id(0)
@@ -251,8 +316,12 @@ def _gdnpf_prep64_kernel(
     Qk = tl.zeros([64, 64], dtype=tl.float32)
     for kc in tl.range(0, K, 32, loop_unroll_factor=1):
         c = kc + r32
-        kt = tl.load(kn + i_hk * K + c[None, :] + rows[:, None] * sk, mask=rm[:, None], other=0.0)
-        qt = tl.load(qn + i_hk * K + c[None, :] + rows[:, None] * sq, mask=rm[:, None], other=0.0)
+        kt = tl.load(
+            kn + i_hk * K + c[None, :] + rows[:, None] * sk, mask=rm[:, None], other=0.0
+        )
+        qt = tl.load(
+            qn + i_hk * K + c[None, :] + rows[:, None] * sq, mask=rm[:, None], other=0.0
+        )
         ktt = tl.trans(kt)
         Kk = tl.dot(kt, ktt, Kk)
         Qk = tl.dot(qt, ktt, Qk)
@@ -260,7 +329,9 @@ def _gdnpf_prep64_kernel(
     tt = Tm.dtype.element_ty
     for j in tl.range(0, HPP, loop_unroll_factor=1):
         i_h = i_h0 + j
-        gg = tl.cumsum(tl.load(g + rows * HV + i_h, mask=rm, other=0.0).to(tl.float32), axis=0)
+        gg = tl.cumsum(
+            tl.load(g + rows * HV + i_h, mask=rm, other=0.0).to(tl.float32), axis=0
+        )
         tl.store(gc + rows * HV + i_h, gg, mask=rm)
         bb = tl.load(beta + rows * HV + i_h, mask=rm, other=0.0).to(tl.float32)
         d = gg[:, None] - gg[None, :]
@@ -268,29 +339,57 @@ def _gdnpf_prep64_kernel(
         e = tl.exp(tl.where(m, d, 0.0))
         A = tl.where(m & (r[:, None] > r[None, :]), Kk * e, 0.0) * bb[:, None]
         T = _inv64(A, INV)
-        tl.store(Tm + rows[:, None] * (HV * 64) + i_h * 64 + r[None, :], T.to(tt), mask=rm[:, None])
+        tl.store(
+            Tm + rows[:, None] * (HV * 64) + i_h * 64 + r[None, :],
+            T.to(tt),
+            mask=rm[:, None],
+        )
         Pm = tl.where(m & (r[:, None] >= r[None, :]), Qk * e, 0.0)
-        tl.store(P + rows[:, None] * (HV * 64) + i_h * 64 + r[None, :], Pm.to(pt), mask=rm[:, None])
+        tl.store(
+            P + rows[:, None] * (HV * 64) + i_h * 64 + r[None, :],
+            Pm.to(pt),
+            mask=rm[:, None],
+        )
 
 
 @triton.jit
 def _scan_ld(base, rows, rm, stride, col0, NC: tl.constexpr):
     c = col0 + tl.arange(0, NC)
-    return tl.load(base + rows[:, None] * stride + c[None, :], mask=rm[:, None], other=0.0)
+    return tl.load(
+        base + rows[:, None] * stride + c[None, :], mask=rm[:, None], other=0.0
+    )
 
 
 @triton.jit
 def _scan_ldt(base, rows, rm, stride, col0, NC: tl.constexpr):
     c = col0 + tl.arange(0, NC)
-    return tl.load(base + rows[None, :] * stride + c[:, None], mask=rm[None, :], other=0.0)
+    return tl.load(
+        base + rows[None, :] * stride + c[:, None], mask=rm[None, :], other=0.0
+    )
 
 
 @triton.jit
 def _gdnpf_scan_kernel(
-    qn, kn, v, beta, Tm, P, gc, h0, ht, o,
-    cu_seqlens, scale,
-    sq, sk, sv,
-    HV: tl.constexpr, Hg: tl.constexpr, K: tl.constexpr, V: tl.constexpr, BV: tl.constexpr,
+    qn,
+    kn,
+    v,
+    beta,
+    Tm,
+    P,
+    gc,
+    h0,
+    ht,
+    o,
+    cu_seqlens,
+    scale,
+    sq,
+    sk,
+    sv,
+    HV: tl.constexpr,
+    Hg: tl.constexpr,
+    K: tl.constexpr,
+    V: tl.constexpr,
+    BV: tl.constexpr,
     NS: tl.constexpr,
 ):
     # a program per (sequence, value head, BV value columns); the state S[k, v] as four 32-row blocks S0..S3
@@ -325,9 +424,19 @@ def _gdnpf_scan_kernel(
         b_g = tl.load(gc + rows * HV + i_h, mask=rm, other=0.0)
         g_last = tl.load(gc + last * HV + i_h)
         b_b = tl.load(beta + rows * HV + i_h, mask=rm, other=0.0).to(tl.float32)
-        b_v = tl.load(v + rows[:, None] * sv + i_h * V + ov[None, :], mask=rm[:, None], other=0.0)
-        b_t = tl.load(Tm + rows[:, None] * (HV * 64) + i_h * 64 + ot[None, :], mask=rm[:, None], other=0.0)
-        b_p = tl.load(P + rows[:, None] * (HV * 64) + i_h * 64 + ot[None, :], mask=rm[:, None], other=0.0)
+        b_v = tl.load(
+            v + rows[:, None] * sv + i_h * V + ov[None, :], mask=rm[:, None], other=0.0
+        )
+        b_t = tl.load(
+            Tm + rows[:, None] * (HV * 64) + i_h * 64 + ot[None, :],
+            mask=rm[:, None],
+            other=0.0,
+        )
+        b_p = tl.load(
+            P + rows[:, None] * (HV * 64) + i_h * 64 + ot[None, :],
+            mask=rm[:, None],
+            other=0.0,
+        )
         dt = b_p.dtype
 
         S0b = S0.to(dt)
@@ -346,7 +455,11 @@ def _gdnpf_scan_kernel(
         y = (b_b[:, None] * (b_v.to(tl.float32) - eg[:, None] * x)).to(b_t.dtype)
         dd = tl.dot(b_t, y)
         b_o = qs * (eg * scale)[:, None] + tl.dot(b_p, dd.to(dt)) * scale
-        tl.store(o + rows[:, None] * (HV * V) + i_h * V + ov[None, :], b_o.to(o.dtype.element_ty), mask=rm[:, None])
+        tl.store(
+            o + rows[:, None] * (HV * V) + i_h * V + ov[None, :],
+            b_o.to(o.dtype.element_ty),
+            mask=rm[:, None],
+        )
         dg = g_last - b_g
         v_s = (dd * tl.exp(tl.where(dg <= 0, dg, float("-inf")))[:, None]).to(dt)
         egl = tl.exp(g_last)
@@ -362,9 +475,17 @@ def _gdnpf_scan_kernel(
 
 
 def supported(q, k, v, g, beta, initial_state, cu_seqlens, state_checkpoints) -> bool:
-    if state_checkpoints is not None or cu_seqlens is None or not isinstance(initial_state, torch.Tensor):
+    if (
+        state_checkpoints is not None
+        or cu_seqlens is None
+        or not isinstance(initial_state, torch.Tensor)
+    ):
         return False
-    if q.dim() != 4 or q.shape[0] != 1 or q.dtype not in (torch.bfloat16, torch.float16):
+    if (
+        q.dim() != 4
+        or q.shape[0] != 1
+        or q.dtype not in (torch.bfloat16, torch.float16)
+    ):
         return False
     Hg, K = q.shape[-2:]
     HV, V = v.shape[-2:]
@@ -377,7 +498,9 @@ def supported(q, k, v, g, beta, initial_state, cu_seqlens, state_checkpoints) ->
         return False
     if g.shape[-1] != HV or beta.shape[-1] != HV:
         return False
-    return tuple(initial_state.shape[1:]) == (HV, V, K) and initial_state.is_contiguous()
+    return (
+        tuple(initial_state.shape[1:]) == (HV, V, K) and initial_state.is_contiguous()
+    )
 
 
 def gdn_prefill(q, k, v, g, beta, *, scale, initial_state, cu_seqlens, qk_l2norm):
@@ -387,9 +510,13 @@ def gdn_prefill(q, k, v, g, beta, *, scale, initial_state, cu_seqlens, qk_l2norm
     HV, V = v.shape[-2:]
     N = cu_seqlens.numel() - 1
     if not _LAST:
-        print(f"[tsw7_gdnpf] TSW7_GDN_PF fused GDN prefill active (first call T={T} N={N})", file=sys.stderr, flush=True)
+        print(
+            f"[tsw7_gdnpf] TSW7_GDN_PF fused GDN prefill active (first call T={T} N={N})",
+            file=sys.stderr,
+            flush=True,
+        )
     if scale is None:
-        scale = K ** -0.5
+        scale = K**-0.5
     dev = q.device
     chunk_indices = prepare_chunk_indices(cu_seqlens, BT)
     NT = chunk_indices.shape[0]
@@ -398,7 +525,18 @@ def gdn_prefill(q, k, v, g, beta, *, scale, initial_state, cu_seqlens, qk_l2norm
         qn = torch.empty((T, Hg, K), dtype=dt, device=dev)
         kn = torch.empty((T, Hg, K), dtype=dt, device=dev)
         _LAST["l2"] = _gdnpf_l2norm_kernel[(triton.cdiv(T * Hg, 32),)](
-            q, k, qn, kn, T * Hg, q.stride(1), k.stride(1), Hg=Hg, K=K, BR=32, num_warps=4)
+            q,
+            k,
+            qn,
+            kn,
+            T * Hg,
+            q.stride(1),
+            k.stride(1),
+            Hg=Hg,
+            K=K,
+            BR=32,
+            num_warps=4,
+        )
         sqn, skn = Hg * K, Hg * K
     else:
         qn, kn = q, k
@@ -407,14 +545,52 @@ def gdn_prefill(q, k, v, g, beta, *, scale, initial_state, cu_seqlens, qk_l2norm
     P = torch.empty((T, HV, BT), dtype=dt, device=dev)
     gc = torch.empty((T, HV), dtype=torch.float32, device=dev)
     hpp = min(_HPP, HV // Hg)
-    _LAST["prep"] = (_gdnpf_prep64_kernel if _PREP64 else _gdnpf_prep_kernel)[(NT, HV // hpp)](
-        qn, kn, g, beta, Tm, P, gc, cu_seqlens, chunk_indices, sqn, skn, *(() if _PREP64 else (hpp,)),
-        HV=HV, Hg=Hg, K=K, INV=_INV, HPP=hpp, num_warps=_PREP_WARPS,
+    _LAST["prep"] = (_gdnpf_prep64_kernel if _PREP64 else _gdnpf_prep_kernel)[
+        (NT, HV // hpp)
+    ](
+        qn,
+        kn,
+        g,
+        beta,
+        Tm,
+        P,
+        gc,
+        cu_seqlens,
+        chunk_indices,
+        sqn,
+        skn,
+        *(() if _PREP64 else (hpp,)),
+        HV=HV,
+        Hg=Hg,
+        K=K,
+        INV=_INV,
+        HPP=hpp,
+        num_warps=_PREP_WARPS,
     )
     o = torch.empty((1, T, HV, V), dtype=dt, device=dev)
     ht = torch.empty((N, HV, V, K), dtype=torch.float32, device=dev)
     _LAST["scan"] = _gdnpf_scan_kernel[(V // _BV, N * HV)](
-        qn, kn, v, beta, Tm, P, gc, initial_state, ht, o, cu_seqlens, float(scale), sqn, skn, v.stride(1),
-        HV=HV, Hg=Hg, K=K, V=V, BV=_BV, NS=_SCAN_STAGES, num_warps=_SCAN_WARPS,
+        qn,
+        kn,
+        v,
+        beta,
+        Tm,
+        P,
+        gc,
+        initial_state,
+        ht,
+        o,
+        cu_seqlens,
+        float(scale),
+        sqn,
+        skn,
+        v.stride(1),
+        HV=HV,
+        Hg=Hg,
+        K=K,
+        V=V,
+        BV=_BV,
+        NS=_SCAN_STAGES,
+        num_warps=_SCAN_WARPS,
     )
     return o, ht

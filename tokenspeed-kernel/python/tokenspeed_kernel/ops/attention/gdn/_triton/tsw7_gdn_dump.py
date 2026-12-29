@@ -21,15 +21,32 @@
 # TSW7_GDN_DUMP=<dir>: save the gdn_chunk_prefill inputs of layers (call % 30) in {0, 15, 29}
 # for the first TSW7_GDN_DUMP_N (default 9) calls with >= 2048 tokens. Debug only.
 import os
+
 import torch
 
 _DIR = os.environ.get("TSW7_GDN_DUMP", "")
 _N = int(os.environ.get("TSW7_GDN_DUMP_N", "9"))
-_MIN = int(os.environ.get("TSW7_GDN_DUMP_MIN", "0"))  # skip qualifying calls below this index
+_MIN = int(
+    os.environ.get("TSW7_GDN_DUMP_MIN", "0")
+)  # skip qualifying calls below this index
 _state = {"calls": 0, "saved": 0}
 
 
-def dump_inputs(q, k, v, g, beta, scale, initial_state, cu_seqlens, qk_l2norm, state_checkpoints, out=None, final_state=None, tag=None):
+def dump_inputs(
+    q,
+    k,
+    v,
+    g,
+    beta,
+    scale,
+    initial_state,
+    cu_seqlens,
+    qk_l2norm,
+    state_checkpoints,
+    out=None,
+    final_state=None,
+    tag=None,
+):
     if not _DIR or _state["saved"] >= _N or is_capturing():
         return None
     T = q.shape[1]
@@ -51,17 +68,43 @@ def is_capturing():
         return False
 
 
-def save(idx, q, k, v, g, beta, scale, initial_state, cu_seqlens, qk_l2norm, state_checkpoints, out, final_state):
+def save(
+    idx,
+    q,
+    k,
+    v,
+    g,
+    beta,
+    scale,
+    initial_state,
+    cu_seqlens,
+    qk_l2norm,
+    state_checkpoints,
+    out,
+    final_state,
+):
     os.makedirs(_DIR, exist_ok=True)
     T = q.shape[1]
     d = dict(
-        q=q.detach().contiguous().cpu(), k=k.detach().contiguous().cpu(), v=v.detach().contiguous().cpu(),
-        g=g.detach().contiguous().cpu(), beta=beta.detach().contiguous().cpu(),
-        scale=scale, initial_state=initial_state.detach().cpu(), cu_seqlens=cu_seqlens.detach().cpu(),
-        qk_l2norm=qk_l2norm, has_ckpt=state_checkpoints is not None,
-        ckpt_every=(None if state_checkpoints is None else state_checkpoints.every_n_tokens),
-        strides={n: tuple(t.stride()) for n, t in (("q", q), ("k", k), ("v", v), ("g", g), ("beta", beta))},
-        out=out.detach().cpu(), final_state=None if final_state is None else final_state.detach().cpu(),
+        q=q.detach().contiguous().cpu(),
+        k=k.detach().contiguous().cpu(),
+        v=v.detach().contiguous().cpu(),
+        g=g.detach().contiguous().cpu(),
+        beta=beta.detach().contiguous().cpu(),
+        scale=scale,
+        initial_state=initial_state.detach().cpu(),
+        cu_seqlens=cu_seqlens.detach().cpu(),
+        qk_l2norm=qk_l2norm,
+        has_ckpt=state_checkpoints is not None,
+        ckpt_every=(
+            None if state_checkpoints is None else state_checkpoints.every_n_tokens
+        ),
+        strides={
+            n: tuple(t.stride())
+            for n, t in (("q", q), ("k", k), ("v", v), ("g", g), ("beta", beta))
+        },
+        out=out.detach().cpu(),
+        final_state=None if final_state is None else final_state.detach().cpu(),
     )
     torch.save(d, os.path.join(_DIR, f"call{idx:04d}_T{T}.pt"))
     _state["saved"] += 1

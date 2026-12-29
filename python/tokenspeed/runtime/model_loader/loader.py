@@ -1316,6 +1316,15 @@ def _tsw7_attach_w8(model, group):
         r"(embed|experts|visual|\.mlp\.gate\.weight$|shared_expert_gate|norm|mtp)"
     )
     total, count = 0, 0
+    _tag = f"m{globals().setdefault('_TSW7_ATTACH_N', [0])[0]}:"
+    globals()["_TSW7_ATTACH_N"][0] += 1
+    _gptq = None
+    if os.environ.get("TSW7_W4_GPTQ"):
+        _gptq = torch.load(os.environ["TSW7_W4_GPTQ"], map_location="cpu")
+        logger.warning(
+            f"TSW7_W4_GPTQ: {len(_gptq)} precomputed int4 copies from {os.environ['TSW7_W4_GPTQ']}"
+        )
+    _gptq_used = 0
     for name, p in model.named_parameters():
         if (
             p.dim() != 2
@@ -1329,8 +1338,10 @@ def _tsw7_attach_w8(model, group):
             continue
         q, sc = _q(p.data.contiguous(), group)
         p._tsw7_w8 = (q, sc, group)
+        p._tsw7_name = _tag + name
         if (
             os.environ.get("TSW7_DENSE_W4") == "1"
+            and not _re.search(os.environ.get("TSW7_W4_SKIP") or "^$", name)
             and (
                 "lm_head" not in name
                 or os.environ.get("TSW7_W4_LMHEAD") in ("1", "draft")
@@ -1341,7 +1352,20 @@ def _tsw7_attach_w8(model, group):
                 quantize4 as _q4,
             )
 
-            p._tsw7_w4 = _q4(p.data.contiguous())
+            if _gptq is not None and (_tag + name) in _gptq:
+                _pk, _sc = _gptq[_tag + name]
+                assert _pk.shape == (p.shape[0], p.shape[1] // 2), (
+                    name,
+                    _pk.shape,
+                    p.shape,
+                )
+                p._tsw7_w4 = (
+                    _pk.to(p.device).contiguous(),
+                    _sc.to(p.device).contiguous(),
+                )
+                _gptq_used += 1
+            else:
+                p._tsw7_w4 = _q4(p.data.contiguous())
             if os.environ.get("TSW7_W4V") == "1":
                 # EXPERIMENT: VOPD bf16-activation W4 kernel for M=8 verify on the shapes where it wins.
                 from tokenspeed_kernel_amd.ops.gfx120x.gemm.w4v_decode import (
@@ -1386,6 +1410,8 @@ def _tsw7_attach_w8(model, group):
             globals()["_TSW7_W4_BYTES"] = total4
         total += q.numel() + sc.numel() * 2
         count += 1
+    if _gptq is not None:
+        logger.warning(f"TSW7_W4_GPTQ: used {_gptq_used} for {_tag}")
     logger.warning(
         f"TSW7_DENSE_W8={group}: {count} weights, {total / 2**30:.3f} GiB INT8 copies; W4 copies {globals().get('_TSW7_W4_BYTES', 0) / 2**30:.3f} GiB total"
     )

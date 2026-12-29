@@ -105,7 +105,9 @@ def _pf_union_kernel(
             word |= tl.where((bins == comp) & suf, 1 << (QT + j), 0)
         nz = word != 0
         idx = total + tl.cumsum(nz.to(tl.int32), axis=0) - 1
-        page = tl.load(page_table + req * stride_pt + (bins * RATIO) // PAGE_SIZE, mask=nz, other=0).to(tl.int64)
+        page = tl.load(
+            page_table + req * stride_pt + (bins * RATIO) // PAGE_SIZE, mask=nz, other=0
+        ).to(tl.int64)
         slot = tl.where(page > 0, page * PAGE_SIZE + (bins * RATIO) % PAGE_SIZE, -1)
         tl.store(upk + base + idx, (bins << (2 * QT)) | word, mask=nz)
         tl.store(uslot + base + idx, slot.to(tl.int32), mask=nz)
@@ -235,7 +237,9 @@ def _pf_attn3_kernel(
         word = pk & ((1 << WB) - 1)
         t = (pk >> WB) * RATIO + ti
         scores = tl.sum(tl.dot(q3, k3), axis=0) * scale_log2
-        sel = (word[None, :] >> j[:, None]) | ((word[None, :] >> (QT + j[:, None])) & suffix_ok[None, :])
+        sel = (word[None, :] >> j[:, None]) | (
+            (word[None, :] >> (QT + j[:, None])) & suffix_ok[None, :]
+        )
         member = ((sel & 1) != 0) & (t[None, :] <= pos[:, None]) & (sb >= 0)[None, :]
         scores = tl.where(member, scores, float("-inf"))
         m_new = tl.maximum(m_i, tl.max(scores, axis=1))
@@ -281,8 +285,20 @@ _LAST: dict = {}
 
 
 def tsw7_pf_union(
-    selected_blocks, complete_blocks, positions, request_indices, page_table, row0, nrows, ntiles, *,
-    qt, topk_blocks, nblk, ratio, page_size,
+    selected_blocks,
+    complete_blocks,
+    positions,
+    request_indices,
+    page_table,
+    row0,
+    nrows,
+    ntiles,
+    *,
+    qt,
+    topk_blocks,
+    nblk,
+    ratio,
+    page_size,
 ):
     """Per tile: packed union entries (block << 2qt | membership word), first-token slots and the union size."""
     dev = selected_blocks.device
@@ -358,8 +374,19 @@ def tsw7_pf_attention(
         return None  # packed union entries would overflow int32
     row0, nrows, ntiles = _tiles(offsets, qt, q.device)
     upk, uslot, ucnt = tsw7_pf_union(
-        selected_blocks, complete_blocks, positions, request_indices, page_table, row0, nrows, ntiles,
-        qt=qt, topk_blocks=topk_blocks, nblk=nblk, ratio=ratio, page_size=page_size,
+        selected_blocks,
+        complete_blocks,
+        positions,
+        request_indices,
+        page_table,
+        row0,
+        nrows,
+        ntiles,
+        qt=qt,
+        topk_blocks=topk_blocks,
+        nblk=nblk,
+        ratio=ratio,
+        page_size=page_size,
     )
     if out is None:
         out = q.new_empty((rows, num_heads, value_dim))
@@ -425,7 +452,9 @@ def _dump(prefix, q, k_cache, v_cache, topk_indices, selection, layout, meta, le
     npages = triton.cdiv(max_seq, ps)
     pt = layout.full_page_table[reqs, :npages].to(torch.int64)
     pages = torch.unique(pt[pt > 0])
-    sl = (pages[:, None] * ps + torch.arange(ps, device=pages.device)[None, :]).reshape(-1)
+    sl = (pages[:, None] * ps + torch.arange(ps, device=pages.device)[None, :]).reshape(
+        -1
+    )
     torch.save(
         {
             "q": q.detach().clone(),
@@ -483,7 +512,8 @@ def maybe_prefill(
         and q.shape[-1] == v_cache.shape[-1]
         and triton.next_power_of_2(q.shape[-1]) == q.shape[-1]
         and q.shape[1] % k_cache.shape[1] == 0
-        and triton.next_power_of_2(q.shape[1] // k_cache.shape[1]) == q.shape[1] // k_cache.shape[1]
+        and triton.next_power_of_2(q.shape[1] // k_cache.shape[1])
+        == q.shape[1] // k_cache.shape[1]
         and q.shape[-1] % 64 == 0
         and q.stride(-1) == 1
         and k_cache.stride(-1) == 1
@@ -499,7 +529,10 @@ def maybe_prefill(
     else:
         token_topk = topk_indices.shape[1] - selection.block_size + 1
     blocks = selection.selected_blocks[:rows]
-    if token_topk % selection.block_size or blocks.shape[1] * selection.block_size < token_topk:
+    if (
+        token_topk % selection.block_size
+        or blocks.shape[1] * selection.block_size < token_topk
+    ):
         return None
     return tsw7_pf_attention(
         q,

@@ -230,6 +230,35 @@ _KERNELS_WITH_PDL: frozenset[str] = frozenset(
 )
 
 
+# TSW7_CALIB_DIR (GPTQ calibration, test builds only): X^T X of the prefill inputs per named dense weight.
+_TSW7_CALIB_DIR = os.environ.get("TSW7_CALIB_DIR")
+_TSW7_CALIB = {"H": {}, "n": {}, "calls": 0}
+
+
+def _tsw7_calib_add(B, A):
+    import re as _re
+
+    name = getattr(B, "_tsw7_name", None)
+    if name is None or not _re.search(os.environ.get("TSW7_CALIB_RE", "."), name):
+        return
+    x = A.float()
+    h = _TSW7_CALIB["H"].get(name)
+    if h is None:
+        h = _TSW7_CALIB["H"][name] = torch.zeros(
+            x.shape[1], x.shape[1], device=x.device
+        )
+    h.addmm_(x.t(), x)
+    _TSW7_CALIB["n"][name] = _TSW7_CALIB["n"].get(name, 0) + x.shape[0]
+    _TSW7_CALIB["calls"] += 1
+    if _TSW7_CALIB["calls"] % 64 == 0 and os.path.exists(f"{_TSW7_CALIB_DIR}/dump"):
+        torch.save(
+            {k: (v.cpu(), _TSW7_CALIB["n"][k]) for k, v in _TSW7_CALIB["H"].items()},
+            f"{_TSW7_CALIB_DIR}/H.pt",
+        )
+        os.remove(f"{_TSW7_CALIB_DIR}/dump")
+        open(f"{_TSW7_CALIB_DIR}/dumped", "w").write(str(_TSW7_CALIB["n"]))
+
+
 def _as_2d_tensor_scale(scale: torch.Tensor | None) -> torch.Tensor | None:
     """A single-element scale of rank < 2 as its ``[1, 1]`` view."""
     if scale is not None and scale.dim() < 2 and scale.numel() == 1:
@@ -1024,6 +1053,8 @@ def mm(
             preshuffled configs for; other kernels ignore it.
     """
     _w8 = getattr(B, "_tsw7_w8", None)
+    if _TSW7_CALIB_DIR and _w8 is not None and A.dim() == 2 and A.shape[0] > 16:
+        _tsw7_calib_add(B, A)
     if os.environ.get("TSW7_GEMM_LOG") and A.dim() == 2 and A.shape[0] <= 16:
         import sys as _sys
 

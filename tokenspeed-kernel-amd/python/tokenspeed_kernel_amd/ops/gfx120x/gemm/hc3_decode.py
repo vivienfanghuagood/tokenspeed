@@ -500,6 +500,66 @@ def _hc3_route(
 
 
 @gluon.jit
+def _det_reduce(
+    PACC,
+    SS,
+    DPART,
+    DCNT,
+    ap1,
+    apm,
+    apn,
+    anb,
+    sa_,
+    akq,
+    dgrp,
+    DSSOFF,
+    T,
+    NP: gl.constexpr,
+    HC: gl.constexpr,
+    MP: gl.constexpr,
+    RB: gl.constexpr,
+    NQ: gl.constexpr,
+    PLA: gl.constexpr,
+):
+    # TSW7_HC3_DET: store this CTA's projection partials [MP, RB] (PLA: one per thread) at DPART[dgrp, akq]; once every
+    # wave's stores (these and the SS partials) are in L2 (vscnt 0), count the CTA on DCNT[dgrp * 32] (own 128-byte
+    # line, never reset: every launch adds NQ). The NQ-th arriver invalidates L0/GL1 and sums the NQ partials in
+    # chunk order 0..NQ-1 (plain fp32 adds, the same order in every launch) into PACC, and for row block 0 also SS.
+    # Rows past T and projection rows past NP are stored to the scratch (finite: clamped inputs) but not to PACC.
+    ZL1: gl.constexpr = gl.BlockedLayout([1], [32], [gl.num_warps()], [0])
+    rr = gl.arange(0, RB, gl.SliceLayout(0, PLA))
+    loc = apm[:, None] * RB + rr[None, :]
+    gbase = dgrp * (NQ * MP * RB)
+    gl.store(DPART + gbase + akq * (MP * RB) + loc, ap1)
+    _bar_st(gl.zeros([1], gl.int32, ZL1))
+    old = gl.atomic_add(DCNT + dgrp * 32, 1, sem="relaxed", scope="gpu")
+    gl.static_assert(
+        (NQ & (NQ - 1)) == 0
+    )  # the counter wraps at 2^32: a multiple of NQ
+    if (old & (NQ - 1)) == NQ - 1:
+        _inv_l01(gl.zeros([1], gl.int32, ZL1))
+        tot = gl.load(DPART + gbase + loc)
+        for q in gl.static_range(1, NQ):
+            tot += gl.load(DPART + gbase + q * (MP * RB) + loc)
+        gl.store(
+            PACC + (apm[:, None] * HC + sa_) * NP + apn[None, :],
+            tot,
+            mask=(apm[:, None] < T) & (apn[None, :] < NP),
+        )
+        if anb == 0:
+            sqn = rr[None, :] + apm[:, None] * 0
+            sso = DSSOFF + sa_ * (NQ * MP) + apm[:, None] + sqn * 0
+            sst = gl.load(DPART + sso, mask=sqn == 0, other=0.0)
+            for q in gl.static_range(1, NQ):
+                sst += gl.load(DPART + sso + q * MP, mask=sqn == 0, other=0.0)
+            gl.store(
+                SS + apm[:, None] * HC + sa_ + sqn * 0,
+                sst,
+                mask=(apm[:, None] < T) & (sqn == 0),
+            )
+
+
+@gluon.jit
 def _prologue(
     TMK,
     HAS_TMK: gl.constexpr,
@@ -603,6 +663,9 @@ def hc3_kernel(
     RK32: gl.constexpr = True,
     XA: gl.constexpr = 0,
     V: gl.constexpr = 0,
+    DET: gl.constexpr = False,
+    DPART=None,
+    DCNT=None,
 ):
     # V (hc3a variant bits; hc3() default 1061 = 1 + 4 + 32 + 1024):
     #   1    native exec-masked no-return f32 atomics for PACC and SS (gl.atomic_add on fp32 is a load + cmpswap loop
@@ -619,6 +682,9 @@ def hc3_kernel(
     #   512  one 1024-wide K chunk per CTA (136 CTAs, all resident at once); slower
     #   1024 phase-B weights loaded after the phase-B PACC loads (needs 32; excludes 16/64)
     #   2048 CTAs without a tile prefetch a slice of the phase-B weights into L2 before exiting (not with RT)
+    # DET (TSW7_HC3_DET=1, needs V & 1, not V & 512): deterministic phase A. Instead of float atomics into PACC/SS
+    # (whose order varies run to run), every CTA stores its partials to the scratch DPART; the last of the H // CK
+    # CTAs that share a (stream, row block) to count itself on DCNT sums them in chunk order and stores PACC/SS.
     # One launch: phase A (combine + split-K projection partials, atomics into PACC/SS of this call's buffer; zero the
     # other parity's buffer ZBUF), grid barrier, phase B (hc_mix tile pid with P = bf16(sum_s rs_s PACC_s) and
     # normalized recomputed from COMB). B's up weights are loaded before phase A so their DRAM latency overlaps it.
@@ -686,6 +752,16 @@ def hc3_kernel(
     anb = pid // NKC
     sa_ = akc // (H // CK)
     ah0 = (akc % (H // CK)) * CK
+    if DET:
+        gl.static_assert((V & 512) == 0)
+        gl.static_assert((V & 1) != 0)
+        NQ: gl.constexpr = H // CK  # K chunks per stream = partials per PACC/SS value
+        akq = akc % NQ
+        NRB = nprog // NKC  # projection row blocks
+        dgrp = (
+            sa_ * NRB + anb
+        )  # (stream, row block): the NQ CTAs that add into the same PACC values
+        DSSOFF = HC * NRB * NQ * MP * RB  # the SS partials follow the PACC partials
     # ---- weights first (DRAM latency): rows anb*RB + [0, RB), KA awords akc*CK/4 + [0, CK/4)
     LA: gl.constexpr = gl.BlockedLayout(
         [MP, RA, 1, 8], [1, RLA, GA, 1], [1, NWA, 1, 1], [3, 2, 1, 0]
@@ -812,7 +888,23 @@ def hc3_kernel(
     if anb == 0:
         gl.store(COMB + atm[:, None, None, None] * KA + sa_ * H + acol, ac, mask=armask)
         asq = gl.sum(gl.sum(gl.sum(acf * acf, 3), 2), 1)  # [MP]
-        if (V & 1) != 0:
+        if DET:
+            # Partial sum of squares of this K chunk into the scratch (row-major [HC, NQ, MP] after the PACC partials).
+            sqm = gl.arange(0, MP, gl.SliceLayout(1, PLA))
+            sqn = gl.arange(0, RB, gl.SliceLayout(0, PLA))
+            asq2 = gl.convert_layout(asq, gl.SliceLayout(1, PLA))[:, None] + gl.zeros(
+                [MP, RB], gl.float32, PLA
+            )
+            gl.store(
+                DPART
+                + DSSOFF
+                + (sa_ * NQ + akq) * MP
+                + sqm[:, None]
+                + sqn[None, :] * 0,
+                asq2,
+                mask=(sqm[:, None] >= 0) & (sqn[None, :] == 0),
+            )
+        elif (V & 1) != 0:
             # One lane per row adds (PLA covers the CTA's threads exactly once).
             sqm = gl.arange(0, MP, gl.SliceLayout(1, PLA))
             sqn = gl.arange(0, RB, gl.SliceLayout(0, PLA))
@@ -921,6 +1013,28 @@ def hc3_kernel(
         apn = anb * RB + gl.arange(0, RB, gl.SliceLayout(0, PLA))
         if (XA & 4) != 0:
             pass
+        elif DET:
+            _det_reduce(
+                PACC,
+                SS,
+                DPART,
+                DCNT,
+                ap1,
+                apm,
+                apn,
+                anb,
+                sa_,
+                akq,
+                dgrp,
+                DSSOFF,
+                T,
+                NP,
+                HC,
+                MP,
+                RB,
+                NQ,
+                PLA,
+            )
         elif (V & 1) != 0:
             _fadd_x(
                 PACC + (apm[:, None] * HC + sa_) * NP + apn[None, :],
@@ -1565,6 +1679,28 @@ _PAR = [0]
 # Default 1061 = 1 + 4 + 32 + 1024 (see hc3_kernel V); 0 = the src-w33 kernel.
 _V = int(os.environ.get("TSW7_HC3A_V", "1061"))
 _NOGUARD = os.environ.get("TSW7_HC3A_NOGUARD") == "1"  # experiments only
+# TSW7_HC3_DET=1: deterministic phase-A reduction (hc3_kernel DET): partials to a scratch buffer, summed in a fixed
+# order by the last CTA of each group, instead of float atomics. Off: the atomic form (bitwise as before).
+_DET = os.environ.get("TSW7_HC3_DET") == "1"
+_DBUF = {}
+
+
+def _det_bufs(device, hc, np_, ck, rb, hidden):
+    # Scratch partials (PACC [HC, NRB, NQ, 8, RB] then SS [HC, NQ, 8], fp32) and the per-group arrival counters (one
+    # 128-byte line each, zero once, never reset). Plain stores fill the partials every launch: no zeroing needed.
+    key = (str(device), hc, np_, ck, rb, hidden)
+    b = _DBUF.get(key)
+    if b is None:
+        nq, nrb = hidden // ck, triton.cdiv(np_, rb)
+        b = _DBUF[key] = (
+            torch.zeros(
+                (hc * nrb * nq * 8 * rb + hc * nq * 8,),
+                dtype=torch.float32,
+                device=device,
+            ),
+            torch.zeros((hc * nrb * 32,), dtype=torch.int32, device=device),
+        )
+    return b
 
 
 def hc3_reset_parity():
@@ -1617,6 +1753,7 @@ def hc3(
     route=None,
     xa=0,
     v=None,
+    det=None,
 ):
     """Fused combine + projection + mix. Returns (mixed [T, hidden], combined [T, hc*hidden], inject [T, hc]).
     Buffer parity alternates per call; both parity buffers must be zero at the start of a call sequence.
@@ -1643,6 +1780,15 @@ def hc3(
     if v & 512:
         # one 1024-wide K chunk x 16 projection rows per CTA (136 CTAs for the production shapes)
         ck, rb = 1024, 16
+    det = _DET if det is None else bool(det)
+    if det:
+        assert (
+            (v & 1) and not (v & 512) and not (xa & 4)
+        ), f"TSW7_HC3_DET needs V & 1 without V & 512 (V={v}, XA={xa})"
+        dpart, dcnt = _det_bufs(residual.device, hc, np_, ck, rb, hidden)
+        detkw = dict(DET=True, DPART=dpart, DCNT=dcnt)
+    else:
+        detkw = {}
     buf, sync, n = _bufs(residual.device, hc, np_, v & 4)
     par = _PAR[0] if parity is None else parity
     _PAR[0] ^= 1
@@ -1726,11 +1872,12 @@ def hc3(
             hc,
             xa,
             v,
+            det,
         )
         ok = _GSOK.get(key)
         if ok is None:
             kc = hc3_kernel.warmup(
-                *args, gs, grid=(nprog,), num_warps=_WN, XA=xa, V=v, **_MODE
+                *args, gs, grid=(nprog,), num_warps=_WN, XA=xa, V=v, **detkw, **_MODE
             )
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
@@ -1757,11 +1904,21 @@ def hc3(
             hc,
             xa,
             v,
+            det,
         )
         ok = _GSOK.get(key)
         if ok is None:
             kc = hc3_kernel.warmup(
-                *args, gs, tm, True, grid=(nprog,), num_warps=_WN, XA=xa, V=v, **_MODE
+                *args,
+                gs,
+                tm,
+                True,
+                grid=(nprog,),
+                num_warps=_WN,
+                XA=xa,
+                V=v,
+                **detkw,
+                **_MODE,
             )
             kc._init_handles()
             ok = _GSOK[key] = kc.n_regs <= 240 and not kc.n_spills
@@ -1796,6 +1953,7 @@ def hc3(
         hc,
         xa,
         v,
+        det,
         nprog,
     )
     if out2 is not None:
@@ -1811,6 +1969,7 @@ def hc3(
             num_warps=_WN,
             XA=xa,
             V=v,
+            **detkw,
             **_MODE,
         )
     else:
@@ -1823,6 +1982,7 @@ def hc3(
             num_warps=_WN,
             XA=xa,
             V=v,
+            **detkw,
             **_MODE,
         )
     req = _required_ctas(nprog, ntl, gs)
@@ -1834,10 +1994,18 @@ def hc3(
         )
     if route is not None:
         assert out2 is None
-        routed = _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v)
+        routed = _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v, detkw)
         if routed is None:
             hc3.last = hc3_kernel[(nprog,)](
-                *args, gs, tm, tm is not None, num_warps=_WN, XA=xa, V=v, **_MODE
+                *args,
+                gs,
+                tm,
+                tm is not None,
+                num_warps=_WN,
+                XA=xa,
+                V=v,
+                **detkw,
+                **_MODE,
             )
         return mixed, comb, inj, routed
     if out2 is not None:
@@ -1856,6 +2024,7 @@ def hc3(
             hc,
             xa,
             v,
+            det,
         )
         ok = _GSOK.get(key)
         if ok is None:
@@ -1871,6 +2040,7 @@ def hc3(
                 num_warps=_WN,
                 XA=xa,
                 V=v,
+                **detkw,
                 **_MODE,
             )
             kc._init_handles()
@@ -1891,12 +2061,13 @@ def hc3(
                 num_warps=_WN,
                 XA=xa,
                 V=v,
+                **detkw,
                 **_MODE,
             )
             hc3.last = k
             return mixed, comb, inj, True
     k = hc3_kernel[(nprog,)](
-        *args, gs, tm, tm is not None, num_warps=_WN, XA=xa, V=v, **_MODE
+        *args, gs, tm, tm is not None, num_warps=_WN, XA=xa, V=v, **detkw, **_MODE
     )
     hc3.last = k
     if out2 is not None:
@@ -1907,7 +2078,7 @@ def hc3(
 _RCNT = {}
 
 
-def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v):
+def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v, detkw):
     # TSW7_HC3_ROUTE: launch hc3 with the router phase (see _hc3_route); None if it does not apply here.
     w, topk, renormalize, scale = route
     t = mixed.shape[0]
@@ -1978,6 +2149,7 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v):
         bool(renormalize),
         float(scale),
         v,
+        bool(detkw),
     )
     ok = _GSOK.get(key)
     if ok is None:
@@ -1990,6 +2162,7 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v):
             num_warps=_WN,
             **kw,
             V=v,
+            **detkw,
             **_MODE,
         )
         kc._init_handles()
@@ -2016,6 +2189,7 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v):
             num_warps=_WN,
             **kw,
             V=v,
+            **detkw,
             **_MODE,
         ),
         req,
@@ -2028,6 +2202,6 @@ def _hc3_route_launch(args, gs, tm, nprog, route, mixed, hidden, v):
         )
         return None
     hc3.last = hc3_kernel[(nprog,)](
-        *args, gs, tm, tm is not None, num_warps=_WN, **kw, V=v, **_MODE
+        *args, gs, tm, tm is not None, num_warps=_WN, **kw, V=v, **detkw, **_MODE
     )
     return logits, weights, ids, (xw, xs)
