@@ -22,7 +22,6 @@
 
 import dataclasses
 import functools
-import os
 from collections.abc import Callable, Iterator
 from itertools import accumulate, pairwise
 
@@ -1489,33 +1488,13 @@ class LogitsProcessor(nn.Module):
                 gathers). With it set the TP gather is the NCCL collective
                 into a private tensor. ``False`` is the sampled-row route.
         """
-        # TSW7_LMHEAD_PREFILL_BF16=1: the prefill LM head (EXTEND batch, at most 4 sampled rows) on the upstream bf16
-        # GEMM instead of the W4A8/W8 decode copies, so the first token is computed as upstream computes it.
-        from tokenspeed_kernel.ops import gemm as _tsw7_gemm
-
-        _tsw7_byp = (
-            os.environ.get("TSW7_LMHEAD_PREFILL_BF16") == "1"
-            and logits_metadata is not None
-            and logits_metadata.forward_mode.is_extend()
-            and hidden_states.shape[0] <= 4
+        logits, lm_head_tp_row_counts, local_dp_rows = self._compute_logits(
+            hidden_states,
+            lm_head,
+            logits_metadata,
+            embedding_bias=embedding_bias,
+            plan=plan,
         )
-        if _tsw7_byp:
-            _tsw7_gemm._TSW7_LMH_BYPASS[0] = True
-            if not getattr(LogitsProcessor, "_tsw7_byp_logged", False):
-                LogitsProcessor._tsw7_byp_logged = True
-                logger.warning(
-                    f"TSW7_LMHEAD_PREFILL_BF16 active: rows={hidden_states.shape[0]}"
-                )
-        try:
-            logits, lm_head_tp_row_counts, local_dp_rows = self._compute_logits(
-                hidden_states,
-                lm_head,
-                logits_metadata,
-                embedding_bias=embedding_bias,
-                plan=plan,
-            )
-        finally:
-            _tsw7_gemm._TSW7_LMH_BYPASS[0] = False
         return self._finish_logits(
             logits,
             lm_head,

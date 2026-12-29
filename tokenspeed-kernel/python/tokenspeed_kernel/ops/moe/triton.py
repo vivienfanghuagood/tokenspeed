@@ -107,22 +107,6 @@ register_kernel(
 
 import os as _tsw7_os
 
-# TSW7_TOPK_TRITON_MAXT=N (0 = no limit): the gfx11 Triton routing kernel only for batches of at most N rows
-# (decode/verify); larger batches (prefill) take the PyTorch reference, as upstream does on gfx11. The Triton kernel
-# agrees with the reference to ~1e-7 in the route weights, but prefill numerics then match upstream exactly
-# (two frozen Qwen4-v2 prompts sit on an exact bf16 first-token tie under the Triton prefill routing).
-_TSW7_TOPK_MAXT = int(_tsw7_os.environ.get("TSW7_TOPK_TRITON_MAXT", "0") or 0)
-
-
-@__import__("functools").wraps(triton_softmax_topk)
-def _tsw7_softmax_topk_gfx11(**kwargs):
-    if _TSW7_TOPK_MAXT and kwargs["router_logits"].shape[0] > _TSW7_TOPK_MAXT:
-        from tokenspeed_kernel.ops.moe.native import torch_softmax_topk
-
-        return torch_softmax_topk(**kwargs)
-    return triton_softmax_topk(**kwargs)
-
-
 if _tsw7_os.environ.get("TSW7_TOPK_TRITON") == "1":
     register_kernel(
         "moe",
@@ -138,7 +122,7 @@ if _tsw7_os.environ.get("TSW7_TOPK_TRITON") == "1":
             "router_logits", "dense", {torch.float16, torch.bfloat16, torch.float32}
         ),
         priority=Priority.PERFORMANT,
-    )(_tsw7_softmax_topk_gfx11)
+    )(triton_softmax_topk)
 
 # ===-----------------------------------------------------------------------===#
 # Routing: sqrt-softplus top-k (NVIDIA, AMD)

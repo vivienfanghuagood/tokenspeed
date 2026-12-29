@@ -952,11 +952,6 @@ def prepare_fp8_channel_weight(
     return codes, scales.view(-1)
 
 
-# TSW7_LMHEAD_PREFILL_BF16: set by LogitsProcessor._get_logits around the prefill LM head (sampled rows of an EXTEND
-# batch): mm skips the W8/W4/BF16M decode copies there and runs the upstream bf16 GEMM.
-_TSW7_LMH_BYPASS = [False]
-
-
 def mm(
     A: torch.Tensor,
     B: torch.Tensor,
@@ -1028,7 +1023,7 @@ def mm(
             gfx950 decode MXFP8 GEMM reads it at the row counts it has
             preshuffled configs for; other kernels ignore it.
     """
-    _w8 = None if _TSW7_LMH_BYPASS[0] else getattr(B, "_tsw7_w8", None)
+    _w8 = getattr(B, "_tsw7_w8", None)
     if os.environ.get("TSW7_GEMM_LOG") and A.dim() == 2 and A.shape[0] <= 16:
         import sys as _sys
 
@@ -1113,7 +1108,6 @@ def mm(
         )
     if (
         _w8 is None
-        and not _TSW7_LMH_BYPASS[0]
         and os.environ.get("TSW7_BF16M") == "1"
         and alpha is None
         and quant in (None, "none")
