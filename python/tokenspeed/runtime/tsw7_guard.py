@@ -45,6 +45,57 @@ _ALL = os.environ.get("TSW7_GUARD_ALL") == "1"
 _VOCAB = int(os.environ.get("TSW7_GUARD_VOCAB", "0"))
 
 
+_ROWK: list = []
+
+
+def _row_flags(logits, lo):
+    """-> int32 [rows, 2]: (row has a NaN/Inf, every value of the row equals `lo`), from one kernel that reads each
+    logit once. A two-kernel torch check (isfinite -> bool buffer -> all) was seen to flag clean rows transiently on
+    gfx1100 (docs/w7900d-technical-report-appendix.md section 9), so the guard reads the logits directly.
+    """
+    if not _ROWK:
+        from tokenspeed_kernel._triton import tl, triton
+
+        @triton.jit
+        def tsw7_guard_row_flags(
+            X, stride, ncol, LO, OUT, WIDE: tl.constexpr, BLOCK: tl.constexpr
+        ):
+            r = tl.program_id(0)
+            nf = 0
+            alllo = 1
+            for c0 in range(0, ncol, BLOCK):
+                idx = c0 + tl.arange(0, BLOCK)
+                m = idx < ncol
+                if WIDE:
+                    v = tl.load(X + r.to(tl.int64) * stride + idx, mask=m, other=0)
+                    expo = (v & 0x7F800000) == 0x7F800000
+                else:
+                    v = (
+                        tl.load(X + r.to(tl.int64) * stride + idx, mask=m, other=0).to(
+                            tl.int32
+                        )
+                        & 0xFFFF
+                    )
+                    expo = (v & 0x7F80) == 0x7F80
+                nf = tl.maximum(nf, tl.max((expo & m).to(tl.int32), axis=0))
+                alllo = tl.minimum(alllo, tl.min(((v == LO) | ~m).to(tl.int32), axis=0))
+            tl.store(OUT + 2 * r, nf)
+            tl.store(OUT + 2 * r + 1, alllo)
+
+        _ROWK.append(tsw7_guard_row_flags)
+    wide = logits.element_size() == 4
+    iv = torch.int32 if wide else torch.int16
+    x = logits.view(iv)
+    lo_bits = int(torch.tensor([lo], dtype=logits.dtype).view(iv).item())
+    if not wide:
+        lo_bits &= 0xFFFF
+    out = torch.empty((x.shape[0], 2), dtype=torch.int32, device=x.device)
+    _ROWK[0][(x.shape[0],)](
+        x, x.stride(0), x.shape[1], lo_bits, out, WIDE=wide, BLOCK=4096
+    )
+    return out
+
+
 def _buf(dev):
     b = _BUF.get(str(dev))
     if b is None:
@@ -156,13 +207,11 @@ def _check_forward(logits, tag):
     _STATE["step"] += 1
     step = _STATE["step"]
     lo = torch.finfo(logits.dtype).min
-    unwritten = (logits == lo).all(dim=1)
-    nonfinite = ~torch.isfinite(logits).all(dim=1)
+    flags = _row_flags(logits, lo)
+    nonfinite, unwritten = flags[:, 0], flags[:, 1]
     v = _VOCAB or logits.shape[1]
     am = logits.float().argmax(dim=1)
-    host = torch.cat(
-        [b[: len(_NAMES)], unwritten.int(), nonfinite.int(), (am >= v).int()]
-    ).cpu()
+    host = torch.cat([b[: len(_NAMES)], unwritten, nonfinite, (am >= v).int()]).cpu()
     n = len(_NAMES)
     r = logits.shape[0]
     bad = [

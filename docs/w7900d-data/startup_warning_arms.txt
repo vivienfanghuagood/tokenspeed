@@ -1,0 +1,47 @@
+# Startup-warning (eager multi-row) discriminator runs: one-pass reader + stream-ordered snapshot + post-sync recheck at every guard check.
+# arm 'fence' = AQL dispatch patch off (every kernel keeps its acquire fence); arm 'base' = production dispatch. 'ok=0' starts never became healthy and are excluded.
+== r15-en04-base-g2.out
+START en04b2 1 ok=1 nonok=0 
+START en04b2 2 ok=1 nonok=0 
+START en04b2 3 ok=1 nonok=2 [ts] TSW7_GUARD step 7197 mode DECODE bs 2 rows 16: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [12] argmax>=vocab [] values {'kept_rows': 8}
+== r15-en04-base-g3.out
+START en04b3 1 ok=1 nonok=0 
+START en04b3 2 ok=1 nonok=1 [ts] TSW7_GUARD step 3117 mode DECODE bs 2 rows 16: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [15] argmax>=vocab [] values {'kept_rows': 8}
+START en04b3 3 ok=1 nonok=1 [ts] TSW7_GUARD step 11047 mode DECODE bs 4 rows 32: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [21] argmax>=vocab [] values {'kept_rows': 8}
+== r15-en04-base-g5.out
+START en04b5 1 ok=0 nonok=0 
+START en04b5 2 ok=0 nonok=0 
+START en04b5 3 ok=1 nonok=0 
+== r15-en04-fence-g0.out
+START en04f0 1 ok=1 nonok=0 
+START en04f0 2 ok=1 nonok=0 
+START en04f0 3 ok=1 nonok=0 
+== r15-en04-fence-g1.out
+START en04f1 1 ok=1 nonok=2 [ts] TSW7_GUARD step 3406 mode DECODE bs 2 rows 16: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [9] argmax>=vocab [] values {'kept_rows': 8}
+START en04f1 2 ok=1 nonok=1 [ts] TSW7_GUARD step 12670 mode DECODE bs 2 rows 16: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [8] argmax>=vocab [] values {'kept_rows': 8}
+START en04f1 3 ok=1 nonok=1 [ts] TSW7_GUARD step 11308 mode DECODE bs 2 rows 16: bad slots 0 first [] hc [] logits rows unwritten [] nonfinite [13] argmax>=vocab [] values {'kept_rows': 8}
+== per-event detail (guard rows vs one-pass reader rows; col -1 = no non-finite value found)
+st-en04b2-3: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04b2-3: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(12, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04b2-3: TSW7_EN bits step 7197 mode DECODE bs 2: guard rows [12]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(12, -1, '0x0', None)]
+st-en04b2-3: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04b2-3: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(12, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04b2-3: TSW7_EN bits step 8574 mode DECODE bs 2: guard rows [12]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(12, -1, '0x0', None)]
+st-en04b3-2: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04b3-2: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(15, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04b3-2: TSW7_EN bits step 3117 mode DECODE bs 2: guard rows [15]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(15, -1, '0x0', None)]
+st-en04b3-3: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04b3-3: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(21, 0, [], [])]; kept_per_req [8, 8, 8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0
+st-en04b3-3: TSW7_EN bits step 11047 mode DECODE bs 4: guard rows [21]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(21, -1, '0x0', None)]
+st-en04f1-1: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04f1-1: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(9, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04f1-1: TSW7_EN bits step 3406 mode DECODE bs 2: guard rows [9]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(9, -1, '0x0', None)]
+st-en04f1-1: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04f1-1: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(5, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04f1-1: TSW7_EN bits step 12205 mode DECODE bs 2: guard rows [5]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(5, -1, '0x0', None)]
+st-en04f1-2: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04f1-2: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(8, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04f1-2: TSW7_EN bits step 12670 mode DECODE bs 2: guard rows [8]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(8, -1, '0x0', None)]
+st-en04f1-3: TSW7_EN snapshot nonfinite rows (stream-ordered, copy taken before the guard reductions) []
+st-en04f1-3: TSW7_EN recheck after device sync: nonfinite []; bad rows (row, count, cols, values) [(13, 0, [], [])]; kept_per_req [8, 8]; per-request per-row max|row - request0 row| [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]]
+st-en04f1-3: TSW7_EN bits step 11308 mode DECODE bs 2: guard rows [13]; one-pass reader rows []; per row (col, reader bits, snapshot bits) [(13, -1, '0x0', None)]

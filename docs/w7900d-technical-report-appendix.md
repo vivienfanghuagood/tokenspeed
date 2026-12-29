@@ -4,8 +4,8 @@
 
 > **Status.** The final candidate (build label w61) has passed every gate, including the new ledger and same-prompt
 > determinism items; gates passed, spot-checked by an independent reviewer; competitor numbers recomputed by the
-> comparison owner. Open: upstream's full GSM8K on this harness, and the pre-existing startup record on the eager path
-> (section 9).
+> comparison owner. Upstream's full GSM8K on this harness is now in; the eager-path startup warning is resolved as a
+> false positive of the checking tool (section 9).
 
 On one Radeon PRO W7900D (gfx1100), with the same client, prompts and card for every engine, tokenspeed decodes
 Qwen4-35B-A3B (MXFP4) for a single user at **357.7 tok/s (4K prompt) and 345.7 tok/s (16K prompt)** on the diverse
@@ -29,7 +29,7 @@ reproducible.
 > - Full GSM8K (1319): the final candidate scores the same in all three runs; against the decode build it is lower on 31 problems and higher on 32 (sign test p = 1.00), against w57 run by run exact McNemar p = 0.090 / 0.405 / 0.392. 8-shot GSM8K against the build before the MoE prefill kernel: McNemar p = 0.37. Upstream's full GSM8K on this harness is pending. *Status: no measurable difference.*
 > - Refusals on the diverse set (detector for English and Chinese phrases, all engines): final candidate 2/200 on the gate cards and 2/200 on the competitor card, both the 16K chat-r9 prompt, which Strata-rdna3 (UD-IQ4_XS, UD-IQ3_XXS) and Carnelian also decline, so it is prompt-level. Upstream 0/200. A prefill alignment that added an ours-only refusal was dropped (6.2). *Status: open.*
 > - Greedy output: the same prompt 20 times in one server now gives one output (6.3). *Status: fixed; now a standing gate item.*
-> - A rare startup-only record on the eager path, present before the prefill work (section 9). *Status: open, under investigation.*
+> - Eager-path startup warning: a false positive of the checking tool; model output correct (section 9). *Status: resolved.*
 > - Draft-confidence cut-off: 0.25 was chosen on the old benchmark and is fixed. On the diverse set (measured on w56, w57 plus the dropped alignment) the headline varies by 3.2% (4K) and 2.4% (16K) over 0.20-0.35, 1.6x and 0.9x the spread between two runs of one value, with 0.25 not below the others (appendix B.3). *Status: disclosed; the setting stays 0.25.*
 
 The "checks" columns count answer checks where the task has a key: retrieval, reasoning and the maths chats, 92 per
@@ -432,10 +432,9 @@ for every engine, the tokenspeed rows recomputed from their own runs on this car
 
 ## 9. Next steps
 
-- **Eager-path startup record (pre-existing, open, under investigation).** During startup graph capture a guarded server rarely
-  flags one logits row of an eager batch-3 decode as nonfinite (no bad hidden-state slot). It predates the prefill work;
-  a reproducer hit it once in 10,080 eager multi-row steps, and the logits re-read after a synchronize were finite. User
-  decode steps at batch 1-4 replay graphs (`lab-notes.md`).
+- **Eager-path startup record (resolved: a false positive of the checking tool; model output correct).** During startup graph capture a guarded server rarely
+  flagged one logits row of an eager multi-row decode step as non-finite. The discriminator, at every check, snapshots the logits in stream order, then, after the guard's check, runs a kernel that reads every logit once and records the first non-finite column and its raw bits per row, then rechecks after a device sync. Two arms of 3 long starts per GPU: with every kernel keeping its acquire fence, 4 events in 6 starts; with production dispatch, 4 events in 7 starts (2 more starts never became healthy and are excluded); plus 1 earlier event, 9 in all. In all 9 the snapshot, the one-pass reader after the guard and the post-sync recheck found no non-finite value, and every row was bitwise equal to request 0's; only the guard's own two-kernel check (`isfinite` into a bool tensor, then `all`) reported a row. So the logits were always correct, and the acquire-fence dispatch patch is not involved. The guard now uses the one-pass reader ([`startup_warning_arms.txt`](./w7900d-data/startup_warning_arms.txt)).
+  **Platform observation (recorded, not pursued):** on gfx1100 a reduction made of two fenced PyTorch kernels (`isfinite` writing a freshly allocated bool buffer, then `all` reading it) occasionally returned a transiently wrong result. This may be a platform issue that could affect other bool-buffer operations; to be reported to ROCm later.
 - **Drafter inputs of short first chunks.** For 16K prompts prefilled as 1792 + 8192 + 6400 tokens, the target hidden
   states handed to the drafter (taps) for
   the 1792-token chunk are not run-to-run reproducible (9/16 prompts); no measured effect at 16K (`lab-notes.md`).

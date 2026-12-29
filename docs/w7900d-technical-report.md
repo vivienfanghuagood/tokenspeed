@@ -105,5 +105,5 @@ Data: [GSM8K](./w7900d-data/gsm_final.md), [KL divergence](./w7900d-data/kl.md),
 - Answer quality is level with upstream on 320 questions; the 2–3-question gap on the 46-question sample is small-sample noise.
 - Single user only; multi-user throughput not measured yet.
 - Tested on one W7900D only; other gfx1100 cards not checked.
-- A rare numeric-check warning during startup, about once per 13,000 steps. We currently judge it does not affect user requests; the cause is still under investigation (Appendix §9).
+- A rare numeric-check warning during startup (about once per 13,000 steps) turned out to be a false positive of the checking tool: in all 9 occurrences the model's logits were correct. The check now reads the logits in one pass (Appendix §9).
 - Our integer dense weights differ from the competitors' GGUF quantization, so part of the speed lead comes from reading less data.
