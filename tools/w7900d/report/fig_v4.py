@@ -28,6 +28,9 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+matplotlib.rcParams["svg.hashsalt"] = (
+    "w7900d-fig-v4"  # fixed element ids, so a regen gives the same file
+)
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
@@ -135,5 +138,7 @@ for lang in ("en", "zh"):
     out = DATA / (
         "fig_decode_engines.svg" if lang == "en" else "fig_decode_engines.zh.svg"
     )
-    fig.savefig(out)
+    fig.savefig(out, metadata={"Date": None})
+    # matplotlib leaves trailing spaces in path data; strip them so the file matches the repository's formatter.
+    out.write_text("\n".join(line.rstrip() for line in out.read_text().split("\n")))
     print(out)
