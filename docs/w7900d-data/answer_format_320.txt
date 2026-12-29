@@ -1,0 +1,9 @@
+# Answer-format behaviour, final version (arm w61) vs upstream tokenspeed (arm up), reason-v1 GSM8K + synth sets at 4K and 16K, cap 1024, same prompts; tools/w7900d/report/answer_format.py.
+items with a number/name key common to all arms: 320
+w61      correct 276/320  answer-first  43  first-answer-wrong  55  last-answer-right 276  key-reached-not-restated  26  no-answer-phrase   1  hit-cap   8
+up       correct 277/320  answer-first  41  first-answer-wrong  53  last-answer-right 277  key-reached-not-restated  22  no-answer-phrase   1  hit-cap  15
+paired ok: only-w61 19, only-up 20, exact McNemar p=1.000
+paired unrestated: only-w61 17, only-up 13, exact McNemar p=0.585
+paired early: only-w61 3, only-up 1, exact McNemar p=0.625
+  reason-v1: correct w61 196 / up 195; key-reached-not-restated w61 1 / up 1
+  synth-v1: correct w61 80 / up 82; key-reached-not-restated w61 25 / up 21

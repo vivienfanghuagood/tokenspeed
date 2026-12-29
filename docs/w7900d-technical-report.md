@@ -9,7 +9,8 @@ Chinese version: [w7900d-technical-report.zh.md](./w7900d-technical-report.zh.md
 > - **Time to first token:** 0.59 s at 4K and 2.42 s at 16K; the fastest other engine takes 0.77 / 2.71 s.
 > - **Against upstream:** upstream does 41.3 / 40.6 tokens/s on the same GPU. On the full GSM8K we get 1261 right, upstream 1250, not a significant difference (p = 0.15).
 > - **Long-context arithmetic:** on 120 long ledger problems (work out one person's balance from a long list of transfers) we get 81 / 84 right at 4K / 16K, upstream 75 / 79: level with upstream.
-> - **Cost:** dense weights become 4/8-bit integers (the other engines use GGUF quantization), and part of the lead comes from reading 24% fewer bytes per step; on 46 questions with an answer key we get 40 right, Strata-rdna3 42 and upstream 43 (not significant).
+> - **Answer quality:** on 320 questions with an answer key (GSM8K and reasoning, 4K and 16K) we get 276 right, upstream 277 (p = 1.0, level).
+> - **Cost:** dense weights become 4/8-bit integers (the other engines use GGUF quantization), and part of the lead comes from reading 24% fewer bytes per step.
 > - **Test conditions:** every engine runs with speculative decoding on, each at its own best setting.
 
 ![Single-user decode speed](./w7900d-data/fig_decode_engines.svg)
@@ -46,20 +47,20 @@ Decode in tokens/s. [Data](./w7900d-data/competitors.md)
 - Part of the lead comes from reading less data: we read 2.05 GB of weights per decode step, the fastest competitor 2.70 GB; we read 24% fewer.
 - Speed is stable: across 6 repeats of the same test, speed varies by at most 0.3% ([data](./w7900d-data/abd.md)).
 
-**Quality: level with upstream tokenspeed; 2–3 fewer right than the other engines on questions with an answer key, not significant.**
+**Quality: level with upstream tokenspeed.**
 
 | Test | tokenspeed (this report) | upstream tokenspeed | Other engines | Note |
 |---|---|---|---|---|
 | Full GSM8K (1319 grade-school maths word problems) | 1261 | 1250 | — | Paired per-problem test (McNemar test) p = 0.15, level |
 | Long ledger problems, 120, 4K / 16K | 81 / 84 | 75 / 79 | Strata-rdna3: IQ4_XS 84 / 66, IQ3_XXS 79 / 75 | Paired against upstream p = 0.38 / 0.47, level |
-| Questions with an answer key (retrieval, reasoning, maths chat; 46), 1024-token answer cap | 40 | 43 | Strata-rdna3 IQ3_XXS: 42 | Paired against upstream p = 0.25, not significant |
+| Questions with an answer key (GSM8K and reasoning, 160 × 4K/16K), 1024-token answer cap | 276 / 320 | 277 / 320 | — | Paired p = 1.0, level |
 | First 300 GSM8K problems | 286 | 283 | 286–293 (vLLM, SGLang, llama.cpp, Strata and others) | Low end of the range |
 | Refusals (200 requests) | 2 | 0 | 0–2 | Both on one prompt that 3 other engines also refuse |
 
-Data: [GSM8K](./w7900d-data/gsm_final.md), [long ledger problems](./w7900d-data/ledger.md), [questions with an answer key](./w7900d-data/answer_checks_c1024.md), [first 300 GSM8K](./w7900d-data/gsm300.md)
+Data: [GSM8K](./w7900d-data/gsm_final.md), [long ledger problems](./w7900d-data/ledger.md), [320 questions with an answer key](./w7900d-data/answer_format_320.txt), [46-question sample](./w7900d-data/answer_checks_c1024.md), [first 300 GSM8K](./w7900d-data/gsm300.md)
 
-- Of the 46 questions with an answer key, 3 are right only for upstream. One hit the 1024-token cap. In the other two we wrote a wrong answer first, later worked out the right value, but did not restate it as the answer. On one of them upstream also started wrong but wrote the corrected answer at the end.
-- The speed test caps answers at 256 tokens, which cuts some answers off. At that cap this item counts 46 questions × 2 runs = 92 answers: we get 78 right, the other engines 80–82. Quality is therefore judged at the 1024 cap (Appendix §2).
+- Small-sample recheck: on the 46 questions with an answer key in the speed test (retrieval, reasoning, maths chat), at a 1024-token cap we get 40 right, upstream 43, Strata-rdna3 IQ3_XXS 42 (paired against upstream p = 0.25). Of the 3 right only for upstream, 1 hit the cap; in 2 we wrote a wrong answer first and did not restate the value we later worked out. On the 320 questions above this "worked out but not restated" case occurs 26 times for us and 22 for upstream (p = 0.59): no difference ([answer format](./w7900d-data/answer_format_320.txt)).
+- The speed test caps answers at 256 tokens, which cuts some answers off. At that cap the 46-question sample above counts 2 runs = 92 answers: we get 78 right, the other engines 80–82. Quality is therefore judged at the 1024 cap (Appendix §2).
 
 ## 3. Method
 
@@ -101,7 +102,7 @@ Data: [GSM8K](./w7900d-data/gsm_final.md), [KL divergence](./w7900d-data/kl.md),
 
 ## 6. Limits and next steps
 
-- 2–3 fewer right answers on questions with an answer key; in 2 of them the model wrote a wrong answer first and did not restate the corrected value. Next: measure how often this happens on 140 problems.
+- Answer quality is level with upstream on 320 questions; the 2–3-question gap on the 46-question sample is small-sample noise.
 - Single user only; multi-user throughput not measured yet.
 - Tested on one W7900D only; other gfx1100 cards not checked.
 - A rare numeric-check warning during startup, about once per 13,000 steps. We currently judge it does not affect user requests; the cause is still under investigation (Appendix §9).
