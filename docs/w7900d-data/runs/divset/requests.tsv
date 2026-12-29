@@ -1599,3 +1599,123 @@ c7w61b	c	summary	4096	6	en	4096	0	0.5932	311.11	256	length	3.0357142857142856	n/
 c7w61b	c	summary	4096	7	en	4096	0	0.5939	263.99	256	length	2.4757281553398056	n/a	0	# Structured Review of the llama.cpp "Add a New Model Architecture" Guide\n\n## Pu
 c7w61b	c	summary	4096	8	en	4096	0	0.5929	296.37	256	length	2.865168539325843	n/a	0	# Section-by-Section Summary\n\n## llama.cpp for OpenCL\nThis is the top-level titl
 c7w61b	c	summary	4096	9	zh	4096	0	0.5944	313.60	256	length	3.0357142857142856	n/a	0	# Python 字面量与格式字符串 — 中文学习提纲\n\n## 一、关键概念\n\n### 1. 字符串字面量（String Literals）\n\n字符串字面量是用
+c1k-w61	k	chat	16384	0	en	16384	0	2.3970	403.38	1024	length		n/a	0	Here's a complete program that demonstrates both class definitions and exception
+c1k-w61	k	chat	16384	1	en	16384	0	2.3980	338.45	1024	length		n/a	0	# Python Data Model Cheat Sheet\n\n## Names, Binding & Scope\n- **Names** refer to
+c1k-w61	k	chat	16384	2	en	16384	0	2.3965	362.55	740	stop		n/a	0	Common Mistakes with Dictionary Displays\n=======================================
+c1k-w61	k	chat	16384	3	zh	16384	0	2.3953	419.06	1024	length		n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现会给某些对象类型自动添加一
+c1k-w61	k	chat	16384	4	en	16384	0	2.4023	645.93	172	stop		correct	0	**Day 1:**\n- Wanda: 1/4 × 18000 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+c1k-w61	k	chat	16384	5	en	16384	0	2.4012	364.61	250	stop		incorrect	0	Answer: 4\n\nLet's work through this step by step:\n\n1. **Hot dogs prepared:** The
+c1k-w61	k	chat	16384	6	en	16384	0	2.4011	484.10	121	stop		correct	0	Sure! Let's break it down:\n\n1. **Find the total heel height for each group:**\n
+c1k-w61	k	chat	16384	7	en	16384	0	2.3929	329.98	990	stop		n/a	0	## 1. Install prerequisites\n\n```bash\nsudo apt-get update\nsudo apt-get install -y
+c1k-w61	k	chat	16384	8	en	16384	0	2.3884	301.88	862	stop		n/a	0	These two topics address completely different aspects of llama.cpp. The **Runtim
+c1k-w61	k	chat	16384	9	zh	16384	0	2.3928	342.26	371	stop		n/a	1	抱歉，我无法用中文回答这个问题。我的系统指令要求我始终用英文回复，并且只基于提供的文档内容回答。\n\n不过，我可以用英文为你总结一下刚才关于 **General
+c1k-w61	k	chat	4096	0	en	4096	0	0.5943	372.84	1024	length		n/a	0	# Combining Basic Customization and the Standard Type Hierarchy\n\n```python\n# ---
+c1k-w61	k	chat	4096	1	en	4096	0	0.5921	355.98	725	stop		n/a	0	# Python Cheat Sheet\n\n## The "try" Statement\n\n**Syntax:**\n```python\ntry:\n    # c
+c1k-w61	k	chat	4096	2	en	4096	0	0.5953	326.98	796	stop		n/a	0	Three Common Mistakes with the "try" Statement\n=================================
+c1k-w61	k	chat	4096	3	zh	4096	0	0.5943	421.60	1024	length		n/a	0	# 二元算术运算（Binary Arithmetic Operations）学习笔记\n\n## 一、运算优先级\n\n二元算术运算遵循传统优先级，只有两个层级：\n\n|
+c1k-w61	k	chat	4096	4	en	4096	0	0.5904	490.24	84	stop		correct	0	Let zest = f (fragrance), so salt = sugar = 2f, and oil = 2(2f) = 4f.\n\nTotal: f
+c1k-w61	k	chat	4096	5	en	4096	0	0.5908	394.34	125	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+c1k-w61	k	chat	4096	6	en	4096	0	0.5912	512.30	57	stop		correct	0	**Step 1:** How many bags? 850 ÷ 50 = 17 bags.\n\n**Step 2:** How much total? 17 ×
+c1k-w61	k	chat	4096	7	en	4096	0	0.5929	340.07	921	stop		n/a	0	For an AMD Radeon GPU on Ubuntu 24.04, you'll use the **Vulkan** backend (recomm
+c1k-w61	k	chat	4096	8	en	4096	0	0.6319	351.29	597	stop		n/a	0	## Comparison: Ascend NPU Backend vs. EAGLE-3 Speculative Decoding\n\n| Aspect | A
+c1k-w61	k	chat	4096	9	zh	4096	0	0.5932	354.37	836	stop		n/a	0	## Known Limitations 中文总结\n\n### 通用限制（所有设备）\n\n- **算子支持不完整**：OpenVINO 后端仅支持部分 GGML 算
+c1k-w61	k	reasoning	16384	0	en	16384	0	2.4084	555.31	95	stop		correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds
+c1k-w61	k	reasoning	16384	1	en	16384	0	2.4233	486.82	144	stop		correct	0	After 3 rounds:\n- Mike: 21 points\n- Jim: 21 - 3 = 18 points\n- Tony: 21 × 2 = 42
+c1k-w61	k	reasoning	16384	2	en	16384	0	2.4077	465.52	153	stop		correct	0	**Method 1:** Total = $1200. Dylan invested 2/5 × 1200 = $480, leaving 1200 − 48
+c1k-w61	k	reasoning	16384	3	en	16384	0	2.4109	444.48	61	stop		correct	0	Let Harald's sales = H. Then Marilyn sold 10H.\n\nH + 10H = 88,000\n11H = 88,000\nH
+c1k-w61	k	reasoning	16384	4	en	16384	0	2.4127	487.69	115	stop		correct	0	**Problem A**\n\n- Students trying the escape room: 4 grades × 10 students = 40 st
+c1k-w61	k	reasoning	16384	5	en	16384	0	2.4084	483.01	45	stop		correct	0	Tuesday: 1 hour\nThursday: 2 hours\nSaturday: 1 × 2 = 2 hours\nTotal: 1 + 2 + 2 = 5
+c1k-w61	k	reasoning	16384	6	en	16384	0	2.4156	514.95	167	stop		correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 637 − 25 = 612\nPri
+c1k-w61	k	reasoning	16384	7	en	16384	0	2.4126	429.25	1013	stop		incorrect	0	Final answer: Jordan\n\n**Deduction:**\n\n1.  We have a chain of relative positions:
+c1k-w61	k	reasoning	16384	8	zh	16384	0	2.4087	449.40	167	stop		correct	0	## 逐步解答\n\n**第一步：计算每匹马每天吃的燕麦量**\n\n每匹马每餐吃 5 磅燕麦，每天喂 2 次：\n\n$$5 \\times 2 = 10 \\text{ 磅
+c1k-w61	k	reasoning	16384	9	en	16384	0	2.4244	395.90	290	stop		incorrect	0	**Purchase:**\n- 6 × stainless fan model 58832 @ €102 = €612\n- 4 × compact scale
+c1k-w61	k	reasoning	4096	0	en	4096	0	0.5918	652.84	118	stop		correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nRe
+c1k-w61	k	reasoning	4096	1	en	4096	0	0.5958	390.73	103	stop		incorrect	0	Dolly has 2 books, Pandora has 1 book. Total distinct books = 3.\n\nEach person re
+c1k-w61	k	reasoning	4096	2	en	4096	0	0.5919	386.55	348	stop		correct	0	**Method 1:**\n3 synthetic gut racquets × 15 min = 45 min\n5 polyester racquets ×
+c1k-w61	k	reasoning	4096	3	en	4096	0	0.5970	545.83	134	stop		correct	0	Starting: 24 lollipops.\n\nEats 2 on the way to school: 24 − 2 = 22.\nGives away 14
+c1k-w61	k	reasoning	4096	4	en	4096	0	0.5908	533.18	151	stop		correct	0	**Problem A**\n\nBedroom area: 18 × 12 = 216 square feet.\n\nCost per square foot: $
+c1k-w61	k	reasoning	4096	5	en	4096	0	0.5918	556.39	64	stop		correct	0	Carl = 4 × 56 = 224 marbles\nSean = half of Cal, so Cal = 2 × 56 = 112 marbles\nCo
+c1k-w61	k	reasoning	4096	6	en	4096	0	0.5930	514.46	95	stop		incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits → 209\nAmina pays M
+c1k-w61	k	reasoning	4096	7	en	4096	0	0.5936	385.49	1024	length		incorrect	0	Final answer: Emery\n\n**Justification:**\n\n1.  **Analyze the relative order of the
+c1k-w61	k	reasoning	4096	8	zh	4096	0	0.5927	457.09	170	stop		correct	0	## 解题步骤\n\n**第一步：确定教练要求的每日跑步距离**\n\n泰森原本每天跑 5000 米。教练要求他多跑 1/5，即：\n\n$$5000 \\times \\fr
+c1k-w61	k	reasoning	4096	9	en	4096	0	0.5944	439.85	146	stop		correct	0	**Working:**\n\n- Purchase: 7 × 15 = 105 (kettle 13288) + 5 × 160 = 800 (kettle 64
+c1k-w61	k	retrieval	16384	0	en	16384	0	2.4110	299.18	341	stop		correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+c1k-w61	k	retrieval	16384	1	en	16384	0	2.4380	272.08	139	stop		correct	0	Based on the document provided, the Thornbury branch library keeps its rare-map
+c1k-w61	k	retrieval	16384	2	en	16384	0	2.4089	361.48	327	stop		correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+c1k-w61	k	retrieval	16384	3	en	16384	0	2.4028	289.04	255	stop		correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+c1k-w61	k	retrieval	16384	4	en	16384	0	2.3963	353.88	356	stop		correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+c1k-w61	k	retrieval	16384	5	en	16384	0	2.4104	298.74	427	stop		correct	0	Answer: 9,320 euros (1,090 + 8,230)\n\nSupporting sentences:\n\n"Procurement note: p
+c1k-w61	k	retrieval	16384	6	zh	16384	0	2.4075	243.53	240	stop		correct	0	## 答案\n\nCorrib河上的人行桥长267米，于2020年重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footbridge ov
+c1k-w61	k	retrieval	16384	7	en	16384	0	2.4083	279.15	190	stop		correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+c1k-w61	k	retrieval	16384	8	en	16384	0	2.4251	252.02	237	stop		correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+c1k-w61	k	retrieval	16384	9	zh	16384	0	2.4792	281.31	449	stop		correct	0	## 回答\n\n### 采购单 PO-66125 的相关信息\n\n**预算：5,050 欧元**\n**采购物品：39 个储物箱（storage bins）**\n\n原
+c1k-w61	k	retrieval	4096	0	en	4096	0	0.5904	331.10	426	stop		correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+c1k-w61	k	retrieval	4096	1	en	4096	0	0.5920	278.96	198	stop		correct	0	Based on the document provided, the Fernhill branch library keeps its rare-map c
+c1k-w61	k	retrieval	4096	2	en	4096	0	0.5927	363.85	318	stop		correct	0	## Answer\n\nThe first ferry from Lindenhof to Copperfield leaves at **07:40**, th
+c1k-w61	k	retrieval	4096	3	en	4096	0	0.5932	335.57	291	stop		correct	0	Sample batch TR-6454 is stored in freezer F15 at minus 25 degrees Celsius, and s
+c1k-w61	k	retrieval	4096	4	en	4096	0	0.5941	364.74	312	stop		correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+c1k-w61	k	retrieval	4096	5	en	4096	0	0.5953	352.09	423	stop		correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\nSupporting sentence
+c1k-w61	k	retrieval	4096	6	zh	4096	0	0.5933	278.89	227	stop		correct	0	## 答案\n\nCorrib河上的人行桥长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey note: the footb
+c1k-w61	k	retrieval	4096	7	en	4096	0	0.5942	288.78	172	stop		correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+c1k-w61	k	retrieval	4096	8	en	4096	0	0.5941	323.71	181	stop		correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+c1k-w61	k	retrieval	4096	9	zh	4096	0	0.5949	347.75	402	stop		correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> "Procurement note: purchase order PO-80975
+c1k-up-retrieval	ku	retrieval	16384	0	en	16384	0	6.2679	34.38	308	stop		correct	0	Answer: Mateo Nakamura last serviced the backup generator at the Oakhaven depot,
+c1k-up-retrieval	ku	retrieval	16384	1	en	16384	0	6.2118	31.01	220	stop		correct	0	The Thornbury branch library keeps its rare-map collection in **room G-138**, an
+c1k-up-retrieval	ku	retrieval	16384	2	en	16384	0	6.2279	39.93	375	stop		correct	0	**Answer:** The first ferry from Glenmoor to Thornbury leaves at 07:50, the cros
+c1k-up-retrieval	ku	retrieval	16384	3	en	16384	0	6.2207	32.48	325	stop		correct	0	Sample batch TR-3978 is stored in freezer F2 at minus 70 degrees Celsius, and sa
+c1k-up-retrieval	ku	retrieval	16384	4	en	16384	0	6.2210	37.24	334	stop		correct	0	## Answer\n\n1. **Billing team** — Silverbirch\n2. **Mobile team** — Ironleaf\n3. **
+c1k-up-retrieval	ku	retrieval	16384	5	en	16384	0	6.2180	32.69	371	stop		correct	0	Answer: The combined budget is 9,320 euros (1,090 + 8,230).\n\n> "Procurement note
+c1k-up-retrieval	ku	retrieval	16384	6	zh	16384	0	6.2273	27.26	202	stop		correct	0	## 答案\n\nCorrib河上的人行桥（footbridge）长 **267米**，于 **2020年** 重新粉刷。\n\n## 原文引用\n\n> Survey n
+c1k-up-retrieval	ku	retrieval	16384	7	en	16384	0	6.2260	26.06	144	stop		correct	0	The backup generator at the Willowmere depot was last serviced by **Henrik Novak
+c1k-up-retrieval	ku	retrieval	16384	8	en	16384	0	6.2129	29.75	240	stop		correct	0	Answer: The garden plot tended by Farah Larsen grows fennel and harvested 77 kil
+c1k-up-retrieval	ku	retrieval	16384	9	zh	16384	0	6.2195	34.94	549	stop		correct	0	## 回答\n\n### 采购单 PO-66125 的信息\n\n采购单 PO-66125 的预算是 **5,050 欧元**，采购的物品是 **39 个储物箱（sto
+c1k-up-retrieval	ku	retrieval	4096	0	en	4096	0	1.6540	32.17	339	stop		correct	0	Answer: Sofia Larsen last serviced the backup generator at the Brightwater depot
+c1k-up-retrieval	ku	retrieval	4096	1	en	4096	0	1.6276	31.29	175	stop		correct	0	The Fernhill branch library keeps its rare-map collection in **room B-248**, and
+c1k-up-retrieval	ku	retrieval	4096	2	en	4096	0	1.6273	41.05	304	stop		correct	0	The first ferry from Lindenhof to Copperfield leaves at **07:40**, the crossing
+c1k-up-retrieval	ku	retrieval	4096	3	en	4096	0	1.6284	36.99	296	stop		correct	0	Sample batch TR-6454 is stored in freezer F15 at minus 25 degrees Celsius, and s
+c1k-up-retrieval	ku	retrieval	4096	4	en	4096	0	1.6312	44.37	292	stop		correct	0	**Answer:**\n\n1. **Payments team** — Bluefinch\n2. **Storage team** — Starling\n3.
+c1k-up-retrieval	ku	retrieval	4096	5	en	4096	0	1.6831	42.06	384	stop		correct	0	Answer: The combined budget is 6,110 euros (3,330 + 2,780).\n\n> "Procurement note
+c1k-up-retrieval	ku	retrieval	4096	6	zh	4096	0	1.6290	26.81	211	stop		correct	0	## 答案\n\nCorrib河上的人行桥（footbridge）长**275米**，于**2016年**重新粉刷。\n\n## 原文引用\n\n> "Survey not
+c1k-up-retrieval	ku	retrieval	4096	7	en	4096	0	1.6289	30.94	194	stop		correct	0	The backup generator at the Thornbury depot was last serviced by Mateo Mensah on
+c1k-up-retrieval	ku	retrieval	4096	8	en	4096	0	1.6251	31.04	232	stop		correct	0	Answer: The garden plot tended by Henrik Moreau grows sweetcorn and harvested 22
+c1k-up-retrieval	ku	retrieval	4096	9	zh	4096	0	1.6300	40.08	397	stop		correct	0	## 回答\n\n### 采购单信息\n\n文档中夹带的采购记录原文如下：\n\n> **"Procurement note: purchase order PO-8097
+c1k-up-reasoning	ku	reasoning	16384	0	en	16384	0	6.4781	71.02	87	stop		correct	0	A collie bed takes the average of 8 pounds and 2 pounds: (8 + 2) / 2 = 5 pounds.
+c1k-up-reasoning	ku	reasoning	16384	1	en	16384	0	6.3043	62.60	190	stop		correct	0	After 3 rounds:\n- Mike has 21 points.\n- Jim has 3 points less than Mike: $21 - 3
+c1k-up-reasoning	ku	reasoning	16384	2	en	16384	0	6.2508	56.44	156	stop		correct	0	**Method 1:** Total is $1200. Dylan invests 2/5 × 1200 = $480, leaving 1200 − 48
+c1k-up-reasoning	ku	reasoning	16384	3	en	16384	0	6.2910	56.88	69	stop		correct	0	Let Harald's sales = H. Then Marilyn sold 10H.\n\nCombined: H + 10H = 11H = 88,000
+c1k-up-reasoning	ku	reasoning	16384	4	en	16384	0	6.2519	62.97	110	stop		correct	0	**Problem A**\n\n- Students who try the escape room: 4 grades × 10 students = 40 s
+c1k-up-reasoning	ku	reasoning	16384	5	en	16384	0	6.2556	38.95	203	stop		correct	0	Related Capabilities:\n\n- **Mathematical Problem Solving**: The model can solve w
+c1k-up-reasoning	ku	reasoning	16384	6	en	16384	0	6.2243	57.57	111	stop		correct	0	Priya starts with 637 credits.\n\nPriya pays Mateo 25 credits → 612\nPriya pays Bru
+c1k-up-reasoning	ku	reasoning	16384	7	en	16384	0	6.2886	50.90	798	stop		correct	0	Final answer: Harper\n\n**Derivation of the finishing order**\n\nFrom the positional
+c1k-up-reasoning	ku	reasoning	16384	8	zh	16384	0	6.2574	50.54	141	stop		correct	0	# 解题步骤\n\n**第一步：计算每餐燕麦总消耗量**\n\nUncle Ben有4匹马，每匹马每餐吃5磅燕麦。\n\n每餐消耗：4 × 5 = **20磅**\n\n**第
+c1k-up-reasoning	ku	reasoning	16384	9	en	16384	0	6.2439	59.67	149	stop		incorrect	0	**Purchase:**\n- Stainless fan 58832: 6 × 102 = 612\n- Compact scale 36266: 4 × 58
+c1k-up-reasoning	ku	reasoning	4096	0	en	4096	0	1.6263	75.53	139	stop		correct	0	Transfer fees: $400,000 × 3% = $12,000\nBrokerage fee: $400,000 × 5% = $20,000\nLo
+c1k-up-reasoning	ku	reasoning	4096	1	en	4096	0	1.6355	49.34	120	stop		incorrect	0	Dolly has 2 books, Pandora has 1 book. Total distinct books = 3.\n\nBoth read each
+c1k-up-reasoning	ku	reasoning	4096	2	en	4096	0	1.6366	50.25	220	stop		correct	0	**Method 1:**\n- Synthetic gut: 3 × 15 = 45 min\n- Polyester: 5 × 22 = 110 min\n- H
+c1k-up-reasoning	ku	reasoning	4096	3	en	4096	0	1.6430	64.07	101	stop		correct	0	Start: 24\nEats 2: 24 − 2 = 22\nGives away 14: 22 − 14 = 8\nBuys twice 14 = 28: 8 +
+c1k-up-reasoning	ku	reasoning	4096	4	en	4096	0	1.6287	66.52	152	stop		correct	0	**Problem A:**\nBedroom area: 18 × 12 = 216 sq ft.\nCost per square foot: $12 (car
+c1k-up-reasoning	ku	reasoning	4096	5	en	4096	0	1.6277	76.83	87	stop		correct	0	Sean has 56 marbles.\n\nCarl has four times as many as Sean: 4 × 56 = 224 marbles.
+c1k-up-reasoning	ku	reasoning	4096	6	en	4096	0	1.6286	67.95	143	stop		incorrect	0	Amina starts with 504 credits.\n\nAmina pays Rafael 295 credits → 504 − 295 = 209\n
+c1k-up-reasoning	ku	reasoning	4096	7	en	4096	0	1.6376	42.43	781	stop		correct	0	Final answer: Emery\n\n**Reasoning:**\n\nThe key constraints are:\n1. Devon did not f
+c1k-up-reasoning	ku	reasoning	4096	8	zh	4096	0	1.6327	47.33	158	stop		correct	0	## 解题步骤\n\n**第一步：确定教练建议的每日跑步距离**\n\nTyson 原本每天跑 5000 米。教练要求他每天多跑 1/5 倍的距离。\n\n多跑的距离：50
+c1k-up-reasoning	ku	reasoning	4096	9	en	4096	0	1.6277	58.57	140	stop		correct	0	**Working:**\n\n- Folding kettle 13288: 7 × €15 = €105\n- Folding kettle 64217: 5 ×
+c1k-up-chat	ku	chat	16384	0	en	16384	0	6.2224	38.12	1024	length		n/a	0	# A small program that uses class definitions and exceptions\n\nBelow is a complet
+c1k-up-chat	ku	chat	16384	1	en	16384	0	6.2133	39.15	1024	length		n/a	0	# Python Data Model Cheat Sheet\n\n## Names, Binding & Scopes\n- **Names** refer to
+c1k-up-chat	ku	chat	16384	2	en	16384	0	6.2116	39.50	861	stop		n/a	0	Three Common Mistakes with Dictionary Displays\n=================================
+c1k-up-chat	ku	chat	16384	3	zh	16384	0	6.2104	43.39	1024	length		n/a	0	# Special Attributes 学习笔记\n\n## 一、什么是 Special Attributes？\n\nPython 的实现在某些对象类型上自动添加了
+c1k-up-chat	ku	chat	16384	4	en	16384	0	6.1918	77.34	172	stop		correct	0	**Day 1:**\n- Wanda: 1/4 × 18000 = 4500 gallons\n- Ms. B: 3/4 × 4500 = 3375 gallon
+c1k-up-chat	ku	chat	16384	5	en	16384	0	6.1937	45.02	278	stop		correct	0	Answer: 4\n\nThe caterer prepared enough hot dogs for half of the 36 guests to hav
+c1k-up-chat	ku	chat	16384	6	en	16384	0	6.1883	60.35	120	stop		correct	0	Sure! Let's break it down:\n\n1. **3 women** are wearing **4-inch heels** → 3 × 4
+c1k-up-chat	ku	chat	16384	7	en	16384	0	6.2047	37.07	1024	length		n/a	0	Here are the exact steps, in order, for Ubuntu 24.04 with an AMD Radeon GPU.\n\n--
+c1k-up-chat	ku	chat	16384	8	en	16384	0	6.2048	30.01	960	stop		n/a	0	These two topics address completely different aspects of llama.cpp: **SYCL Runti
+c1k-up-chat	ku	chat	16384	9	zh	16384	0	6.2063	45.20	563	stop		n/a	0	## 通用推测参数（General Speculative Parameters）总结\n\n### 参数说明\n\n| 参数 | 说明 |\n|------|-----
+c1k-up-chat	ku	chat	4096	0	en	4096	0	1.6465	44.82	1024	length		n/a	0	Here's a short program that demonstrates both concepts together:\n\n```python\nclas
+c1k-up-chat	ku	chat	4096	1	en	4096	0	1.6280	37.25	605	stop		n/a	0	# Python Cheat Sheet\n\n## The `try` Statement\n- **Syntax:** `try` / `except` / `e
+c1k-up-chat	ku	chat	4096	2	en	4096	0	1.6313	39.32	712	stop		n/a	0	# Three Common Mistakes with the "try" Statement\n\n## 1. Using a Bare `except:` C
+c1k-up-chat	ku	chat	4096	3	zh	4096	0	1.6336	45.59	1024	length		n/a	0	二进制算术运算 · 学习笔记\n====================\n\n一、运算符优先级（两个层级）\n------------------\n\n   1. 乘性
+c1k-up-chat	ku	chat	4096	4	en	4096	0	1.6190	69.08	81	stop		correct	0	Let zest = x. Then fragrance = x, salt = 2x, sugar = 2x, oil = 4x.\n\nTotal: x + x
+c1k-up-chat	ku	chat	4096	5	en	4096	0	1.6179	43.78	121	stop		correct	0	Answer: 10\n\nMike needs to read 200 pages at 10 pages per day, so he will finish
+c1k-up-chat	ku	chat	4096	6	en	4096	0	1.6187	64.81	54	stop		correct	0	**Step 1:** How many bags? 850 ÷ 50 = 17 bags\n\n**Step 2:** How much cost? 17 × $
+c1k-up-chat	ku	chat	4096	7	en	4096	0	1.6286	42.15	636	stop		n/a	0	On Ubuntu 24.04 with an AMD Radeon GPU, the relevant backend is **Vulkan** (`GGM
+c1k-up-chat	ku	chat	4096	8	en	4096	0	1.6250	35.82	630	stop		n/a	0	## Comparison Table\n\n| Aspect | Background (Ascend NPU) | EAGLE-3 (`draft-eagle3
+c1k-up-chat	ku	chat	4096	9	zh	4096	0	1.6268	39.12	1002	stop		n/a	0	好的，以下是关于 OpenVINO 后端已知限制（Known Limitations）的中文总结，按类别整理，方便使用时快速查阅：\n\n---\n\n### **通用

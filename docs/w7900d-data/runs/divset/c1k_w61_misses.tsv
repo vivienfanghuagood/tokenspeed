@@ -1,0 +1,4 @@
+item	expected	final_first_line	final_last_line	final_got	final_completion	final_finish
+chat-n16384-r5	26	Answer: 4	...prepared 54 total hot dogs, and with 40 guests each wanting 2, only 54 - 40 = 14 guests got a second hotdog, meaning 40 - 14 = **26** guests did not get one.	4	250	stop
+reasoning-n16384-r7	Harper	Final answer: Jordan	The person who finished second is **Harper**.	Jordan	1013	stop
+reasoning-n4096-r7	Casey	Final answer: Emery	This	Emery	1024	length

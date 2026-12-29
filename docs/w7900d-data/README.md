@@ -234,3 +234,16 @@ acceptance over many prompts, from `runs/multi_prompt/*.tsv`, collected with `to
   `gptq_provenance.txt`: calibration source, seed, size and the sha256 of the calibration file and of the artefact.
 - `determinism.txt`: same prompt x20 in one server (rep.sh), w57 arms and the final candidate. `hc3det_cost.txt`:
   decode-graph GPU time per step of 7 alternating pairs with the deterministic hc3 reduction off / on.
+
+## Answer checks at a 1024-token cap; upstream full GSM8K
+
+- `runs/divset/requests.tsv` arms `k` (final candidate) and `ku` (upstream tokenspeed): one run each of the diverse-set
+  client with `--max-tokens 1024 --tasks retrieval,reasoning,chat` at both lengths (`collect_divset.py`; upstream split
+  over three GPUs by task, same client). `competitors/srdna3_iq3_c1024.tsv`: the same check for Strata-rdna3
+  UD-IQ3_XXS, from the comparison owner (sha256 `98d03cea...`). `runs/divset/c1k_w61_misses.tsv`: for the items only
+  upstream gets right, the expected answer (the `answer.items` key of the frozen prompt file), the final candidate's
+  first non-empty line (its first 160 characters) and last non-empty line (its last 160 characters), the answer the checker took, completion tokens and finish
+  reason, extracted from the per-request files. `answer_checks_c1024.md` (and `.zh.md`) is generated from these by
+  `final_tables.py`, with the paired McNemar of the final candidate against upstream.
+- `runs/gsmfull_up156.jsonl`: full GSM8K of upstream tokenspeed on this harness (every TSW7 switch off, DFlash2, the same
+  GSM script); `gsm_final.md` adds it as a row and as a paired McNemar against `gsmfull_w61f0`.

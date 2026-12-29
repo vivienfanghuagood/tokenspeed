@@ -2,6 +2,7 @@ Full GSM8K test set (1319 problems, greedy, thinking off, one request at a time;
 
 | build | runs | correct per run |
 |---|---|---|
+| upstream tokenspeed (platform fix only) | 1 | 1250 |
 | decode build | 4 | 1273, 1265, 1273, 1267 |
 | decode build + sparse-attention load change (and + MoE grid x8, bitwise equal), one base | 6 | 1266, 1262, 1269, 1272, 1262, 1273 |
 | MoE-prefill build | 3 | 1260, 1261, 1264 |
@@ -13,6 +14,7 @@ Per-problem comparison of the final candidate (share of its runs correct per pro
 
 | final candidate vs | final higher | final lower | sign test p |
 |---|---|---|---|
+| upstream tokenspeed (platform fix only) | 30 | 19 | 0.15 |
 | decode build | 32 | 31 | 1.00 |
 | decode build + sparse-attention load change (and + MoE grid x8, bitwise equal), one base | 47 | 32 | 0.11 |
 | MoE-prefill build | 43 | 26 | 0.05 |
@@ -34,5 +36,7 @@ Per-problem comparison of the final candidate (share of its runs correct per pro
 | gsmfull_w61f0 vs gsmfull_w57f0 | 12 | 23 | 0.090 |
 | gsmfull_w61f1 vs gsmfull_w57f1 | 15 | 21 | 0.405 |
 | gsmfull_w61f3 vs gsmfull_w57f3 | 14 | 20 | 0.392 |
+
+Final candidate (gsmfull_w61f0) vs upstream tokenspeed (gsmfull_up156, every TSW7 switch off, DFlash2, same script): 1261 vs 1250/1319; only the final correct 30, only upstream correct 19; exact McNemar p = 0.152.
 
 The final candidate's three full runs are identical problem by problem.

@@ -50,3 +50,4 @@ python3 "$here/collect_competitors_divset.py" "$data/competitors/divset_headline
   "$data/competitors/divset_arms.tsv" >"$data/competitors/divset.tsv"
 python3 "$here/final_tables.py" "$data"
 python3 "$here/figures.py" "$data" >/dev/null
+python3 "$here/fig_v4.py" "$data" >/dev/null

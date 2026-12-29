@@ -800,6 +800,7 @@ def sign_p(wins, losses):
 
 
 GSM = [
+    ("upstream tokenspeed (platform fix only)", ["gsmfull_up156"]),
     (
         "decode build",
         ["gsmfull_w50f0", "gsmfull_w50f1", "gsmfull_w50f3", "gsmfull_w50f4"],
@@ -855,7 +856,7 @@ for label, _ in GSM[:-1]:
         wins += fn > fb
         losses += fn < fb
     gl.append(f"| {label} | {wins} | {losses} | {sign_p(wins, losses):.2f} |")
-    if label == GSM[0][0]:
+    if label == "decode build":
         gsm_p_vs_decode = sign_p(wins, losses)
         gsm_dir_vs_decode = (wins, losses)
 gl += [
@@ -896,6 +897,14 @@ for fa, fb in zip(
     oa = sum(rb[i] and not ra[i] for i in ra)
     pair_ps.append(sign_p(ob, oa))
     gl.append(f"| {fa} vs {fb} | {ob} | {oa} | {sign_p(ob, oa):.3f} |")
+ra, rb = gsm(DATA / "runs/gsmfull_w61f0.jsonl"), gsm(DATA / "runs/gsmfull_up156.jsonl")
+gsm_up = (sum(ra[i] and not rb[i] for i in ra), sum(rb[i] and not ra[i] for i in ra))
+gl += [
+    "",
+    f"Final candidate (gsmfull_w61f0) vs upstream tokenspeed (gsmfull_up156, every TSW7 switch off, DFlash2, same script):"
+    f" {sum(ra.values())} vs {sum(rb.values())}/1319; only the final correct {gsm_up[0]}, only upstream correct"
+    f" {gsm_up[1]}; exact McNemar p = {sign_p(*gsm_up):.3f}.",
+]
 final_runs = [gsm(DATA / f"runs/gsmfull_w61f{i}.jsonl") for i in (0, 1, 3)]
 identical = all(r == final_runs[0] for r in final_runs)
 gl += [
@@ -904,6 +913,95 @@ gl += [
 ]
 gl += []
 write("gsm_final.md", gl)
+
+# ---------------------------------------------------------------- answer checks at a 1024-token cap
+# One run per engine, client --max-tokens 1024 on the tasks with an answer key; tokenspeed rows from
+# runs/divset/requests.tsv (arm k = final candidate, ku = upstream), Strata-rdna3 from the comparison owner's TSV.
+C1K = collections.OrderedDict()
+for arm, label in (
+    ("k", "final candidate"),
+    ("ku", "upstream tokenspeed (platform fix only)"),
+):
+    C1K[label] = {
+        (r["task"], r["n"], r["rep"]): (r["check"], r["finish"])
+        for r in div
+        if r["arm"] == arm
+    }
+C1K["Strata-rdna3 (closest-bytes check), UD-IQ3_XXS"] = {
+    (r["task"], r["n"], re.search(r"-r(\d+)$", r["prompt_id"]).group(1)): (
+        r["check"],
+        r["finish_reason"],
+    )
+    for r in tsv(DATA / "competitors/srdna3_iq3_c1024.tsv")
+}
+C1K_TASKS = [
+    ("retrieval", "4096"),
+    ("retrieval", "16384"),
+    ("reasoning", "4096"),
+    ("reasoning", "16384"),
+    ("chat", "4096"),
+    ("chat", "16384"),
+]
+
+
+def c1k_cell(rows, task, n):
+    v = [
+        c for (t, n_, _), (c, _) in rows.items() if t == task and n_ == n and c != "n/a"
+    ]
+    return sum(c == "correct" for c in v), len(v)
+
+
+ka = [
+    "Answer checks with a 1024-token cap (one run per engine, both lengths, tasks with an answer key; same client and"
+    " checker as the diverse set; tokenspeed: `runs/divset/requests.tsv` arms k and ku; Strata-rdna3:"
+    " `competitors/srdna3_iq3_c1024.tsv`, from the comparison owner). finish=length = replies that hit the cap.",
+    "",
+    "| engine | retrieval 4K | retrieval 16K | reasoning 4K | reasoning 16K | chat 4K | chat 16K | total | finish=length |",
+    "|---|---|---|---|---|---|---|---|---|",
+]
+c1k_tot = {}
+for label, rows in C1K.items():
+    cells = [c1k_cell(rows, t, n) for t, n in C1K_TASKS]
+    tot = (sum(c for c, _ in cells), sum(t for _, t in cells))
+    c1k_tot[label] = tot
+    nlen = sum(f == "length" for _, f in rows.values())
+    ka.append(
+        f"| {label} | "
+        + " | ".join(f"{c}/{t}" for c, t in cells)
+        + f" | {tot[0]}/{tot[1]} | {nlen}/{len(rows)} |"
+    )
+fa_, ua_ = C1K["final candidate"], C1K["upstream tokenspeed (platform fix only)"]
+keys = [k for k in fa_ if fa_[k][0] != "n/a" and k in ua_]
+only_f = [k for k in keys if fa_[k][0] == "correct" and ua_[k][0] != "correct"]
+only_u = [k for k in keys if ua_[k][0] == "correct" and fa_[k][0] != "correct"]
+c1k_p = sign_p(len(only_f), len(only_u))
+misses = tsv(DATA / "runs/divset/c1k_w61_misses.tsv")
+assert sorted(m["item"] for m in misses) == sorted(
+    f"{t}-n{n}-r{r}" for t, n, r in only_u
+), only_u
+ka += [
+    "",
+    f"Paired by item, final candidate vs upstream: only the final correct {len(only_f)}, only upstream correct"
+    f" {len(only_u)}; exact McNemar p = {c1k_p:.2f}.",
+    "",
+    "Items only upstream gets right: expected answer (the prompt's key), the final candidate's first and last"
+    " non-empty lines and the answer the checker took (`runs/divset/c1k_w61_misses.tsv`, from the per-request files):",
+    "",
+    "| item | expected | final candidate, first line | final candidate, last line | checker took | completion tokens | finish | what happened |",
+    "|---|---|---|---|---|---|---|---|",
+]
+for m in misses:
+    what = (
+        "hit the 1024 cap"
+        if m["final_finish"] == "length"
+        else "the final answer given at the start is wrong; the working reaches the correct value later"
+    )
+    cell = lambda x: x.replace("|", "\\|")
+    ka.append(
+        f"| {m['item']} | {m['expected']} | {cell(m['final_first_line'])} | {cell(m['final_last_line'])} |"
+        f" {m['final_got']} | {m['final_completion']} | {m['final_finish']} | {what} |"
+    )
+write("answer_checks_c1024.md", ka)
 
 # ---------------------------------------------------------------- the ledger-task accuracy gap: found and fixed
 led = tsv(DATA / "runs/ledger/ledger.tsv")
@@ -1379,6 +1477,19 @@ write("kl.md", kl)
 # Same numbers, Chinese headers and row labels; engine, kernel and switch names stay as they are.
 ZH = [
     (
+        "| item | expected | final candidate, first line | final candidate, last line | checker took | completion tokens | finish | what happened |",
+        "| 题目 | 标准答案 | 最终候选的第一行 | 最终候选的最后一行 | 检查器取到的答案 | 输出 token 数 | 结束原因 | 情况 |",
+    ),
+    (
+        "the final answer given at the start is wrong; the working reaches the correct value later",
+        "开头给出的最终答案错误，后续推理才得到正确值",
+    ),
+    ("| hit the 1024 cap |", "| 写满 1024 上限 |"),
+    (
+        "| engine | retrieval 4K | retrieval 16K | reasoning 4K | reasoning 16K | chat 4K | chat 16K | total | finish=length |",
+        "| 引擎 | 检索 4K | 检索 16K | 推理 4K | 推理 16K | 对话 4K | 对话 16K | 合计 | 写满上限 |",
+    ),
+    (
         "| final candidate run vs w57 run | only final correct | only w57 correct | exact McNemar p |",
         "| 最终候选的运行对 w57 的运行 | 只有最终候选答对 | 只有 w57 答对 | 精确 McNemar p |",
     ),
@@ -1768,3 +1879,4 @@ else:
 write("abd.md", ab)
 write_zh("abd.md")
 write_zh("ledger.md")
+write_zh("answer_checks_c1024.md")

@@ -44,6 +44,10 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
+matplotlib.rcParams["svg.hashsalt"] = (
+    "w7900d-report"  # stable ids: regen does not churn the SVGs
+)
 from matplotlib import font_manager
 
 matplotlib.use("Agg")
@@ -231,7 +235,9 @@ def ink_on(fill):
 
 def save(fig, name, lang):
     fname = name + (".zh.svg" if lang == "zh" else ".svg")
-    fig.savefig(DATA / fname, format="svg", bbox_inches="tight")
+    fig.savefig(
+        DATA / fname, format="svg", bbox_inches="tight", metadata={"Date": None}
+    )
     plt.close(fig)
     # Keep the SVG free of trailing whitespace so the repository's whitespace hook leaves it unchanged.
     path = DATA / fname
