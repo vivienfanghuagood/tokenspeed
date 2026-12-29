@@ -2523,7 +2523,7 @@ def _triton_qsa_sparse_attention_kernel(
     start = split * split_len
     end = tl.minimum(start + split_len, width)
     if PF:
-        # TSW7_QSA_PF: software prefetch. The next block's slot indices and K/V rows are loaded before the current
+        # TSW7_QSA_SWPF: software prefetch. The next block's slot indices and K/V rows are loaded before the current
         # block's math, so each iteration waits once instead of chaining index -> K -> V loads (bf16 KV only).
         cols = start + tl.arange(0, BLOCK_N)
         slots_n = tl.load(
@@ -3401,7 +3401,9 @@ def triton_qsa_sparse_attention(
         gs_h=_tsw7_g.stride(1) if _tsw7_g is not None else 0,
         HAS_GATE=_tsw7_g is not None,
         FP8_BITS=_tsw7_fp8,
-        PF=_os.environ.get("TSW7_QSA_PF") == "1"
+        # The old software-prefetch flag (formerly TSW7_QSA_PF, never adopted) is TSW7_QSA_SWPF now: TSW7_QSA_PF=1
+        # selects the prefill union path (tsw7_prefill.py) and must not change this kernel.
+        PF=_os.environ.get("TSW7_QSA_SWPF") == "1"
         and not fp4
         and not _tsw7_fp8
         and k_cache.dtype == q.dtype,

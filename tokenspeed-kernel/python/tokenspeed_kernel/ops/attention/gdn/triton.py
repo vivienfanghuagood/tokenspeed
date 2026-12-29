@@ -40,6 +40,10 @@ from __future__ import annotations
 import os as _tsw7_os
 
 _TSW7_COMMIT_SPLIT1 = _tsw7_os.environ.get("TSW7_GDN_COMMIT_SPLIT1") == "1"
+# TSW7_GDN_PF=1: fused WMMA chunked prefill (tsw7_gdnpf.py) for prefill/extend; default off.
+_TSW7_GDN_PF = _tsw7_os.environ.get("TSW7_GDN_PF") == "1"
+# TSW7_GDN_DUMP=<dir>: debug only, records real prefill inputs (tsw7_gdn_dump.py).
+_TSW7_GDN_DUMP = bool(_tsw7_os.environ.get("TSW7_GDN_DUMP"))
 
 import torch
 from tokenspeed_kernel._triton import gl, gluon, libdevice, tl, triton
@@ -152,6 +156,40 @@ def triton_gdn_chunk_prefill(
     output_h: bool = False,
     state_checkpoints: GdnStateCheckpoints | None = None,
 ) -> GdnChunkPrefillResult:
+    _tsw7_dump_idx = None
+    if _TSW7_GDN_DUMP:
+        from tokenspeed_kernel.ops.attention.gdn._triton import tsw7_gdn_dump as _gd
+
+        _tsw7_dump_idx = _gd.dump_inputs(
+            q,
+            k,
+            v,
+            g,
+            beta,
+            scale,
+            initial_state,
+            cu_seqlens,
+            qk_l2norm,
+            state_checkpoints,
+        )
+    if _TSW7_GDN_PF and not output_h and _tsw7_dump_idx is None:
+        from tokenspeed_kernel.ops.attention.gdn._triton import tsw7_gdnpf as _pf
+
+        if _pf.supported(
+            q, k, v, g, beta, initial_state, cu_seqlens, state_checkpoints
+        ):
+            out, final_state_klast = _pf.gdn_prefill(
+                q,
+                k,
+                v,
+                g,
+                beta,
+                scale=scale,
+                initial_state=initial_state,
+                cu_seqlens=cu_seqlens,
+                qk_l2norm=qk_l2norm,
+            )
+            return GdnChunkPrefillResult(out=out, final_state=final_state_klast)
     # initial_state arrives K-last [N, H, V, K] (the shared contract); this
     # backend's FLA math needs [N, H, K, V], so transpose in (materialized:
     # the Triton kernel below has no dynamic-stride support for h0).
@@ -186,6 +224,22 @@ def triton_gdn_chunk_prefill(
     final_state_klast = (
         final_state.transpose(-2, -1) if final_state is not None else None
     )
+    if _tsw7_dump_idx is not None:
+        _gd.save(
+            _tsw7_dump_idx,
+            q,
+            k,
+            v,
+            g,
+            beta,
+            scale,
+            initial_state,
+            cu_seqlens,
+            qk_l2norm,
+            state_checkpoints,
+            out,
+            final_state_klast,
+        )
     return GdnChunkPrefillResult(out=out, final_state=final_state_klast)
 
 

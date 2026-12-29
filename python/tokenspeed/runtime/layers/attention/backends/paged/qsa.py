@@ -225,6 +225,9 @@ class QSAAttnBackend(MHAAttnBackend):
                 extend_seq_lens_cpu,
             )
             if self._bf16_scratch is not None
+            # TSW7_QSA_PF / TSW7_QSA_PFDUMP size the union path from the same host lengths.
+            or __import__("os").environ.get("TSW7_QSA_PF") == "1"
+            or __import__("os").environ.get("TSW7_QSA_PFDUMP")
             else None
         )
 
@@ -375,6 +378,31 @@ class QSAAttnBackend(MHAAttnBackend):
             k_scale = v_scale = 1.0
         else:
             k_scale = v_scale = None
+        if (
+            sparse_metadata is not None
+            and max_seqlen_q is None
+            and ctx.draft_narrowing is None
+            and not self._fp8_query
+        ):
+            # TSW7_QSA_PF: query-tiled union attention for large prefill/extend calls (default off; see
+            # tokenspeed_kernel.ops.attention.qsa.tsw7_prefill). TSW7_QSA_PFDUMP records the inputs.
+            from tokenspeed_kernel.ops.attention.qsa import tsw7_prefill as _tsw7_pf
+
+            _tsw7_out = _tsw7_pf.maybe_prefill(
+                q,
+                k_cache,
+                v_cache,
+                topk_indices,
+                selection,
+                layout,
+                sparse_metadata,
+                scale=layer.scaling,
+                k_scale=k_scale,
+                v_scale=v_scale,
+                lengths=self._extend_lengths,
+            )
+            if _tsw7_out is not None:
+                return _tsw7_out.reshape(q.shape[0], -1)
         fp8_query = self._fp8_query and sparse_metadata is not None
         if fp8_query:
             q = q.to(torch.float8_e4m3fn)
